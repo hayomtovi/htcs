@@ -1,6 +1,6 @@
 // Guarda os arquivos do app para abrir mesmo sem internet.
 // Com internet, sempre pega a versão mais nova (então atualizações aparecem sozinhas).
-const CACHE = 'musicboxd-v2';
+const CACHE = 'musicboxd-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

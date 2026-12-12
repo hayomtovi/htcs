@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#14181c">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
 <meta name="apple-mobile-web-app-title" content="Musicboxd">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -408,7 +408,7 @@ function renderImport(m){
   <p>Escolha o ZIP que o Spotify ou a Apple te mandou (ou os arquivos JSON/CSV de dentro). Importar de novo não duplica.</p>
   <input type="file" id="files" multiple accept=".zip,.json,.csv"></div>
   <div class="card"><h2 style="margin-top:0">2. Backup</h2>
-  <p class="mu">Os dados ficam só neste navegador. Baixe um backup de vez em quando.</p>
+  <p class="mu">Com a conta conectada (quadro 3), seus dados também ficam na nuvem. Mesmo assim, um backup de vez em quando não faz mal.</p>
   <button data-backup>Baixar backup</button> <label>Restaurar: <input type="file" id="restore" accept=".json"></label></div>
   <div class="card" id="syncbox"></div>`;
   updSyncBox();
@@ -619,6 +619,8 @@ async function pick(i){
   const u=String(x.artworkUrl100||'').replace('100x100','600x600');
   if(ref&&!S.covers[k]&&/^https:\/\/[^'"()\s]+$/.test(u)){S.covers[k]=u;await save('covers')}
   const t=new Date($('#when').value||Date.now()).getTime();
+  // artista vindo do SoundCloud entra sempre como Brasil
+  if(x.sc&&ar){S.countries[norm(ar)]='BR';await save('countries')}
   if(x.sc&&!x.trackTimeMillis){
     const v=prompt('Não consegui ler a duração desta faixa do SoundCloud.\nDigite a duração (ex.: 3:45) ou deixe em branco.');
     const ms=parseTime(v);if(ms)x.trackTimeMillis=ms;
@@ -942,8 +944,9 @@ async function addScTracks(x,t){
     n+=addPlay(`m|${tt}|${norm(y.artist)}|${norm(y.title)}`,tt,y.artist,y.title,'',y.duration,'m');
     const k=norm(songKey([0,y.artist,y.title]));
     if(!S.covers[k]&&/^https:\/\/[^'"()\s]+$/.test(y.art))S.covers[k]=y.art;
+    S.countries[norm(y.artist)]='BR'; // veio do SoundCloud: Brasil
   });
-  rebuild();await save('plays','covers');autoCountries();
+  rebuild();await save('plays','covers','countries');autoCountries();
   msg(n?`Playlist adicionada: ${num(n)} ${n>1?'músicas':'música'}${x.missing?` (ficou de fora: posição ${x.missingPos.join(', ')} da playlist)`:''}.`:'Essas músicas já estão registradas nesse horário.');
 }
 async function addAlbum(x,t){
