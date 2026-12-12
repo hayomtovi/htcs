@@ -424,17 +424,20 @@ function renderAdd(m){
   <p><input type="text" name="tr" placeholder="Música" required></p>
   <p><input type="text" name="ar" placeholder="Artista" required></p>
   <p><input type="text" name="al" placeholder="Álbum (opcional)"></p>
+  <p><input type="text" name="dur" inputmode="numeric" placeholder="Duração (opcional, ex.: 3:45)" autocomplete="off"></p>
   <p><label>Quando ouvi <input type="datetime-local" name="t" value="${now}" required></label></p>
   <button class="go">Adicionar</button></form>`;
 }
 document.addEventListener('submit',async e=>{
   if(e.target.id==='find'){e.preventDefault();return search(e.target)}
   if(e.target.id==='login'){e.preventDefault();return login(e.target,'in')}
+  if(e.target.classList.contains('durform')){e.preventDefault();return setDuration(e.target.dataset.k,e.target.d.value)}
   if(e.target.id!=='add')return;
   e.preventDefault();
   const f=Object.fromEntries(new FormData(e.target)),t=new Date(f.t).getTime();
   const ar=f.ar.trim(),tr=f.tr.trim();
-  if(!addPlay(`m|${t}|${norm(ar)}|${norm(tr)}`,t,ar,tr,f.al.trim(),0,'m'))return msg('Essa já está registrada, ou falta preencher algo.');
+  if(f.dur&&f.dur.trim()&&!parseTime(f.dur))return msg('Duração inválida. Use minutos:segundos, por exemplo 3:45.');
+  if(!addPlay(`m|${t}|${norm(ar)}|${norm(tr)}`,t,ar,tr,f.al.trim(),parseTime(f.dur),'m'))return msg('Essa já está registrada, ou falta preencher algo.');
   rebuild();await save('plays');autoCountries();
   e.target.tr.value='';e.target.tr.focus();
   msg(`Adicionada: ${tr}, de ${ar}.`);
@@ -882,7 +885,7 @@ const num=n=>n.toLocaleString('pt-BR');
 const artistLink=a=>`<button class="lk" data-art="${esc(norm(a))}">${esc(a)}</button>`;
 function durMap(){const m=new Map();for(const p of ALL)if(p[4]){const k=norm(songKey(p));m.set(k,Math.max(p[4],m.get(k)||0))}return m}
 function totalDur(list){const dm=durMap(),t=list.reduce((s,o)=>s+(dm.get(o.k)||0),0);return t?' · '+fmtTime(t):''}
-const parseTime=s=>{const a=String(s||'').trim().split(':').map(Number);return a.some(n=>!(n>=0))?0:a.reduce((t,n)=>t*60+n,0)*1000};
+const parseTime=s=>{const a=String(s||'').trim().replace(/[,.]/g,':').split(':').map(Number);return a.some(n=>!(n>=0))?0:a.reduce((t,n)=>t*60+n,0)*1000};
 const songRows=list=>{const dm=durMap();return list.map(o=>`<div class="row"><span><button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${artistLink(o.p[1])}${dm.get(o.k)?' · '+fmtTime(dm.get(o.k)):''}</span></span>${rt(num(o.n)+'×','song',o.k)}</div>`).join('')};
 const albumCards=list=>`<div class="grid">${list.map(o=>albumCard(o.k,o.p[1],o.p[3],o.n+'×')).join('')}</div>`;
 function renderFind(m){
@@ -920,7 +923,24 @@ function statsHTML(plays){
   const long=[[y,'ano','anos'],[mo,'mês','meses'],[d,'dia','dias'],[h,'hora','horas']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n>1?b:a}`).join(', ')||'menos de 1 hora';
   const card=(n,label)=>`<div class="card"><b>${num(n)}</b>${label}</div>`;
   return `<div class="nums" style="margin-top:12px">${card(plays.length,'reproduções')}${card(group(plays,songKey).length,'músicas diferentes')}${card(group(plays,albKey).length,'álbuns')}${card(group(plays,p=>p[1]).length,'artistas')}</div>
-  <div class="card"><b style="font-size:24px">${num(min)} minutos</b><div>ou ${long} ouvindo música</div>${unknown?`<div class="mu">${num(unknown)} reproduções sem duração conhecida ficaram fora do tempo.</div>`:''}</div>`;
+  <div class="card"><b style="font-size:24px">${num(min)} minutos</b><div>ou ${long} ouvindo música</div>${unknown?`<div class="mu">${num(unknown)} ${unknown>1?'reproduções sem duração ficaram':'reprodução sem duração ficou'} fora do tempo. Corrija logo abaixo.</div>`:''}</div>
+  ${unknown?noDurHTML(plays,dur):''}`;
+}
+// músicas sem duração: lista com um campo para digitar (ex.: 3:45)
+function noDurHTML(plays,dur){
+  const list=group(plays.filter(p=>!p[4]&&!dur.get(norm(songKey(p)))),songKey);
+  return det('nodur',`Músicas sem duração (${num(list.length)})`,
+    '<p class="mu">Digite a duração de cada uma (ex.: 3:45) e toque em Salvar.</p>'+
+    list.map(o=>`<form class="row durform" data-k="${esc(o.k)}"><span style="flex:1;min-width:0">${esc(baseTitle(o.p[2]))} <span class="mu">${esc(o.p[1])} · ${num(o.n)}×</span></span>
+      <input type="text" name="d" inputmode="numeric" placeholder="3:45" style="width:84px" autocomplete="off"><button class="go">Salvar</button></form>`).join(''),true);
+}
+async function setDuration(k,v){
+  const ms=parseTime(v);
+  if(!ms)return msg('Duração inválida. Use minutos:segundos, por exemplo 3:45.');
+  let n=0;
+  for(const p of Object.values(S.plays))if(!p[4]&&norm(songKey(p))===k){p[4]=ms;n++}
+  if(!n)return;
+  rebuild();await save('plays');render();msg(`Duração salva: ${fmtTime(ms)}.`);
 }
 let album='',song='';
 const OPEN={};
@@ -933,7 +953,7 @@ function artistStats(plays,songs,albums){
   const long=[[days,'dia','dias'],[h,'hora','horas'],[mi,'minuto','minutos']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n>1?b:a}`).join(', ')||'menos de 1 minuto';
   const card=(n,l)=>`<div class="card"><b>${num(n)}</b>${l}</div>`;
   return `<div class="nums">${card(plays.length,'reproduções')}${card(songs.length,'músicas únicas')}${card(albums.length,'álbuns')}</div>
-  <div class="card"><b style="font-size:24px">${num(min)} minutos</b><div>ou ${long} ouvindo</div>${unknown?`<div class="mu">${num(unknown)} reproduções sem duração conhecida ficaram fora do tempo.</div>`:''}</div>
+  <div class="card"><b style="font-size:24px">${num(min)} minutos</b><div>ou ${long} ouvindo</div>${unknown?`<div class="mu">${num(unknown)} ${unknown>1?'reproduções sem duração ficaram':'reprodução sem duração ficou'} fora do tempo. Dá para corrigir na aba Estatísticas.</div>`:''}</div>
   <div class="mu">Primeira vez em ${date(plays.at(-1)[0])} · última em ${date(plays[0][0])}</div>`;
 }
 // playlist do SoundCloud: cada faixa entra como música (sem álbum), com a capa dela
