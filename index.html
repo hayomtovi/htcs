@@ -55,12 +55,19 @@ nav button:not(.on){color:var(--mu)}
 nav button.on{font-weight:400;background:var(--card2)}
 .card button.go{background:var(--card2)}
 input[type=text],input[type=search],textarea{width:100%}
-.lk{background:none;border:0;padding:0;color:inherit;text-align:left;text-decoration:underline dotted}
+/* nomes tocáveis sem pontilhado; a setinha › no fim da linha mostra que abre */
+.lk{background:none;border:0;padding:0;color:inherit;text-align:left;text-decoration:none}
+.chev{color:var(--mu);font-size:20px;line-height:1;margin-left:4px;font-family:-apple-system,system-ui,sans-serif}
+.row:has(.chev),.r2:has(.chev){cursor:pointer}
+.row:has(.chev):active,.r2:has(.chev):active{background:#1c1c1c}
 .card{background:var(--card);border-radius:10px;padding:14px;margin-bottom:12px}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .nums b{display:block;font-size:24px}
 /* mesmo espaço entre todos os quadros */
 .nums{margin-bottom:12px;gap:12px}.nums .card{margin-bottom:0}
+.nums.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nums.three .card{padding:12px}
+.nums.three b{font-size:20px}
 /* números grandes continuam na fonte do sistema */
 .dur{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-bottom:4px}
 .dur span{white-space:nowrap}
@@ -73,10 +80,18 @@ input[type=text],input[type=search],textarea{width:100%}
 .mu{color:var(--mu);font-size:13px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+.alb div.t{font-size:13px;line-height:1.3}
+/* nome do álbum com o ⋮ logo ao lado; um pouco mais de espaço entre a capa e o nome */
+.alb .tl{display:flex;align-items:center;gap:2px;margin-top:9px;min-width:0}
+.alb .tl .t{flex:0 1 auto;min-width:0}
+.alb .tl .dots{flex:none;padding:0 4px;font-size:15px;line-height:1}
+.alb div.t.mu{font-size:12px;margin-top:0}
 .alb{cursor:pointer;position:relative}
 .cv{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;color:#fff9;background-size:cover;background-position:center}
 .alb div.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alb .cv{font-size:24px}
 #msg{color:var(--ac);margin:8px 0 0}
 #msg:empty{display:none}
 header{padding-bottom:0}
@@ -87,12 +102,11 @@ a{color:var(--ac)}
 .dots:hover{background:var(--ln);color:var(--tx)}
 .rt{display:flex;align-items:center;gap:2px;color:var(--mu);font-size:13px;white-space:nowrap}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.alb .dots{position:absolute;top:6px;right:6px;width:30px;height:30px;padding:0;border-radius:50%;background:#000b;color:#fff;font-size:18px}
 .wm{width:100%;height:auto;display:block}
 .wm path{fill:var(--ln);stroke:var(--bg);stroke-width:.6}
 .wm path.on{fill:var(--map)}
 .hero{display:flex;gap:16px;align-items:center;margin:14px 0}
-.hero .cv{width:120px;flex:none;font-size:44px}
+.hero .cv{width:84px;flex:none;font-size:30px}
 .hero.rd .cv{border-radius:50%}
 summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
 summary::-webkit-details-marker{display:none}
@@ -100,11 +114,11 @@ summary h2{margin:16px 0 8px}
 summary::after{content:'';width:9px;height:9px;border:solid var(--mu);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px;transition:transform .15s}
 details[open]>summary::after{transform:rotate(-135deg)}
 #pop{position:fixed;z-index:10;background:var(--card);border:1px solid var(--ln);border-radius:8px;box-shadow:0 6px 20px #0009;padding:4px;min-width:140px}
-#pop button{display:block;width:100%;border:0;background:none;text-align:left;color:#ff6b6b}
+/* menu ⋮: tudo no mesmo cinza, sem cores */
+#pop button{display:block;width:100%;border:0;background:none;text-align:left;color:var(--tx)}
 #pop button:hover{background:var(--ln)}
 #pop .info{padding:8px 12px;color:var(--mu);font-size:13px;white-space:nowrap;border-bottom:1px solid var(--ln);margin-bottom:4px}
 #pop .info b{color:var(--tx)}
-#pop button.fv{color:var(--st)}
 /* tela de código (estilo desbloqueio do iPhone) */
 #lock{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;padding-top:max(24px,env(safe-area-inset-top));-webkit-user-select:none;user-select:none}
 #lock .lt{font-size:30px;font-weight:700;letter-spacing:-.6px;margin-bottom:8px}
@@ -127,6 +141,36 @@ details[open]>summary::after{transform:rotate(-135deg)}
 .bpk{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:4px 0 12px}
 .bt{padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:none}
 .bt.sel{border-color:var(--tx)}
+#bnprev .bn{cursor:grab;touch-action:none;margin-bottom:8px}
+.bnadj{display:grid;gap:6px;margin-bottom:6px}
+.bnadj label{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mu)}
+.bnadj input[type=range]{flex:1;padding:0;border:0;background:none;accent-color:#979797}
+.bnadj p{margin:2px 0 0;font-size:12px}
+#bnres{margin-top:8px}
+.bnr{cursor:pointer;justify-content:flex-start}
+.sb .row.bnr>span.bnth{flex:none;width:40px;display:block}.bnth .cv{font-size:14px;border-radius:5px}
+.sb .row.bnr>b.ladd{flex:none;width:28px;text-align:center;font-weight:400}
+.lq{margin-top:12px}
+.sb .row.bnr>span:nth-child(2){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* listas compridas ficam numa janelinha que rola por dentro, em vez de esticar a página */
+.sb{background:var(--card);border-radius:10px;padding:0 14px;max-height:470px;scroll-snap-type:y mandatory;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:10px}
+.sb>.row:last-child,.sb>form.row:last-child{border-bottom:0}
+.sb .grid{padding:10px 0}
+input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14px}
+.cnt{margin:14px 2px 0}.cnt+.sb{margin-top:8px}
+.sb>p:only-child,.sb>.mu:only-child{padding:12px 0}
+/* cada linha numa linha só (nome cortado com …): altura igual, a janelinha nunca corta um item no meio */
+.sb .row>span:first-child,.r2>span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* número, nome e artista sempre na mesma linha; nome grande é cortado com … (nunca desce para baixo do número) */
+.r2>span:first-child,.sb .row>span:first-child{display:flex;align-items:baseline;gap:6px}
+.r2>span:first-child>*,.sb .row>span:first-child>*{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r2 .pos{flex:none!important;overflow:visible!important}
+/* quando falta espaço, o artista encolhe primeiro e o nome da música aparece inteiro */
+.r2>span:first-child>.mu,.sb .row>span:first-child>.mu{flex-shrink:50!important}
+.r2>span:first-child>.lk,.sb .row>span:first-child>.lk{display:block}
+.sb .row,.sb .grid>*,.r2{scroll-snap-align:start}
+#molist{scroll-snap-type:y mandatory}
+.sb>p:last-child{margin:10px 0}
 /* quadro do Início: tempo em destaque, plays e músicas embaixo, tudo centralizado */
 .hc{margin-top:0;text-align:center;padding:20px 14px 16px}
 .hc .dur{justify-content:center;font-size:15px}
@@ -146,7 +190,7 @@ details[open]>summary::after{transform:rotate(-135deg)}
 .seg button{background:none!important;border:0;border-radius:8px;padding:10px 0;color:var(--tx);font-weight:400}
 .seg button.on{background:#2a2a2a!important}
 #molist:not(:empty){padding:8px 4px 2px;max-height:380px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#molist .grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+
 .r2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}
 .pos{display:inline-block;min-width:1.6em;color:var(--hi);font-family:-apple-system,system-ui,sans-serif;font-weight:700}
 .bt .cv{font-size:18px;border-radius:6px}
@@ -154,9 +198,6 @@ details[open]>summary::after{transform:rotate(-135deg)}
 .bt .cv:not([style*="background-image"]){opacity:.35}
 .unl{position:absolute;top:6px;left:6px;width:30px;height:30px;padding:0;border-radius:50%;background:#000b;color:#fff;font-size:14px}
 .cell{position:relative}
-/* estrela nos favoritos */
-.dots.fav::before{content:'★ ';color:var(--st);font-size:15px}
-.alb .dots.fav::before{content:'★';position:absolute;right:34px;top:0;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:#000b;color:var(--st);font-size:16px}
 </style>
 </head>
 <body>
@@ -184,7 +225,7 @@ function saveFile(name,blob){
 
 /* ---------- armazenamento (IndexedDB, só neste navegador) ---------- */
 let db=null;
-const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},countries:{},favs:{},lists:{}};
+const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},countries:{},lists:{}};
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('diario-musical',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 const dbGet=k=>new Promise(res=>{if(!db)return res();const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res()});
@@ -197,7 +238,7 @@ function save(...keys){keys.forEach(k=>SYNC.includes(k)&&dirty.add(k));const p=s
 // Cole aqui os dados do seu projeto no Supabase (Project Settings → API):
 const SB_URL='https://jcxdfqreokagtnviqoxp.supabase.co';   // ex.: 'https://abcdxyz.supabase.co'
 const SB_KEY='sb_publishable_K8dPcBKllPHYrYoZsjS4hQ_u-lVPSWi';   // a chave "anon public" ou "publishable"
-const SYNC=['plays','ratings','covers','cfg','artists','deleted','countries','favs','lists'];
+const SYNC=['plays','ratings','covers','cfg','artists','deleted','countries','lists'];
 const sbOn=()=>!!(SB_URL&&SB_KEY);
 let sess=null;try{sess=JSON.parse(localStorage.getItem('mbx-sess'))}catch(e){}
 // shadow = como cada item estava na última vez que bateu com a nuvem (para saber o que mudou)
@@ -284,7 +325,7 @@ async function sync(){
 function softRender(){
   rebuild();
   const a=document.activeElement;
-  if((tab==='Importar'&&impView==='add')||listEdit||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&true))return;
+  if(tab==='Adicionar'||listEdit||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&true))return;
   if(onMap())drawMap();else render();
 }
 function updSyncBox(){
@@ -507,8 +548,8 @@ function group(plays,keyFn){
 const albKey=p=>p[3]?p[1]+'|'+p[3]:'';
 
 /* ---------- telas ---------- */
-let impView='',tab='Início',year='',query='',limit=60,homeView='',listId='',listEdit='',bannerDraft=null,pendingAdd=null;
-const TABS=['Início','Buscar','Músicas','Álbuns','Artistas','Favoritos','Listas','Mapa','Painel','Importar'];
+let bposDraft=null,tab='Início',year='',query='',limit=60,homeView='',listId='',listEdit='',bannerDraft=null,pendingAdd=null;
+const TABS=['Início','Buscar','Músicas','Álbuns','Artistas','Adicionar','Listas','Mapa','Painel','Importar'];
 const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
 const date=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
 
@@ -517,7 +558,7 @@ function cover(k,name){
   return `<div class="cv" data-cv="${esc(k)}" style="${u?`background-image:url('${esc(u)}')`:`background:hsl(${hue(k)} 35% 32%)`}">${u?'':esc(name[0]||'?')}</div>`;
 }
 function albumCard(k,ar,al,sub){
-  return `<div class="alb" data-alb="${esc(k)}">${cover(k,al)}${menuBtn('album',k)}<div class="t" title="${esc(al)}">${esc(al)}</div><div class="t mu">${esc(ar)}</div></div>`;
+  return `<div class="alb" data-alb="${esc(k)}">${cover(k,al)}<div class="tl"><div class="t" title="${esc(al)}">${esc(al)}</div>${menuBtn('album',k)}</div><div class="t mu">${esc(ar)}</div></div>`;
 }
 function render(){
   closeMenu();
@@ -527,14 +568,10 @@ function render(){
   if(album){renderAlbum(m);return}
   if(artist){renderArtist(m);return}
   if(listId){renderList(m);return}
-  if(tab==='Importar'){
-    // sub-abas do Importar: Importar (arquivos, backup, sincronização) e Adicionar (procurar e registrar à mão)
-    m.innerHTML=`<nav class="sub two"><button data-iv="" class="${impView?'':'on'}">Importar</button><button data-iv="add" class="${impView==='add'?'on':''}">Adicionar</button></nav><div id="impbox"></div>`;
-    return impView==='add'?renderAdd($('#impbox')):renderImport($('#impbox'));
-  }
+  if(tab==='Importar')return renderImport(m);
   if(tab==='Artistas')return renderArtists(m);
   if(tab==='Mapa')return renderMap(m);
-  if(tab==='Favoritos')return renderFavs(m);
+  if(tab==='Adicionar')return renderAdd(m);
   if(tab==='Listas')return renderLists(m);
   if(tab==='Buscar'){
     m.innerHTML=`<input type="search" id="find-all" class="pill" placeholder="Artista, música ou álbum" aria-label="Buscar no diário" value="${esc(term)}"><div id="findres"></div>`;
@@ -549,18 +586,17 @@ function render(){
     // mais ouvidos: um quadro com Artistas / Músicas / Álbuns; começa fechado, toque abre e fecha
     const sb=(v,t)=>`<button type="button" data-mo="${v}" class="${moView===v?'on':''}">${t}</button>`;
     // quadro que desliza: tempo → plays → músicas → álbuns → artistas (sozinho, ao tocar ou arrastando)
-    const one=(n,u)=>`<div class="dur"><span><b>${num(n)}</b><i class="un">${u}</i></span></div>`;
     const slides=[durHTML(mins),one(plays.length,'plays'),one(group(plays,songKey).length,'músicas'),one(group(plays,albKey).length,'álbuns'),one(group(plays,p=>p[1]).length,'artistas')];
-    m.innerHTML=`<div class="card hc" id="rot" role="group" aria-roledescription="carrossel" aria-label="Tempo, plays, músicas, álbuns e artistas"><div class="rtrack">${[...slides,slides[0]].map(x=>`<div class="rs">${x}</div>`).join('')}</div><div class="rdots">${slides.map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>
+    m.innerHTML=`${rotHTML(slides,'Tempo, plays, músicas, álbuns e artistas')}
     <div class="card mo"><div class="seg">${sb('artist','Artistas')}${sb('song','Músicas')}${sb('album','Álbuns')}</div><div id="molist">${moHTML(plays)}</div></div>`;
     startRot();
   }else if(tab==='Painel'){
     m.innerHTML=sel+statsHTML(plays);
   }else if(tab==='Músicas'){
-    m.innerHTML=`<input type="search" id="sq" placeholder="Buscar música ou artista" value="${esc(songQuery)}"><div id="sres"></div>`;
+    m.innerHTML=`<input type="search" id="sq" placeholder="Buscar música ou artista" value="${esc(songQuery)}"><div id="scnt" class="mu cnt"></div><div id="sres" class="sb"></div>`;
     renderSongs(plays);
   }else if(tab==='Álbuns'){
-    m.innerHTML=`<input type="search" id="q" placeholder="Buscar álbum ou artista" value="${esc(query)}"><div id="res"></div>`;
+    m.innerHTML=`<input type="search" id="q" placeholder="Buscar álbum ou artista" value="${esc(query)}"><div id="res" class="sb"></div>`;
     renderAlbums(plays);
 
   }
@@ -568,31 +604,59 @@ function render(){
 let songQuery='';
 function renderSongs(plays){
   const q=norm(songQuery),list=group(plays,songKey).filter(o=>o.k.includes(q));
-  $('#sres').innerHTML=`<div class="mu">${num(list.length)} ${list.length===1?'música':'músicas'}</div>`+songRows(list.slice(0,limit))+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
+  $('#scnt').textContent=`${num(list.length)} ${list.length===1?'música':'músicas'}`;
+  $('#sres').innerHTML=songRows(list.slice(0,limit))+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
 let moView='';
+function fitBoxes(){
+  document.querySelectorAll('.sb,#molist').forEach(b=>{
+    b.style.maxHeight='';
+    if(!b.offsetParent)return; // escondida (seção fechada)
+    const br=b.getBoundingClientRect(),LIM=b.id==='molist'?400:(b.querySelector('.grid')?470:440);
+    const g=b.querySelector('.grid');let first,rowH;
+    if(g&&g.children.length){first=g.children[0];rowH=first.offsetHeight+(parseFloat(getComputedStyle(g).rowGap)||0)}
+    else{first=b.querySelector(':scope>.row,:scope>.r2');if(!first)return;rowH=first.offsetHeight}
+    // altura = espaço de cima + N linhas inteiras; ao rolar, cada parada encaixa no começo de uma linha
+    const top=Math.round(first.getBoundingClientRect().top-br.top+b.scrollTop);
+    const rows=Math.max(1,Math.floor((LIM-top)/rowH));
+    b.style.scrollPaddingTop=top+'px';
+    const h=Math.floor(top+rows*rowH)-3; // -3: folga para arredondamentos de pixel
+    if(b.scrollHeight>h+2)b.style.maxHeight=h+'px';
+  });
+}
+{let fq=0;const go=()=>{cancelAnimationFrame(fq);fq=requestAnimationFrame(fitBoxes)};
+ new MutationObserver(go).observe(document.body,{childList:true,subtree:true});
+ addEventListener('resize',go);document.addEventListener('toggle',go,true);}
 /* ---------- quadro deslizante do Início ---------- */
+const one=(n,u)=>`<div class="dur"><span><b>${num(n)}</b><i class="un">${u}</i></span></div>`;
+// quadro deslizante (Início e página do artista): a última lâmina repete a primeira para o giro não dar pulo
+const rotHTML=(slides,label)=>`<div class="card hc" id="rot" role="group" aria-roledescription="carrossel" aria-label="${label}"><div class="rtrack">${[...slides,slides[0]].map(x=>`<div class="rs">${x}</div>`).join('')}</div><div class="rdots">${slides.map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`;
 let rotIdx=0,rotTimer=null,rotX=null;
 const rotN=()=>document.querySelectorAll('#rot .rdots i').length;
+// mostra a lâmina i (0..N, onde N é a cópia da primeira)
 function rotShow(i,anim=true){
-  const tr=$('#rot .rtrack');if(!tr)return;
+  const tr=$('#rot .rtrack'),N=rotN();if(!tr||!N)return;
+  i=Math.max(0,Math.min(N,i));
   rotIdx=i;tr.style.transition=anim?'':'none';tr.style.transform=`translateX(${-i*100}%)`;
-  const N=rotN();
   document.querySelectorAll('#rot .rdots i').forEach((d,j)=>d.classList.toggle('on',j===i%N));
-  // passou do último: volta para o primeiro sem que se perceba (o último quadro é cópia do primeiro)
-  if(i===N)setTimeout(()=>{if(rotIdx===N)rotShow(0,false)},520);
 }
+// chegou na cópia da primeira: troca para a primeira de verdade, sem animação (o giro não dá pulo)
+document.addEventListener('transitionend',e=>{if(e.target.matches?.('#rot .rtrack')&&rotIdx===rotN())rotShow(0,false)});
 function rotStep(dir=1){
-  if(!$('#rot'))return;
-  if(dir<0&&rotIdx===0){const N=rotN();rotShow(N,false);void $('#rot .rtrack').offsetWidth;return rotShow(N-1)}
+  const tr=$('#rot .rtrack'),N=rotN();if(!tr||!N)return;
+  // se ainda estiver na cópia (toque rápido demais), volta antes para a primeira; assim nunca passa do fim e some
+  if(rotIdx>=N){rotShow(0,false);void tr.offsetWidth}
+  if(dir<0&&rotIdx===0){rotShow(N,false);void tr.offsetWidth;return rotShow(N-1)}
   rotShow(rotIdx+dir);
 }
 function startRot(){clearInterval(rotTimer);rotIdx=0;rotTimer=setInterval(()=>{if(!$('#rot'))return clearInterval(rotTimer);if(!document.hidden)rotStep(1)},3500)}
+// arrastar: conta como um passo só (o toque que vem junto do arrasto é ignorado)
+let rotSwipe=0;
 document.addEventListener('touchstart',e=>{if(e.target.closest('#rot'))rotX=e.touches[0].clientX},{passive:true});
 document.addEventListener('touchend',e=>{
   if(rotX===null||!e.target.closest('#rot'))return;
   const dx=e.changedTouches[0].clientX-rotX;rotX=null;
-  if(Math.abs(dx)>35){rotStep(dx<0?1:-1);startRotKeep()}
+  if(Math.abs(dx)>35){rotSwipe=Date.now();rotStep(dx<0?1:-1);startRotKeep()}
 },{passive:true});
 function startRotKeep(){const i=rotIdx;startRot();rotIdx=i}
 function moHTML(plays){
@@ -634,7 +698,7 @@ function renderAdd(m){
 }
 document.addEventListener('submit',async e=>{
   if(e.target.id==='find'){e.preventDefault();return search(e.target)}
-  if(e.target.id==='listform'){e.preventDefault();return saveList(e.target)}
+  if(e.target.id==='listform'){e.preventDefault();if(document.activeElement?.id==='bnq')return;return saveList(e.target)}
   if(e.target.classList.contains('durform')){e.preventDefault();return setDuration(e.target.dataset.k,e.target.d.value)}
   if(e.target.id!=='add')return;
   e.preventDefault();
@@ -1012,21 +1076,19 @@ function unkRows(){
   return list.slice(0,limit).map(n=>`<div class="row"><span>${esc(n)}</span><select data-setc="${esc(norm(n))}">${OPTS}</select></div>`).join('')
     +(list.length>limit?'<p><button data-more>Ver mais</button></p>':'')||'<div class="mu">Nenhum.</div>';
 }
-let artistQuery='',artistFilter='';
+let artistQuery='';
 function renderArtists(m){
-  m.innerHTML=`<div class="card"><p class="mu" style="margin-top:0">Opcional: acrescentar artistas de uma planilha do Excel.</p><label class="btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Escolher planilha (.xlsx)<input type="file" id="xlsx" class="vh" accept=".xlsx"></label></div>
-  <p><input type="search" id="aq" placeholder="Buscar artista" value="${esc(artistQuery)}"></p>
-  <p><select id="af"><option value="">Todos</option><option value="1" ${artistFilter==='1'?'selected':''}>Já ouvidos</option><option value="0" ${artistFilter==='0'?'selected':''}>Nunca ouvidos</option></select></p><div id="alist"></div>`;
+  m.innerHTML=`<input type="search" id="aq" placeholder="Buscar artista" value="${esc(artistQuery)}"><div id="acnt" class="mu cnt"></div><div id="alist" class="sb"></div>`;
   renderArtistList();
 }
 function renderArtistList(){
   const count=new Map();for(const p of ALL){const k=norm(p[1]);count.set(k,(count.get(k)||0)+1)}
   // todos os artistas do diário (os que você ouviu, de qualquer fonte) + os da planilha
   const all=allNames(),q=norm(artistQuery);
-  const list=all.map(a=>[a,count.get(norm(a))||0]).filter(([a,n])=>norm(a).includes(q)&&(!artistFilter||(n>0)===(artistFilter==='1')))
+  const list=all.map(a=>[a,count.get(norm(a))||0]).filter(([a])=>norm(a).includes(q))
     .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
-  const heard=all.filter(a=>count.has(norm(a))).length;
-  $('#alist').innerHTML=`<div class="mu">${num(all.length)} artistas · ${num(heard)} já ouvidos · mostrando ${Math.min(limit,list.length)} de ${list.length}</div>`
+  $('#acnt').textContent=`${num(list.length)} ${list.length===1?'artista':'artistas'}`;
+  $('#alist').innerHTML=''
     +list.slice(0,limit).map(([a,n])=>`<div class="row"><span>${artistLink(a)}</span>${rt(n?n+'×':'—','artist',norm(a))}</div>`).join('')
     +(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
@@ -1034,36 +1096,6 @@ function renderArtistList(){
 function itemName(kind,k){
   const first=ALL.find(matcher(kind,k));
   return kind==='song'?baseTitle(first?.[2]||k):kind==='album'?(first?.[3]||k):(first?.[1]||S.artists['$'+k]||k);
-}
-async function toggleFav(kind,k){
-  const fk=favKey(kind,k),on=!S.favs[fk];
-  let name='';
-  if(on){
-    name=itemName(kind,k);
-    S.favs[fk]={t:Date.now(),n:name};
-  }else{name=S.favs[fk].n;delete S.favs[fk]}
-  await save('favs');
-  // marca a estrela na tela sem recarregar (não perde a rolagem)
-  document.querySelectorAll('[data-menu]').forEach(b=>{if(b.dataset.menu===kind&&b.dataset.k===k)b.classList.toggle('fav',on)});
-  if(tab==='Favoritos'&&!album&&!artist&&!song&&!term)render();
-  msg(on?`★ ${name} nos favoritos.`:`${name} saiu dos favoritos.`);
-}
-function renderFavs(m){
-  const f=Object.entries(S.favs).sort((a,b)=>(b[1].t||0)-(a[1].t||0));
-  if(!f.length){m.innerHTML='<div class="card">Nenhum favorito ainda. Toque no ⋮ ao lado de um artista, música ou álbum e escolha <b>☆ Favoritar</b>.</div>';return}
-  const of=kind=>f.filter(([fk])=>fk.startsWith(kind+'|')).map(([fk,v])=>[fk.slice(kind.length+1),v]);
-  const idx=fn=>new Map(group(ALL,fn).map(o=>[o.k,o]));
-  const rg=idx(p=>p[1]),sg=idx(songKey),ag=idx(albKey);
-  const ar=of('artist'),so=of('song'),al=of('album');
-  // item favoritado que não tem mais reproduções: aparece só com o nome
-  const gone=(kind,k,v)=>`<div class="row"><span>${esc(v.n||k)} <span class="mu">· sem plays</span></span>${rt('',kind,k)}</div>`;
-  let h='';
-  if(ar.length)h+=det('fa',`Artistas (${num(ar.length)})`,ar.map(([k,v])=>{const o=rg.get(k);
-    return `<div class="row">${artistLink(o?o.p[1]:(v.n||k))}${rt('','artist',k)}</div>`}).join(''),true);
-  if(so.length)h+=det('fs',`Músicas (${num(so.length)})`,so.map(([k,v])=>sg.has(k)?songRows([sg.get(k)]):gone('song',k,v)).join(''),true);
-  if(al.length){const ok=al.filter(([k])=>ag.has(k)),no=al.filter(([k])=>!ag.has(k));
-    h+=det('fl',`Álbuns (${num(al.length)})`,(ok.length?albumCards(ok.map(([k])=>ag.get(k))):'')+no.map(([k,v])=>gone('album',k,v)).join(''),true)}
-  m.innerHTML=h;
 }
 /* ---------- listas (sem ranking) ---------- */
 // cada lista: {name, desc, banner (imagem JPEG em texto ou ''), items:[{kind,k,n}], t}
@@ -1075,9 +1107,14 @@ function itemCover(it){
 }
 // banner = endereço da capa de uma música ou álbum do diário (ou imagem antiga salva no próprio app)
 const okBanner=b=>/^https:\/\/[^'"()\s]+$/.test(b||'')||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b||'');
+// posição do banner: x e y em % (0 = topo/esquerda, 100 = base/direita), z = zoom em % da largura
+const cl=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
+const bposOf=p=>({x:cl(p?.x,0,100,50),y:cl(p?.y,0,100,50),z:cl(p?.z,100,300,100)});
 function bannerHTML(L){
   // banner é opcional: sem ele, não aparece nada
-  return okBanner(L.banner)?`<div class="bn" style="background-image:url('${L.banner}')"></div>`:'';
+  if(!okBanner(L.banner))return '';
+  const p=bposOf(L.bpos);
+  return `<div class="bn" style="background-image:url('${L.banner}');background-size:${p.z}% auto;background-position:${p.x}% ${p.y}%"></div>`;
 }
 function renderLists(box){
   if(listEdit==='new')return renderListForm(box);
@@ -1091,30 +1128,58 @@ function renderListForm(box){
   if(!L){listEdit='';return render()}
   const b=bannerDraft??L.banner;
   box.innerHTML=`<form class="card" id="listform"><h2 style="margin-top:0">${listEdit==='new'?'Nova lista':'Editar lista'}</h2>
-  <div id="bnprev">${bannerHTML({...L,banner:b})}</div>
+  <div id="bnprev"></div>
   <p><button type="button" data-bnopen>${okBanner(b)?'Trocar banner':'Escolher banner'}</button> <button type="button" data-bnrm ${okBanner(b)?'':'hidden'}>Tirar banner</button></p>
-  <p class="mu">Opcional. Use a capa de uma música ou álbum do seu diário.</p>
-  <div id="bnpick" class="bpk" hidden>${bannerCands(L).map(c=>`<button type="button" class="bt${S.covers[c.k]&&S.covers[c.k]===b?' sel':''}" data-bnk="${esc(c.k)}" title="${esc(c.name)}" aria-label="${esc(c.name)}">${cover(c.k,c.name)}</button>`).join('')||'<span class="mu">Nenhuma capa no diário ainda.</span>'}</div>
+  <div id="bnsearch" hidden><input type="search" id="bnq" placeholder="Buscar música ou álbum do seu diário" autocomplete="off"><div id="bnres" class="sb" hidden></div></div>
+  <p class="mu" id="bnhint">Opcional. Use a capa de uma música ou álbum do seu diário.</p>
   <p><input type="text" name="ln" placeholder="Nome da lista" value="${esc(L.name)}" maxlength="80" required></p>
   <p><textarea name="ld" rows="3" placeholder="Descrição (opcional)">${esc(L.desc)}</textarea></p>
   <p><button class="go">Salvar</button> <button type="button" data-cancelist>Cancelar</button></p></form>`;
+  updBnPrev();
 }
-// capas para o banner: primeiro as dos itens da lista, depois os álbuns mais ouvidos
-function bannerCands(L){
-  const out=[],seen=new Set(),add=(k,name,term)=>{if(k&&!seen.has(k)){seen.add(k);out.push({k,name,term})}};
-  for(const it of L.items||[]){if(it.kind==='artist')continue;const p=ALL.find(matcher(it.kind,it.k));
-    add(itemCover(it),it.n,p?p[1]+' '+(p[3]||baseTitle(p[2])):it.n)}
-  for(const o of group(ALL,albKey).slice(0,40))add(o.k,o.p[3],o.p[1]+' '+o.p[3]);
-  for(const k in S.covers)if(!k.startsWith('@'))add(k,k.split('|').pop(),'');
-  return out.slice(0,80);
+// busca de capa para o banner: álbuns e músicas do diário pelo nome (no máximo 15 resultados, sem repetir capa)
+function bannerSearch(q){
+  q=norm(q);if(!q)return [];
+  const out=[],seen=new Set(),add=(k,name,sub,term)=>{if(k&&!seen.has(k)&&!(S.covers[k]&&seen.has(S.covers[k]))){seen.add(k);if(S.covers[k])seen.add(S.covers[k]);out.push({k,name,sub,term})}};
+  for(const o of group(ALL,albKey))if(norm(o.p[3]).includes(q)||norm(o.p[1]).includes(q))add(o.k,o.p[3],o.p[1],o.p[1]+' '+o.p[3]);
+  for(const o of group(ALL,songKey))if(norm(baseTitle(o.p[2])).includes(q)||norm(o.p[1]).includes(q)){
+    const p=o.p,k=p[3]?norm(p[1]+'|'+p[3]):o.k;add(k,baseTitle(p[2]),p[1]+(p[3]?' · '+p[3]:''),p[3]?p[1]+' '+p[3]:p[1]+' '+baseTitle(p[2]))}
+  return out.slice(0,15);
 }
+function renderBnRes(){
+  const box=$('#bnres');if(!box)return;const q=$('#bnq').value,list=bannerSearch(q);
+  box.hidden=!q.trim();
+  box.innerHTML=list.map(c=>`<div class="row bnr" data-bnk="${esc(c.k)}" data-bnt="${esc(c.term)}"><span class="bnth">${cover(c.k,c.name)}</span><span>${esc(c.name)} <span class="mu">${esc(c.sub)}</span></span></div>`).join('')||'<p class="mu">Nada com esse nome no seu diário.</p>';
+  list.filter(c=>!S.covers[c.k]).slice(0,8).forEach(c=>ensureCover(c.k,c.term));
+}
+function bnCur(){const L=listEdit==='new'?{}:S.lists[listEdit]||{};return bposOf(bposDraft??L.bpos)}
+function bnSet(ch){
+  bposDraft={...bnCur(),...ch};const p=bposOf(bposDraft),el=$('#bnprev .bn');if(!el)return;
+  el.style.backgroundSize=p.z+'% auto';el.style.backgroundPosition=`${p.x}% ${p.y}%`;
+  for(const k of ['x','y','z']){const i=$('#bn'+k);if(i&&document.activeElement!==i)i.value=p[k]}
+}
+// arrastar a imagem do banner com o dedo ou o mouse
+{let drag=null;
+ document.addEventListener('pointerdown',e=>{const el=e.target.closest('#bnprev .bn');if(!el)return;
+   drag={x:e.clientX,y:e.clientY,p:bnCur(),w:el.clientWidth,h:el.clientHeight};el.setPointerCapture?.(e.pointerId);e.preventDefault()});
+ document.addEventListener('pointermove',e=>{if(!drag)return;
+   const {p,w,h}=drag,iw=w*p.z/100,ih=iw, // capa quadrada
+     ox=iw-w,oy=ih-h, dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   bnSet({x:ox>0?p.x-dx/ox*100:p.x,y:oy>0?p.y-dy/oy*100:p.y})});
+ const end=()=>{drag=null};document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);}
 function updBnPrev(){
   const f=$('#listform');if(!f)return;
   const L=listEdit==='new'?{items:[]}:S.lists[listEdit]||{items:[]},b=bannerDraft??L.banner;
-  $('#bnprev').innerHTML=bannerHTML({...L,name:f.ln.value,banner:b});
-  f.querySelector('[data-bnrm]').hidden=!okBanner(b);
-  f.querySelector('[data-bnopen]').textContent=okBanner(b)?'Trocar banner':'Escolher banner';
-  f.querySelectorAll('[data-bnk]').forEach(x=>x.classList.toggle('sel',!!b&&S.covers[x.dataset.bnk]===b));
+  const p=bposOf(bposDraft??L.bpos),on=okBanner(b);
+  // prévia + ajustes: arraste a imagem ou use os controles (zoom, vertical, horizontal)
+  $('#bnprev').innerHTML=on?`${bannerHTML({banner:b,bpos:p})}
+    <div class="bnadj"><label>Zoom <input type="range" id="bnz" min="100" max="300" step="1" value="${p.z}"></label>
+    <label>Vertical <input type="range" id="bny" min="0" max="100" step="1" value="${p.y}"></label>
+    <label>Horizontal <input type="range" id="bnx" min="0" max="100" step="1" value="${p.x}"></label>
+    <p class="mu">Arraste a imagem ou use os controles para escolher a parte que aparece.</p></div>`:'';
+  f.querySelector('[data-bnrm]').hidden=!on;
+  f.querySelector('[data-bnopen]').textContent=on?'Trocar banner':'Escolher banner';
+  $('#bnhint').hidden=on;
 }
 // banner: recorta no meio em 3:1 e reduz, para não pesar na sincronização
 function loadImg(file){return new Promise((ok,fail)=>{const u=URL.createObjectURL(file),i=new Image();
@@ -1129,10 +1194,10 @@ async function saveList(f){
   const name=f.ln.value.trim();if(!name)return msg('Dê um nome para a lista.');
   const id=listEdit==='new'?'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6):listEdit;
   const old=S.lists[id]||{items:[],banner:''};
-  S.lists[id]={...old,name,desc:f.ld.value.trim(),banner:bannerDraft??old.banner,t:Date.now()};
+  S.lists[id]={...old,name,desc:f.ld.value.trim(),banner:bannerDraft??old.banner,bpos:bposOf(bposDraft??old.bpos),t:Date.now()};
   if(pendingAdd&&!S.lists[id].items.some(x=>x.kind===pendingAdd.kind&&x.k===pendingAdd.k))
     S.lists[id].items.push({kind:pendingAdd.kind,k:pendingAdd.k,n:itemName(pendingAdd.kind,pendingAdd.k)});
-  listEdit='';bannerDraft=null;pendingAdd=null;listId=id;
+  listEdit='';bannerDraft=null;bposDraft=null;pendingAdd=null;listId=id;
   await save('lists');render();scrollTo(0,0);msg('Lista salva.');
 }
 function listChoices(){
@@ -1143,12 +1208,30 @@ function listChoices(){
     +`<button type="button" class="ls" data-act="newlist">+ Nova lista…</button>`;
   placePop(m,menuOwner);
 }
+// busca dentro da lista: acha no diário e adiciona (ou tira) com um toque
+let listQuery='';
+function listSearch(q){
+  q=norm(q);if(!q)return [];
+  const ar=[],al=[],so=[];
+  for(const o of group(ALL,p=>p[1]))if(o.k.includes(q))ar.push({kind:'artist',k:o.k,name:o.p[1],sub:'Artista',cv:'@'+o.k});
+  for(const o of group(ALL,albKey))if(norm(o.p[3]).includes(q)||norm(o.p[1]).includes(q))al.push({kind:'album',k:o.k,name:o.p[3],sub:'Álbum · '+o.p[1],cv:o.k});
+  for(const o of group(ALL,songKey))if(norm(baseTitle(o.p[2])).includes(q)||norm(o.p[1]).includes(q))
+    so.push({kind:'song',k:o.k,name:baseTitle(o.p[2]),sub:'Música · '+o.p[1],cv:o.p[3]?norm(o.p[1]+'|'+o.p[3]):o.k});
+  return [...ar.slice(0,5),...al.slice(0,5),...so.slice(0,10)];
+}
+function renderLres(){
+  const box=$('#lres'),L=S.lists[listId];if(!box||!L)return;
+  const list=listSearch(listQuery);box.hidden=!listQuery.trim();
+  box.innerHTML=list.map(c=>{const has=L.items.some(x=>x.kind===c.kind&&x.k===c.k);
+    return `<div class="row bnr" data-lkind="${c.kind}" data-lk="${esc(c.k)}"><span class="bnth">${cover(c.cv,c.name)}</span><span>${esc(c.name)} <span class="mu">${esc(c.sub)}</span></span><b class="ladd">${has?'✓':'＋'}</b></div>`}).join('')
+    ||'<p class="mu">Nada com esse nome no seu diário.</p>';
+}
 async function addToList(id,t){
   const L=S.lists[id];if(!L)return;
   const i=L.items.findIndex(x=>x.kind===t.kind&&x.k===t.k),n=itemName(t.kind,t.k);
   if(i>=0){L.items.splice(i,1);msg(`${n} saiu de “${L.name}”.`)}
   else{L.items.push({kind:t.kind,k:t.k,n});msg(`${n} entrou em “${L.name}”.`)}
-  L.t=Date.now();await save('lists');if(listId===id)render();
+  L.t=Date.now();await save('lists');if(listId===id){render();const q=$('#lq');if(q&&listQuery){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
 }
 function renderList(m){
   const L=S.lists[listId];if(!L){listId='';return render()}
@@ -1170,13 +1253,13 @@ function renderList(m){
   m.innerHTML=`<button data-back>← Voltar</button>${bannerHTML(L)}
   <div class="hd"><h2 style="font-size:24px;color:var(--tx);margin:0">${esc(L.name)}</h2><span><button data-editlist>Editar</button> <button data-dellist>Excluir</button></span></div>
   ${L.desc?`<p>${esc(L.desc).replace(/\n/g,'<br>')}</p>`:''}<div class="mu">${num(L.items.length)} ${L.items.length===1?'item':'itens'}</div>
-  ${h||'<div class="card" style="margin-top:12px">Lista vazia. Toque no ⋮ de qualquer artista, música ou álbum e escolha <b>＋ Adicionar a uma lista</b>.</div>'}`;
+  <input type="search" id="lq" class="lq" placeholder="Buscar música, álbum ou artista para adicionar" value="${esc(listQuery)}" autocomplete="off"><div id="lres" class="sb" hidden></div>
+  ${h||'<div class="card" style="margin-top:12px">Lista vazia. Use a busca acima para adicionar músicas, álbuns e artistas.</div>'}`;
+  renderLres();
 }
 /* ---------- menu ⋮ e exclusão ---------- */
-const favKey=(kind,k)=>kind+'|'+k;
-const isFav=(kind,k)=>!!S.favs[favKey(kind,k)];
-const menuBtn=(kind,k)=>`<button class="dots${isFav(kind,k)?' fav':''}" data-menu="${kind}" data-k="${esc(k)}" aria-label="Mais opções" title="Mais opções">⋮</button>`;
-const rt=(txt,kind,k)=>`<span class="rt">${menuBtn(kind,k)}</span>`;
+const menuBtn=(kind,k)=>`<button class="dots" data-menu="${kind}" data-k="${esc(k)}" aria-label="Mais opções" title="Mais opções">⋮</button>`;
+const rt=(txt,kind,k)=>`<span class="rt">${menuBtn(kind,k)}<span class="chev" aria-hidden="true">›</span></span>`;
 let menuTarget=null,menuOwner=null;
 function closeMenu(){$('#pop')?.remove()}
 function openMenu(btn){
@@ -1186,7 +1269,7 @@ function openMenu(btn){
   const test=matcher(menuTarget.kind,menuTarget.k),dm=durMap();let n=0,ms=0;
   for(const p of ALL)if(test(p)){n++;ms+=p[4]||dm.get(norm(songKey(p)))||0}
   const mins=Math.round(ms/6e4),tempo=!ms?'':mins<60?` · ${num(mins)} min`:` · ${num(Math.floor(mins/60))} h ${mins%60} min`;
-  m.innerHTML=`<div class="info">${n?`<b>${num(n)}</b> ${n>1?'plays':'play'}${tempo}`:'Nenhum play'}</div><button type="button" data-act="lists" class="ls">＋ Adicionar a uma lista</button><button type="button" data-act="fav" class="fv">${isFav(menuTarget.kind,menuTarget.k)?'★ Tirar dos favoritos':'☆ Favoritar'}</button><button type="button" data-act="del">🗑 Excluir</button>`;
+  m.innerHTML=`<div class="info">${n?`<b>${num(n)}</b> ${n>1?'plays':'play'}${tempo}`:'Nenhum play'}</div><button type="button" data-act="lists" class="ls">＋ Adicionar a uma lista</button><button type="button" data-act="del">✕ Excluir</button>`;
   document.body.append(m);
   placePop(m,btn);
 }
@@ -1211,11 +1294,10 @@ async function deleteItem(kind,k){
   const extra=n?` (${num(n)} ${n>1?'plays':'play'})`:'';
   if(!confirm(`Excluir ${what} "${name}" do diário${extra}?`))return;
   for(const [key,p] of hits){delete S.plays[key];if(p[5]!=='m')S.deleted[key]=1}
-  delete S.favs[favKey(kind,k)];
   if(kind==='artist'){delete S.artists['$'+k];if(artist===k)artist=''}
   if(kind==='album'&&album===k)album='';
   if(kind==='song'&&song===k)song='';
-  rebuild();await save('plays','deleted','artists','favs');render();msg(`Excluído: ${name}.`);
+  rebuild();await save('plays','deleted','artists');render();msg(`Excluído: ${name}.`);
 }
 // busca no diário, página do artista e estatísticas
 let term='',artist='',timer;
@@ -1252,7 +1334,8 @@ function durHTMLlong(min){
 }
 const artistLink=a=>`<button class="lk" data-art="${esc(norm(a))}">${esc(a)}</button>`;
 function durMap(){const m=new Map();for(const p of ALL)if(p[4]){const k=norm(songKey(p));m.set(k,Math.max(p[4],m.get(k)||0))}return m}
-function totalDur(list){const dm=durMap(),t=list.reduce((s,o)=>s+(dm.get(o.k)||0),0);return t?' · '+fmtTime(t):''}
+// tempo total em texto curto (1a 4m 6d 12h), igual ao resto do app
+function totalDur(list){const dm=durMap(),t=list.reduce((s,o)=>s+(dm.get(o.k)||0),0);return t?' · '+durHTML(t/6e4).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().replace(/(\d) (\w)/g,'$1$2'):''}
 const parseTime=s=>{const a=String(s||'').trim().replace(/[,.]/g,':').split(':').map(Number);return a.some(n=>!(n>=0))?0:a.reduce((t,n)=>t*60+n,0)*1000};
 const songRows=list=>{const dm=durMap();return list.map(o=>`<div class="row"><span><button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${artistLink(o.p[1])}${dm.get(o.k)?' · '+fmtTime(dm.get(o.k)):''}</span></span>${rt(num(o.n)+'×','song',o.k)}</div>`).join('')};
 const albumCards=list=>`<div class="grid">${list.map(o=>albumCard(o.k,o.p[1],o.p[3],o.n+'×')).join('')}</div>`;
@@ -1276,7 +1359,7 @@ function renderArtist(m){
     return}
   const songs=group(plays,songKey),albums=group(plays,albKey);
   const ck=albums.length?albums[0].k:'@'+artist;
-  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,plays[0][1]),plays[0][1],'artist',artist,`<div class="mu">${[totalDur(songs).slice(3),num(songs.length)+' músicas',num(albums.length)+' álbuns'].filter(Boolean).join(' · ')}</div>`)}
+  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,plays[0][1]),plays[0][1],'artist',artist,`<div class="mu">${num(songs.length)} ${songs.length===1?'música':'músicas'} · ${num(albums.length)} ${albums.length===1?'álbum':'álbuns'}</div>`)}
   ${albums.length?det('ag','Álbuns que você ouviu',albumCards(albums)):''}
   ${det('sg','Músicas que você ouviu',songRows(songs.slice(0,limit*2))+(songs.length>limit*2?'<p><button data-more>Ver mais</button></p>':''))}
   ${det('st','Estatísticas',artistStats(plays,songs,albums))}`;
@@ -1313,15 +1396,15 @@ async function setDuration(k,v){
 }
 let album='',song='';
 const OPEN={};
-const det=(id,title,body,def=false)=>`<details data-sec="${id}" ${(OPEN[id]??def)?'open':''}><summary><h2>${title}</h2></summary>${body}</details>`;
+const det=(id,title,body,def=false)=>`<details data-sec="${id}" ${(OPEN[id]??def)?'open':''}><summary><h2>${title}</h2></summary><div class="sb">${body}</div></details>`;
 // estatísticas só do artista
 function artistStats(plays,songs,albums){
   const dm=durMap();let ms=0,unknown=0;
   for(const p of plays){const d=p[4]||dm.get(norm(songKey(p)));if(d)ms+=d;else unknown++}
-  const min=Math.round(ms/6e4),days=Math.floor(min/1440),h=Math.floor(min%1440/60),mi=min%60;
-  const long=[[days,'dia','dias'],[h,'hora','horas'],[mi,'minuto','minutos']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n>1?b:a}`).join(', ')||'menos de 1 minuto';
+  const min=Math.round(ms/6e4);
+  // três quadros iguais lado a lado (sem buraco) e o tempo ocupando a linha toda
   const card=(n,l)=>`<div class="card"><b>${num(n)}</b>${l}</div>`;
-  return `<div class="nums">${card(plays.length,'plays')}${card(songs.length,'músicas')}${card(albums.length,'álbuns')}</div>
+  return `<div class="nums three">${card(plays.length,'plays')}${card(songs.length,'músicas')}${card(albums.length,'álbuns')}</div>
   <div class="card">${durHTML(min)}<div>ouvindo</div>${unknown?`<div class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Dá para corrigir na aba Painel.</div>`:''}</div>
   <div class="mu">Primeira vez em ${date(plays.at(-1)[0])} · última em ${date(plays[0][0])}</div>`;
 }
@@ -1374,37 +1457,40 @@ function renderSong(m){
 document.addEventListener('toggle',e=>{if(e.target.dataset?.sec)OPEN[e.target.dataset.sec]=e.target.open},true);
 document.addEventListener('click',async e=>{
   const pk=e.target.closest('#lock [data-pk]');if(pk)return pinKey(pk.dataset.pk);
-  if(e.target.closest('#rot')){rotStep(1);startRotKeep();return}
+  if(e.target.closest('#rot')){if(Date.now()-rotSwipe>500){rotStep(1);startRotKeep()}return}
   if(e.target.closest('#lock'))return;
+  // tocar em qualquer lugar da linha (fora do ⋮ e de outros botões) abre a página do item, igual à setinha
+  {const row=e.target.closest('.row,.r2');
+   if(row&&row.querySelector('.chev')&&!e.target.closest('button,a,input,select,textarea,form,[data-menu],[data-lk],[data-bnk]')){
+     const l=row.querySelector('[data-song],[data-art],[data-alb]');if(l){l.click();return}}}
   if(e.target.closest('[data-art],[data-alb],[data-song],[data-back],[data-tab],[data-lookup]'))for(const k in OPEN)delete OPEN[k];
   const act=e.target.closest('#pop [data-act]');
   if(act){const m=menuTarget,a=act.dataset.act;
     if(a==='lists')return listChoices();
     closeMenu();
-    if(a==='fav')return toggleFav(m.kind,m.k);
     if(a==='addto')return addToList(act.dataset.id,m);
-    if(a==='newlist'){pendingAdd=m;album=artist=song=term=listId='';tab='Listas';listEdit='new';bannerDraft=null;render();scrollTo(0,0);return}
+    if(a==='newlist'){pendingAdd=m;album=artist=song=term=listId='';tab='Listas';listEdit='new';bannerDraft=null;bposDraft=null;render();scrollTo(0,0);return}
     return deleteItem(m.kind,m.k)}
   const mb=e.target.closest('[data-menu]'),again=mb&&mb===menuOwner&&$('#pop');
   closeMenu();
   if(mb){if(!again)openMenu(mb);return}
-  const t=e.target.closest('[data-tab],[data-search],[data-alb],[data-more],[data-backup],[data-pick],[data-art],[data-song],[data-back],[data-findc],[data-stopc],[data-exportu],[data-lookup],[data-lock],[data-syncnow],[data-logout],[data-hv],[data-list],[data-newlist],[data-editlist],[data-dellist],[data-cancelist],[data-unlist],[data-bnrm],[data-bnopen],[data-bnk],[data-mo],[data-iv]');if(!t)return;
+  const t=e.target.closest('[data-tab],[data-search],[data-alb],[data-more],[data-backup],[data-pick],[data-art],[data-song],[data-back],[data-findc],[data-stopc],[data-exportu],[data-lookup],[data-lock],[data-syncnow],[data-logout],[data-hv],[data-list],[data-newlist],[data-editlist],[data-dellist],[data-cancelist],[data-unlist],[data-bnrm],[data-bnopen],[data-bnk],[data-mo],[data-lk]');if(!t)return;
   const d=t.dataset;
   if('hv' in d){homeView=d.hv;listId=listEdit='';bannerDraft=pendingAdd=null;msg('');return render()}
-  if(d.list){listId=d.list;render();scrollTo(0,0);return}
-  if('newlist' in d){listEdit='new';bannerDraft=null;pendingAdd=null;return render()}
-  if('editlist' in d){listEdit=listId;bannerDraft=null;return render()}
-  if('cancelist' in d){listEdit='';bannerDraft=null;pendingAdd=null;return render()}
-  if('iv' in d){impView=d.iv;msg('');return render()}
+  if(d.list){listQuery='';listId=d.list;render();scrollTo(0,0);return}
+  if('newlist' in d){listEdit='new';bannerDraft=null;bposDraft=null;pendingAdd=null;return render()}
+  if('editlist' in d){listEdit=listId;bannerDraft=null;bposDraft=null;return render()}
+  if('cancelist' in d){listEdit='';bannerDraft=null;bposDraft=null;pendingAdd=null;return render()}
+  if(d.lk){return addToList(listId,{kind:d.lkind,k:d.lk})}
   if(d.mo){moView=moView===d.mo?'':d.mo;
     document.querySelectorAll('[data-mo]').forEach(b=>b.classList.toggle('on',b.dataset.mo===moView));
     $('#molist').innerHTML=moHTML(ALL);return}
-  if('bnrm' in d){bannerDraft='';return updBnPrev()}
-  if('bnopen' in d){const g=$('#bnpick');g.hidden=!g.hidden;
-    // busca as capas que ainda faltam (no máximo 24 por vez)
-    if(!g.hidden){const L=listEdit==='new'?{items:[]}:S.lists[listEdit]||{items:[]};bannerCands(L).filter(c=>!S.covers[c.k]&&c.term).slice(0,24).forEach(c=>ensureCover(c.k,c.term))}
-    return}
-  if(d.bnk){const u=S.covers[d.bnk];if(!u)return msg('Essa capa ainda está carregando. Tente de novo em um instante.');bannerDraft=u;msg('');return updBnPrev()}
+  if('bnrm' in d){bannerDraft='';bposDraft=null;return updBnPrev()}
+  if('bnopen' in d){const g=$('#bnsearch');g.hidden=!g.hidden;if(!g.hidden)$('#bnq').focus();return}
+  if(d.bnk){let u=S.covers[d.bnk];
+    if(!u){msg('Buscando a capa…');await ensureCover(d.bnk,d.bnt||'');u=S.covers[d.bnk]}
+    if(!u)return msg('Não encontrei a capa desse item. Tente outro.');
+    bannerDraft=u;bposDraft={x:50,y:50,z:100};msg('');$('#bnsearch').hidden=true;$('#bnq').value='';$('#bnres').hidden=true;return updBnPrev()}
   if('dellist' in d){const L=S.lists[listId];if(!L||!confirm(`Excluir a lista “${L.name}”? As músicas continuam no diário.`))return;
     delete S.lists[listId];listId='';await save('lists');render();return msg('Lista excluída.')}
   if('unlist' in d){const L=S.lists[listId];if(!L)return;L.items.splice(+d.unlist,1);L.t=Date.now();await save('lists');return render()}
@@ -1422,7 +1508,7 @@ document.addEventListener('click',async e=>{
   else if('stopc' in d){cStop=true;cPaused=true;msg('Parando…')}
   else if(d.art){album=song='';artist=d.art;limit=60;render();scrollTo(0,0)}
   else if('back' in d){if(song)song='';else if(album)album='';else if(artist)artist='';else listId='';render()}
-  else if(d.lookup){album=artist=song=term='';tab='Importar';impView='add';render();
+  else if(d.lookup){album=artist=song=term='';tab='Adicionar';render();
     const f=$('#find');f.q.value=d.lookup;search(f)}
   else if(d.pick)pick(+d.pick);
   else if(d.tab){album=artist=song=term=listId=listEdit='';bannerDraft=pendingAdd=null;tab=d.tab;limit=60;msg('');render()}
@@ -1459,7 +1545,6 @@ document.addEventListener('change',async e=>{
    return}
   if(t.dataset.setc&&t.value){S.countries[t.dataset.setc]=t.value;await save('countries');drawMap();return}
   if(t.id==='xlsx'&&t.files[0]){await importArtists(t.files[0]);t.value=''}
-  if(t.id==='af'){artistFilter=t.value;limit=60;renderArtistList()}
   if(t.id==='files'){await importFiles([...t.files]);t.value=''}
   if(t.id==='year'){year=t.value;limit=60;render()}
   if(t.id==='restore'){
@@ -1477,6 +1562,9 @@ document.addEventListener('input',e=>{
     timer=setTimeout(()=>{term=v;limit=60;const b=$('#findres');if(b)renderFind(b)},200)}
   if(e.target.id==='uq'){unkQuery=e.target.value;limit=60;$('#ulist').innerHTML=unkRows()}
   if(e.target.id==='sq'){songQuery=e.target.value;limit=60;renderSongs(ALL)}
+  if(e.target.id==='bnq'){renderBnRes();return}
+  if(e.target.id==='lq'){listQuery=e.target.value;renderLres();return}
+  if(['bnz','bny','bnx'].includes(e.target.id)){bnSet({[e.target.id.slice(2)]:+e.target.value});return}
   if(e.target.id==='aq'){artistQuery=e.target.value;limit=60;renderArtistList()}
   if(e.target.id==='q'){query=e.target.value;limit=60;
     renderAlbums(ALL)}
