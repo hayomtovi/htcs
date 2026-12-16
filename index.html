@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>htcs</title>
 <!-- "aplicativo" na tela de início (iPhone/iPad) e no Dock (Mac) -->
-<meta name="theme-color" content="#0A110D">
+<meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
@@ -14,9 +14,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--card:#141414;--tx:#979797;--mu:#6e6e6e;--hi:#979797;--ac:#f2f2f2;--on-ac:#000;--map:#2f6b34;--card2:#1f1f1f;--st:#ffb020;--ln:#262626}
 *{box-sizing:border-box}
@@ -344,9 +341,9 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .flm .lk{font-size:16px}
 
 /* ===================== visual verde pinheiro (htcs) ===================== */
-:root{--bg:#0A110D;--card:#101A14;--card2:#16241C;--tx:#EDE8DA;--mu:#8C9C92;--hi:#EDE8DA;--ac:#47906F;--on-ac:#EDE8DA;--pine:#072A20;--map:#2F6A52;--ln:#1E2B24;
-  --disp:Anton,"Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
-body{font:15px/1.45 "Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--tx);background:var(--bg)}
+:root{--bg:#000;--card:#0B0E0C;--card2:#121714;--tx:#EDE8DA;--mu:#8C9C92;--hi:#EDE8DA;--ac:#3F8165;--on-ac:#EDE8DA;--pine:#021209;--map:#1F4A38;--ln:#1A1F1C;
+  --disp:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{font:15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--tx);background:var(--bg)}
 header,main{max-width:720px;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
 header{padding-top:calc(16px + env(safe-area-inset-top))}
 main{padding-top:14px}
@@ -356,25 +353,28 @@ a{color:var(--ac)}
 /* cabeçalho: logo, Opções, Menu e as 4 abas principais */
 #nav{display:block}
 #nav .nt{display:flex;align-items:center;justify-content:space-between;height:44px}
-#nav .logo{width:auto;background:none;border:0;padding:0;font:400 26px/1 var(--disp);letter-spacing:1px;color:var(--tx)}
+#nav .logo{width:auto;background:none;border:0;padding:0;font:700 26px/1 var(--disp);letter-spacing:-.5px;color:var(--tx)}
 #nav .logo span{color:var(--ac)}
 #nav .nb{display:flex;gap:8px}
 #nav .ib,#sheet .ib{width:44px;height:44px;padding:0;border:0;border-radius:999px;background:var(--card);color:var(--tx);display:flex;align-items:center;justify-content:center}
 #nav .ib.on{background:var(--pine)}
 #nav .ib svg,#sheet .ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#nav .tabs{grid-template-columns:repeat(4,minmax(0,1fr)) 40px 40px!important;margin-top:0!important;align-items:center}
+#nav .tabs .ib{width:40px;height:40px;background:transparent;color:var(--mu)}
+#nav .tabs .ib.on{background:var(--pine);color:var(--tx)}
 #nav .tabs,.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:12px;background:var(--card);border-radius:999px;padding:4px}
 #nav .tabs button,.seg button,.card .seg button{width:100%;border:0!important;border-radius:999px;padding:12px 0;background:transparent!important;color:var(--mu);font-weight:500;font-size:14px}
 #nav .tabs button.on,.seg button.on,.card .seg button.on{background:var(--pine)!important;color:var(--tx);font-weight:600}
 .seg.mo3,.seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card)}
-.pt{margin:22px 0 0;font:400 26px/1 var(--disp);color:var(--tx);text-transform:uppercase;letter-spacing:0}
+.pt{margin:22px 0 0;font:700 26px/1 var(--disp);color:var(--tx);text-transform:uppercase;letter-spacing:-.5px}
 /* menu (folha com todas as seções) */
 #sheet{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 40px max(20px,env(safe-area-inset-left))}
 #sheet>div{max-width:680px;margin:0 auto}
 #sheet .shd{display:flex;align-items:center;justify-content:space-between;height:44px}
-#sheet .shd b{font:400 26px/1 var(--disp)}
-#sheet .sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#sheet .sg button{height:48px;text-align:left;padding:0 16px;border:0;border-radius:12px;background:var(--card);color:var(--tx);font-weight:500}
+#sheet .shd b{font:700 26px/1 var(--disp)}
+#sheet .sg,#main .sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#sheet .sg button,#main .sg button{height:48px;text-align:left;padding:0 16px;border:0;border-radius:12px;background:var(--card);color:var(--tx);font-weight:500}
 #sheet .sg button.on{background:var(--pine);font-weight:600}
 .ol{font:11px var(--mono);letter-spacing:2px;color:var(--ac);margin:20px 0 8px;text-transform:uppercase}
 /* números: rótulo pequeno em cima, número embaixo, todos do mesmo tamanho */
@@ -383,9 +383,9 @@ a{color:var(--ac)}
 .sx>div.full{grid-column:1/-1;border-bottom:1px solid var(--ln)}
 .sx>div:not(.full)+div:not(.full){border-left:1px solid var(--ln);padding-left:10px}
 .sx dt{font:10px var(--mono);color:var(--mu);text-transform:uppercase}
-.sx dd{margin:2px 0 0;font:400 22px/1.15 var(--disp);color:var(--tx);white-space:nowrap}
+.sx dd{margin:2px 0 0;font:700 22px/1.15 var(--disp);color:var(--tx);white-space:nowrap}
 .sx+p.mu{margin:10px 0 0;font-size:13px}
-.nums b,.card>b,.nums .dur b,.dur b,.facts b,.gbig b,#peek .pn b,.hs b,.pos{font-family:var(--disp)!important;font-weight:400!important;color:var(--tx)}
+.nums b,.card>b,.nums .dur b,.dur b,.facts b,.gbig b,#peek .pn b,.hs b,.pos{font-family:var(--disp)!important;font-weight:700!important;color:var(--tx)}
 .dur b{font-size:22px}.dur .un{font-family:var(--mono);font-size:10px;color:var(--mu)}
 .rhero .dur b{font-size:22px}
 .nums .card{border-radius:4px}
@@ -408,12 +408,12 @@ button.go,.card button.go{background:var(--pine)!important;border-color:var(--pi
 .two button,.btn{border-radius:12px;min-height:48px}
 .card{background:var(--card);border-radius:12px}
 .card button:not(.go):not(.on):not(.dots):not(.lk),.card .btn{background:var(--card2)}
-.drop{border-color:#2A3A31;background:var(--card);border-radius:12px}
+.drop{border-color:#2A302C;background:var(--card);border-radius:12px}
 .chips button,.card .chips button{border-radius:999px}
 .card .chips button.on{background:var(--pine);border-color:var(--pine);color:var(--tx)}
 .vt button.on{background:var(--pine);color:var(--tx)}
 .srt{border-radius:999px;min-height:44px;background:var(--card)}
-h2{font:400 20px/1.1 var(--disp);color:var(--tx);text-transform:uppercase;letter-spacing:.3px}
+h2{font:700 20px/1.1 var(--disp);color:var(--tx);text-transform:uppercase;letter-spacing:-.3px}
 summary h2{margin:20px 0 10px}
 .cnt,.cnt .mu{font:11px var(--mono);color:var(--mu);text-transform:uppercase}
 /* listas: sem caixa em volta, só linhas */
@@ -427,7 +427,7 @@ summary h2{margin:20px 0 10px}
 /* páginas de álbum, artista e música */
 #main>button[data-back]{background:none;border:0;padding:12px 0;font:12px var(--mono);color:var(--ac);text-transform:uppercase}
 .hero{margin:8px 0 14px}
-.hero h2{font:400 26px/1.05 var(--disp)!important;text-transform:uppercase}
+.hero h2{font:700 26px/1.05 var(--disp)!important;text-transform:uppercase}
 /* capas e fotos só quando ligadas em Opções */
 .nocv .cv:not([data-cv^="@"]):not(#listform .cv),.noart .cv[data-cv^="@"]{display:none!important}
 .nocv .bn:not(#bnprev .bn){display:none}
@@ -442,17 +442,17 @@ summary h2{margin:20px 0 10px}
 .sw i{width:26px;height:26px;border-radius:50%;background:var(--mu);transition:transform .18s}
 .sw.on{background:var(--pine)!important}.sw.on i{background:var(--tx);transform:translateX(24px)}
 /* gráficos, mapa e o resto */
-.bars>i{background:#2A3A31}.bars>i.pk{background:#3B5246}.bars>i:hover,.bars>i.sel{background:var(--ac)}
+.bars>i{background:#242A26}.bars>i.pk{background:#323A35}.bars>i:hover,.bars>i.sel{background:var(--ac)}
 .ctip{color:var(--ac)}
 #pop{background:var(--card);border-color:var(--ln);border-radius:12px}
 #peek .pk{background:var(--card);border-color:var(--ln)}
-#peek .pt b{color:var(--tx);font-family:var(--disp);font-weight:400;text-transform:uppercase}
+#peek .pt b{color:var(--tx);font-family:var(--disp);font-weight:700;text-transform:uppercase}
 #lock{background:var(--bg)}
-#lock .lt{font:400 34px/1 var(--disp);letter-spacing:1px}
+#lock .lt{font:700 34px/1 var(--disp);letter-spacing:-.5px}
 #lock .kp button{background:var(--card);color:var(--tx);font-family:var(--disp)}
 #lock .kp .nb{background:none;font-family:inherit}
 .end{font:11px var(--mono);letter-spacing:2px;color:var(--mu);text-transform:uppercase}
-.cnt select,.opt select{font:500 16px "Inter Tight","Helvetica Neue",Arial,sans-serif;text-transform:none}
+.cnt select,.opt select{font:500 16px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:none}
 .opt .srt{width:auto!important;flex:0 1 auto;order:0!important;min-width:0}
 .opt .ot{white-space:nowrap}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
@@ -914,8 +914,8 @@ const MENU_GROUPS=[['Ouvir',['Início','Buscar','Músicas','Álbuns','Artistas']
 const icoOpts='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h8M14 5h2M2 13h2M8 13h8"/><circle cx="12" cy="5" r="2"/><circle cx="6" cy="13" r="2"/></svg>';
 const icoMenu='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h14"/></svg>';
 const icoX='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg>';
-const navHTML=()=>`<div class="nt"><button type="button" class="logo" data-tab="Início" aria-label="htcs, ir para o Início">HTCS<span>.</span></button><div class="nb"><button type="button" class="ib${tab==='Opções'?' on':''}" data-tab="Opções" aria-label="Opções">${icoOpts}</button><button type="button" class="ib" data-sheetopen aria-label="Menu" aria-haspopup="dialog">${icoMenu}</button></div></div>`
-  +`<div class="tabs">${MAIN_TABS.map(t=>`<button type="button" data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')}</div>`;
+const navHTML=()=>`<div class="tabs">${MAIN_TABS.map(t=>`<button type="button" data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')}`
+  +`<button type="button" class="ib${tab==='Opções'?' on':''}" data-tab="Opções" aria-label="Opções">${icoOpts}</button><button type="button" class="ib" data-sheetopen aria-label="Menu" aria-haspopup="dialog">${icoMenu}</button></div>`;
 function openSheet(){
   closeSheet();closeMenu();
   const d=document.createElement('div');d.id='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-label','Menu');
@@ -932,12 +932,12 @@ document.addEventListener('click',e=>{
   if(o){const k='o_'+o.dataset.opt;S.cfg[k]=!optOn(o.dataset.opt);save('cfg');render()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-// Opções: capas e fotos começam desligadas; plays no ranking começa ligado (fica salvo e sincroniza)
-const OPT_DEF={capas:false,fotos:false,plays:true};
+// Opções: capas e fotos começam desligadas (fica salvo e sincroniza)
+const OPT_DEF={capas:false,fotos:false};
 const optOn=k=>S.cfg['o_'+k]??OPT_DEF[k];
-function applyOpts(){const b=document.body.classList;b.toggle('nocv',!optOn('capas'));b.toggle('noart',!optOn('fotos'));b.toggle('nopl',!optOn('plays'))}
+function applyOpts(){const b=document.body.classList;b.toggle('nocv',!optOn('capas'));b.toggle('noart',!optOn('fotos'))}
 function renderOpts(m){
-  const T=[['capas','Mostrar capas','Desligado: só nome, artista e plays.'],['fotos','Foto dos artistas','Desligado: só o nome.'],['plays','Plays no ranking','Mostra quantas vezes você ouviu, no Início.']];
+  const T=[['capas','Mostrar capas','Desligado: só nome, artista e plays.'],['fotos','Foto dos artistas','Desligado: só o nome.']];
   m.innerHTML=`<div class="ol">Visual</div><div class="opts">${T.map(([k,l,d])=>`<div class="opt"><div><div class="ot" id="ol-${k}">${l}</div><div class="mu">${d}</div></div><button type="button" role="switch" aria-checked="${optOn(k)}" aria-labelledby="ol-${k}" data-opt="${k}" class="sw${optOn(k)?' on':''}"><i></i></button></div>`).join('')}</div>
   <div class="ol">Listas</div><div class="opts"><div class="opt"><span class="ot">Ordenar por</span>${sortSel()}</div></div>
   <div class="ol">Conta</div><div class="card" id="syncbox"></div>`;
@@ -1001,7 +1001,8 @@ function render(){
     if(!moView)moView='artist';
     const sb=(v,t)=>`<button type="button" data-mo="${v}" class="${moView===v?'on':''}">${t}</button>`;
     m.innerHTML=statBlock([['Tempo no fone',durTxt(mins)]],[['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,p=>p[1]).length)]])
-      +`<div class="seg mo3" role="group" aria-label="Ranking">${sb('artist','Artistas')}${sb('song','Músicas')}${sb('album','Álbuns')}</div><div id="molist">${moHTML(plays)}</div>`;
+      +`<div class="seg mo3" role="group" aria-label="Ranking">${sb('artist','Artistas')}${sb('song','Músicas')}${sb('album','Álbuns')}</div><div id="molist">${moHTML(plays)}</div>`
+      +MENU_GROUPS.map(([g,ts],i)=>`<div class="ol">0${i+1} · ${g}</div><div class="sg">${ts.filter(t=>t!=='Início').map(t=>`<button type="button" data-tab="${t}">${t}</button>`).join('')}</div>`).join('');
   }else if(tab==='Painel'){
     m.innerHTML=sel+statsHTML(plays,year?plays:ALLX);
   }else if(tab==='Gráficos'){
@@ -1179,10 +1180,10 @@ document.addEventListener('touchend',e=>{
 function startRotKeep(){const i=rotIdx;startRot();rotIdx=i}
 function moHTML(plays){
   const pos=i=>`<b class="pos">${String(i+1).padStart(2,'0')}</b>`;
-  if(moView==='artist')return group(plays,p=>p[1]).slice(0,5).map((o,i)=>`<div class="r2"><span>${pos(i)}${artistLink(o.p[1])}</span><span class="np">${num(o.n)} plays</span>${rt('','artist',o.k)}</div>`).join('');
-  if(moView==='song')return group(plays,songKey).slice(0,5).map((o,i)=>`<div class="r2"><span>${pos(i)}<button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${esc(o.p[1])}</span></span><span class="np">${num(o.n)} plays</span>${rt('','song',o.k)}</div>`).join('');
+  if(moView==='artist')return group(plays,p=>p[1]).slice(0,5).map((o,i)=>`<div class="r2"><span>${pos(i)}${artistLink(o.p[1])}</span>${rt('','artist',o.k)}</div>`).join('');
+  if(moView==='song')return group(plays,songKey).slice(0,5).map((o,i)=>`<div class="r2"><span>${pos(i)}<button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${esc(o.p[1])}</span></span>${rt('','song',o.k)}</div>`).join('');
   // no Início os álbuns também viram lista numerada, igual a Artistas e Músicas (o resto do app continua igual)
-  if(moView==='album')return group(plays,albKey).slice(0,5).map((o,i)=>`<div class="r2"><span>${pos(i)}<button class="lk" data-alb="${esc(o.k)}">${esc(o.p[3])}</button> <span class="mu">${esc(albArt(o.p))}</span></span><span class="np">${num(o.n)} plays</span>${rt('','album',o.k)}</div>`).join('');
+  if(moView==='album')return group(plays,albKey).slice(0,5).map((o,i)=>`<div class="r2"><span>${pos(i)}<button class="lk" data-alb="${esc(o.k)}">${esc(o.p[3])}</button> <span class="mu">${esc(albArt(o.p))}</span></span>${rt('','album',o.k)}</div>`).join('');
   return '';
 }
 function renderAlbums(plays){
