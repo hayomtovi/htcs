@@ -341,7 +341,7 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .flm .lk{font-size:16px}
 
 /* ===================== visual verde pinheiro (htcs) ===================== */
-:root{--bg:#000;--card:#0B0E0C;--card2:#121714;--tx:#EDE8DA;--mu:#8C9C92;--hi:#EDE8DA;--ac:#3F8165;--on-ac:#EDE8DA;--pine:#021209;--map:#1F4A38;--ln:#1A1F1C;
+:root{--bg:#000;--card:#0B0E0C;--card2:#121714;--tx:#979797;--mu:#6e6e6e;--hi:#979797;--ac:#3F8165;--on-ac:#979797;--pine:#021209;--map:#1F4A38;--ln:#1A1F1C;
   --disp:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:"Helvetica Neue",Helvetica,Arial,sans-serif}
 body{font:15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--tx);background:var(--bg)}
 header,main{max-width:720px;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
@@ -359,7 +359,8 @@ a{color:var(--ac)}
 #nav .ib,#sheet .ib{width:44px;height:44px;padding:0;border:0;border-radius:999px;background:var(--card);color:var(--tx);display:flex;align-items:center;justify-content:center}
 #nav .ib.on{background:var(--pine)}
 #nav .ib svg,#sheet .ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#nav .tabs{grid-template-columns:repeat(4,minmax(0,1fr)) 40px 40px!important;margin-top:0!important;align-items:center}
+#nav .tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:0!important;border-radius:24px!important}
+#nav .tabs button:last-child:nth-child(4n+1){grid-column:1/-1}
 #nav .tabs .ib{width:40px;height:40px;background:transparent;color:var(--mu)}
 #nav .tabs .ib.on{background:var(--pine);color:var(--tx)}
 #nav .tabs,.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:12px;background:var(--card);border-radius:999px;padding:4px}
@@ -394,7 +395,6 @@ a{color:var(--ac)}
 #molist:not(:empty){padding:0;margin-top:12px;max-height:none;overflow:visible;border-top:1px solid var(--ln)}
 #molist .r2{min-height:56px;padding:0;border-bottom:1px solid var(--ln);gap:12px}
 #molist .pos{font-size:22px;min-width:30px;color:var(--mu)}
-#molist .r2:first-child .pos{color:var(--ac)}
 #molist .lk{font-weight:600;font-size:15px;color:var(--tx)}
 #molist .np{font:12px var(--mono);color:var(--mu);white-space:nowrap}
 .nopl #molist .np{display:none}
@@ -909,13 +909,13 @@ const albKey=p=>p[3]?albArt(p)+'|'+p[3]:'';
 let bposDraft=null,tab='Início',year='',query='',limit=60,homeView='',listId='',listEdit='',bannerDraft=null,pendingAdd=null;
 const TABS=['Início','Buscar','Músicas','Álbuns','Artistas','Adicionar','Listas','Mapa','Painel','Gráficos','Relatório','Importar','Opções'];
 // cabeçalho: logo, Opções e Menu em cima; embaixo as 4 abas principais (o resto fica no Menu)
-const MAIN_TABS=['Início','Músicas','Álbuns','Artistas'];
+const MAIN_TABS=['Início','Músicas','Álbuns','Artistas','Buscar','Adicionar','Listas','Mapa','Painel','Gráficos','Relatório','Importar','Opções'];
 const MENU_GROUPS=[['Ouvir',['Início','Buscar','Músicas','Álbuns','Artistas']],['Coleção',['Adicionar','Listas']],['Descobrir',['Mapa','Painel','Gráficos','Relatório']],['Dados',['Importar','Opções']]];
 const icoOpts='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h8M14 5h2M2 13h2M8 13h8"/><circle cx="12" cy="5" r="2"/><circle cx="6" cy="13" r="2"/></svg>';
 const icoMenu='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h14"/></svg>';
 const icoX='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg>';
 const navHTML=()=>`<div class="tabs">${MAIN_TABS.map(t=>`<button type="button" data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')}`
-  +`<button type="button" class="ib${tab==='Opções'?' on':''}" data-tab="Opções" aria-label="Opções">${icoOpts}</button><button type="button" class="ib" data-sheetopen aria-label="Menu" aria-haspopup="dialog">${icoMenu}</button></div>`;
++'</div>';
 function openSheet(){
   closeSheet();closeMenu();
   const d=document.createElement('div');d.id='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-label','Menu');
@@ -1002,7 +1002,7 @@ function render(){
     const sb=(v,t)=>`<button type="button" data-mo="${v}" class="${moView===v?'on':''}">${t}</button>`;
     m.innerHTML=statBlock([['Tempo no fone',durTxt(mins)]],[['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,p=>p[1]).length)]])
       +`<div class="seg mo3" role="group" aria-label="Ranking">${sb('artist','Artistas')}${sb('song','Músicas')}${sb('album','Álbuns')}</div><div id="molist">${moHTML(plays)}</div>`
-      +MENU_GROUPS.map(([g,ts],i)=>`<div class="ol">0${i+1} · ${g}</div><div class="sg">${ts.filter(t=>t!=='Início').map(t=>`<button type="button" data-tab="${t}">${t}</button>`).join('')}</div>`).join('');
+;
   }else if(tab==='Painel'){
     m.innerHTML=sel+statsHTML(plays,year?plays:ALLX);
   }else if(tab==='Gráficos'){
