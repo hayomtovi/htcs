@@ -339,95 +339,6 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .flm{display:flex;gap:12px;align-items:center;margin-top:6px}
 .flm .cv{width:64px;flex:none;font-size:22px}
 .flm .lk{font-size:16px}
-
-/* ================= HTCS / STREET EDITORIAL REDESIGN ================= */
-:root{
-  --bg:#090a08;--card:#141612;--card2:#1c2019;--tx:#e8e9df;--mu:#92958a;
-  --hi:#f3f4e9;--ac:#d7ff3f;--on-ac:#10120b;--ln:#30352a;--map:#8cae35;
-  --st:#d7ff3f;
-  color-scheme:dark;
-}
-html{background:var(--bg);scroll-behavior:smooth}
-body{
-  color:var(--tx);font-family:Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
-  background:radial-gradient(ellipse at 50% -18%,#242a16 0,transparent 44%),linear-gradient(180deg,#0b0c09 0%,#090a08 55%,#0c0e0a 100%);
-  letter-spacing:-.012em;
-}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
-header,main,.end{position:relative;z-index:1}
-header,main{max-width:1120px;padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}
-header{padding-top:calc(28px + env(safe-area-inset-top));padding-bottom:12px}
-main{padding-top:18px;padding-bottom:36px}
-#nav{display:grid;grid-template-columns:1.55fr .75fr 1.25fr .55fr;gap:10px;align-items:stretch}
-.navgroup{min-width:0;border:1px solid var(--ln);background:#11130f;border-radius:7px;padding:9px 9px 8px}
-.navlabel{display:block;color:var(--ac);font-size:9px;font-weight:900;letter-spacing:.18em;margin:0 0 8px 3px}
-.navitems{display:flex;gap:4px;flex-wrap:wrap}
-.navitems button{width:auto;min-width:0;flex:1 1 auto;border:1px solid transparent;border-radius:4px;padding:9px 10px;font-size:12px;font-weight:700;letter-spacing:.005em;text-align:center;background:transparent;color:#92958a;white-space:nowrap;transition:background .16s,border-color .16s,color .16s,transform .16s}
-.navitems button:hover{color:var(--tx);background:#20231a}
-.navitems button.on{background:var(--ac);border-color:var(--ac);color:var(--on-ac);font-weight:900}
-#msg{font-size:12px;color:var(--ac);margin:10px 2px 0;min-height:0}
-h1,h2,h3,h4,.ttl{color:var(--tx);font-weight:850;letter-spacing:-.045em}
-h1{font-size:clamp(24px,4vw,36px);line-height:1.02;text-transform:uppercase}
-.ttl{font-size:clamp(29px,5vw,48px);line-height:.98;letter-spacing:-.065em;text-transform:uppercase;margin:6px 0 22px}
-h2{font-size:15px;letter-spacing:.035em;text-transform:uppercase;margin:26px 0 10px}
-h3{font-size:17px}
-.card{background:linear-gradient(145deg,#171a13,#12140f);border:1px solid var(--ln);border-radius:7px;padding:17px;margin-bottom:13px;box-shadow:0 8px 28px #0002}
-.nums .card{box-shadow:none}
-.card button:not(.go):not(.on):not(.dots):not(.lk),.card .btn{background:#20231a;border-color:#34392b}
-button,select,input,textarea{border-radius:5px;border-color:#353a2d;background:#151811;color:var(--tx);transition:border-color .15s,background .15s,color .15s}
-button{font-weight:650}
-button:hover,.btn:hover{border-color:#69783a;color:var(--hi)}
-button:active,.btn:active{transform:translateY(1px)}
-button.go,.go{background:var(--ac)!important;color:var(--on-ac)!important;border:1px solid var(--ac)!important;font-weight:900!important}
-button.on{color:var(--ac)}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,[tabindex="0"]:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
-input::placeholder,textarea::placeholder{color:#777b70}
-.drop{border-color:#59633b;background:#171a12;border-radius:6px}
-.drop:hover{border-color:var(--ac)}
-.mu{color:var(--mu)}
-.row{border-bottom-color:#292d23}
-.sb{background:#12140f;border:1px solid var(--ln);border-radius:6px}
-.cd{background:#1a1d16;border:1px solid #30352a;border-radius:5px;transition:background .15s,border-color .15s,transform .15s}
-.cd:hover{background:#252a1b;border-color:#64713a}
-.cd .nm{color:#eceee4;font-weight:750;letter-spacing:-.025em}
-.cd .mu{color:#a2a695}
-.cv{border-radius:5px}
-.alb .cv{border:1px solid #ffffff12}
-.nums b,.card>b,.dur b,.pos,.facts b{color:var(--ac)}
-.dur b{font-size:27px}
-.hc{border-color:#4c5830;background:linear-gradient(135deg,#1d2412,#12150e);padding:22px 14px}
-.hc .dur b{font-size:clamp(27px,5vw,38px)}
-.hs b{color:var(--ac)}
-.seg button.on{background:var(--ac)!important;color:var(--on-ac)!important;font-weight:850}
-.bars>i{background:#515a3b}
-.bars>i.pk,.bars>i:hover,.bars>i.sel{background:var(--ac)}
-.bars{border-bottom-color:#454b36}
-#pop{background:#171a13;border-color:#444b35;border-radius:6px}
-#pop button:hover{background:#2a3020}
-#lock{background:#090a08}
-#lock .lt{color:var(--ac);font-weight:900;letter-spacing:-.06em}
-#lock .kp button{background:#1a1d16;color:var(--tx);border:1px solid #343a2b}
-#lock .kp button:active{background:#303923}
-#peek .pk{border-radius:7px;border-color:#59633b;background:#171a13}
-.end{color:#666b5d;font-size:12px;font-weight:900;letter-spacing:.24em;text-transform:uppercase;padding-top:48px}
-a{color:var(--ac)}
-@media(max-width:850px){#nav{grid-template-columns:1fr 1fr;gap:8px}.navgroup:first-child{grid-column:1/-1}.navgroup:nth-child(3){grid-column:1/-1}}
-@media(max-width:520px){
- header{padding-top:calc(18px + env(safe-area-inset-top))}
- header,main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
- #nav{grid-template-columns:1fr 1fr;gap:6px}
- .navgroup{padding:8px 7px 7px}
- .navlabel{font-size:8px;margin-bottom:6px}
- .navitems{gap:3px}
- .navitems button{padding:9px 5px;font-size:11px;flex:1 1 28%}
- .navgroup:nth-child(2) .navitems button,.navgroup:nth-child(4) .navitems button{flex:1 1 100%}
- .navgroup:first-child{grid-column:1/-1}
- .navgroup:nth-child(3){grid-column:1/-1}
- .card{padding:14px}
- .ttl{font-size:32px}
-}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-
 </style>
 </head>
 <body>
@@ -445,10 +356,10 @@ const norm=s=>String(s||'').toLowerCase().trim();
 const msg=t=>{$('#msg').textContent=t};
 // salvar arquivo: no iPhone/iPad abre o menu de compartilhar (Salvar em Arquivos, AirDrop…),
 // porque o download comum trava quando o app está aberto pela tela de início
-async function saveFile(name,blob){
+function saveFile(name,blob){
   const touch=navigator.maxTouchPoints>0;
   try{const f=new File([blob],name,{type:blob.type});
-    if(touch&&navigator.canShare?.({files:[f]})){try{return await navigator.share({files:[f],title:name})}catch(e){if(e?.name==='AbortError')return;}}}catch(e){}
+    if(touch&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f],title:name}).catch(()=>{})}catch(e){}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
@@ -822,9 +733,6 @@ function dedupManual(){
   return n;
 }
 async function importFiles(list){
-  const before=JSON.parse(JSON.stringify(S));
-  const names=list.map(f=>`${f.name} (${(f.size/1048576).toFixed(1)} MB)`).join('\n');
-  if(!confirm(`Você selecionou ${list.length} arquivo(s):\n\n${names}\n\nOs dados reconhecidos serão adicionados ao diário. Importar novamente não deve duplicar plays. Continuar?`))return;
   try{
     msg('Lendo arquivos… (históricos grandes levam um tempinho)');
     const files=[];for(const f of list)await collect(f.name,f,files);
@@ -841,7 +749,7 @@ async function importFiles(list){
     // já busca todas as capas pelo código (150 por pedido), sem esperar aparecerem na tela; elas sincronizam com o celular
     for(const k of CVID.keys())if(!k.startsWith('@'))queueCover(k);
     msg(`${n.toLocaleString('pt-BR')} plays novos importados.`+(dup?` ${num(dup)} ${dup>1?'plays manuais já estavam':'play manual já estava'} no histórico e ${dup>1?'foram trocados':'foi trocado'} pelo importado.`:'')+(libCount?` Biblioteca: ${num(libCount)} músicas, ${num(group(LIB,albKey).length)} álbuns, ${num(group(LIB,p=>p[1]).length)} artistas.`:''));
-  }catch(e){for(const k of Object.keys(S)){S[k]=before[k]??{}};await saveLocal(...Object.keys(S));rebuild();render();console.error(e);msg('A importação foi interrompida e os dados anteriores foram preservados: '+e.message)}
+  }catch(e){console.error(e);msg('Erro na importação: '+e.message)}
 }
 
 /* ---------- agregação ---------- */
@@ -874,8 +782,7 @@ const albKey=p=>p[3]?albArt(p)+'|'+p[3]:'';
 
 /* ---------- telas ---------- */
 let bposDraft=null,tab='Início',year='',query='',limit=60,homeView='',listId='',listEdit='',bannerDraft=null,pendingAdd=null;
-const NAV_GROUPS=[['OUVIR',['Início','Buscar','Músicas','Álbuns','Artistas']],['COLEÇÃO',['Adicionar','Listas']],['DESCOBRIR',['Mapa','Painel','Gráficos','Relatório']],['DADOS',['Importar']]];
-const TABS=NAV_GROUPS.flatMap(g=>g[1]);
+const TABS=['Início','Buscar','Músicas','Álbuns','Artistas','Adicionar','Listas','Mapa','Painel','Gráficos','Relatório','Importar'];
 const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
 const date=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
 
@@ -899,7 +806,7 @@ function artistCard(a,n){
 }
 function render(){
   closeMenu();
-  $('#nav').innerHTML=NAV_GROUPS.map(([label,tabs])=>`<section class="navgroup" aria-label="${label}"><span class="navlabel">${label}</span><div class="navitems">${tabs.map(t=>`<button type="button" data-tab="${t}" class="${t===tab?'on':''}" aria-current="${t===tab?'page':'false'}">${t}</button>`).join('')}</div></section>`).join('');
+  $('#nav').innerHTML=TABS.map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('');
   const m=$('#main');
   if(song){renderSong(m);return}
   if(album){renderAlbum(m);return}
@@ -1121,7 +1028,7 @@ function renderImport(m){
   <p class="mu">O ZIP que o Spotify ou a Apple te mandou, ou os arquivos JSON/CSV de dentro. Importar de novo não duplica.</p>
   <label class="drop"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Escolher arquivo</span><span class="mu">ZIP, JSON ou CSV</span><input type="file" id="files" class="vh" multiple accept=".zip,.json,.csv"></label></div>
   <div class="card"><h2 style="margin-top:0">Backup</h2>
-  <p class="mu">O backup é uma cópia completa do diário. Restaurar substitui os dados atuais deste aparelho; exporte uma cópia antes se precisar preservar o estado atual.</p>
+  <p class="mu">Com o código, seus dados já ficam na nuvem. O backup é uma cópia extra.</p>
   <div class="two"><button data-backup><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Baixar</button><label class="btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Restaurar<input type="file" id="restore" class="vh" accept=".json"></label></div></div>
   <div class="card" id="syncbox"></div>`;
   updSyncBox();
@@ -2473,23 +2380,6 @@ function renderSong(m){
   ensureCover(ck,al?albArt(pa)+' '+al:p0[1]+' '+name,al?'album':'song');
 }
 document.addEventListener('toggle',e=>{if(e.target.dataset?.sec)OPEN[e.target.dataset.sec]=e.target.open},true);
-
-/* Acessibilidade: cartões que abrem páginas também funcionam com teclado. */
-function enhanceInteractiveCards(root=document){
-  root.querySelectorAll('[data-song],[data-alb],[data-art]').forEach(el=>{
-    if(el.matches('button,a,input'))return;
-    el.setAttribute('role','group');el.setAttribute('tabindex','0');el.setAttribute('aria-keyshortcuts','Enter Space');
-    if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label','Abrir '+(el.querySelector('.nm,.t')?.textContent||el.textContent||'item').trim());
-  });
-}
-new MutationObserver(()=>enhanceInteractiveCards()).observe(document.body,{childList:true,subtree:true});
-document.addEventListener('keydown',e=>{
-  if(e.key!=='Enter'&&e.key!==' ')return;
-  const el=e.target.closest('[role="button"][data-song],[role="button"][data-alb],[role="button"][data-art]');
-  if(!el||e.target.closest('button,a,input,select,textarea'))return;
-  e.preventDefault();el.click();
-});
-
 document.addEventListener('click',async e=>{
   const pk=e.target.closest('#lock [data-pk]');if(pk)return pinKey(pk.dataset.pk);
   if(e.target.closest('#rot')){if(Date.now()-rotSwipe>500){rotStep(1);startRotKeep()}return}
@@ -2583,16 +2473,14 @@ document.addEventListener('change',async e=>{
   if(t.id==='xlsx'&&t.files[0]){await importArtists(t.files[0]);t.value=''}
   if(t.id==='files'){await importFiles([...t.files]);t.value=''}
   if(t.id==='year'){year=t.value;limit=60;render()}
-  if(t.id==='restore'&&t.files[0]){
-    const before=JSON.parse(JSON.stringify(S));
+  if(t.id==='restore'){
     try{const j=JSON.parse(await t.files[0].text());
-      if(!j||typeof j!=='object'||!j.plays||typeof j.plays!=='object')throw new Error('não é um backup deste app');
-      if(!confirm('Restaurar este backup vai substituir os dados atuais deste aparelho. Faça um backup do estado atual antes, se quiser guardá-lo. Continuar?'))return;
-      for(const k of Object.keys(S))S[k]=(j[k]&&typeof j[k]==='object'&&!Array.isArray(j[k]))?j[k]:{};
+      if(!j.plays)throw new Error('não é um backup deste app');
+      for(const k of Object.keys(S))Object.assign(S[k],j[k]);
       for(const k in S.deleted)delete S.plays[k];
-      rebuild();await save(...Object.keys(S));render();autoCountries();msg('Backup restaurado: os dados deste aparelho agora correspondem ao arquivo.');
-    }catch(err){for(const k of Object.keys(S))S[k]=before[k]??{};await saveLocal(...Object.keys(S));rebuild();render();msg('Erro ao restaurar; os dados anteriores foram preservados: '+err.message)}
-    finally{t.value=''}
+      rebuild();await save(...Object.keys(S));render();autoCountries();msg('Backup restaurado.');
+    }catch(err){msg('Erro ao restaurar: '+err.message)}
+    t.value='';
   }
 });
 document.addEventListener('input',e=>{
