@@ -1205,30 +1205,47 @@ document.addEventListener('error',e=>{
 const cvMiss=new Set(),cvQ=[],cvQd=new Set();let cvBusy=false;
 const coverTerm=k=>k.startsWith('@')?k.slice(1):k.replace('|',' ');
 const cvIO='IntersectionObserver' in window?new IntersectionObserver(es=>{
-  for(const e of es)if(e.isIntersecting){cvIO.unobserve(e.target);queueCover(e.target.dataset.cv)}},{rootMargin:'400px'}):null;
+  for(const e of es)if(e.isIntersecting){cvIO.unobserve(e.target);queueCover(e.target.dataset.cv,true)}},{rootMargin:'400px'}):null;
 function scanCovers(){
   document.querySelectorAll('[data-cv]:not([data-cvw])').forEach(el=>{
     el.dataset.cvw='1';const k=el.dataset.cv;
     if(!k||S.covers[k]||cvMiss.has(k))return;
-    cvIO?cvIO.observe(el):queueCover(k);
+    cvIO?cvIO.observe(el):queueCover(k,true);
   });
 }
-function queueCover(k){
-  if(!k||S.covers[k]||cvMiss.has(k)||cvQd.has(k))return;
-  cvQd.add(k);cvQ.push(k);runCovers();
+// front=true: está na tela agora, passa na frente da fila
+function queueCover(k,front=false){
+  if(!k||S.covers[k]||cvMiss.has(k))return;
+  if(k.startsWith('@')){ // foto de artista: fila própria (Deezer), não espera as capas da Apple
+    if(aQd.has(k)){if(front){const i=aQ.indexOf(k);if(i>0){aQ.splice(i,1);aQ.unshift(k)}}return}
+    aQd.add(k);front?aQ.unshift(k):aQ.push(k);runArtists();return}
+  if(cvQd.has(k)){if(front){const i=cvQ.indexOf(k);if(i>0){cvQ.splice(i,1);cvQ.unshift(k)}}return}
+  cvQd.add(k);front?cvQ.unshift(k):cvQ.push(k);runCovers();
+}
+const aQ=[],aQd=new Set();let aBusy=false;
+async function runArtists(){
+  if(aBusy)return;aBusy=true;
+  try{while(aQ.length){const k=aQ[0];
+      if(!S.covers[k]&&!cvMiss.has(k)){const ok=await artistPhoto(k);
+        if(ok===null){await sleep(10000);continue} // o Deezer não respondeu: tenta de novo em 10 s
+        if(ok===false)cvMiss.add(k)}
+      aQ.shift();aQd.delete(k)}
+  }finally{aBusy=false}
 }
 const cvTried=new Set();
 async function runCovers(){
   if(cvBusy)return;cvBusy=true;
   try{
     while(cvQ.length){
+      const k0=cvQ[0];
+      if(S.covers[k0]||cvMiss.has(k0)){cvQ.shift();cvQd.delete(k0);continue}
       const batch=[];
-      for(const k of cvQ){if(batch.length>=150)break;if(!S.covers[k]&&!cvMiss.has(k)&&!cvTried.has(k)&&CVID.get(k))batch.push(k)}
+      if(CVID.get(k0)&&!cvTried.has(k0))for(const k of cvQ){if(batch.length>=150)break;if(!S.covers[k]&&!cvMiss.has(k)&&!cvTried.has(k)&&CVID.get(k))batch.push(k)}
       if(batch.length){
         batch.forEach(k=>cvTried.add(k));
         const got=await lookupIds(batch.map(k=>CVID.get(k)));
         // a Apple não respondeu (ou pediu calma): espera 1 minuto e tenta de novo
-        if(got===null){batch.forEach(k=>cvTried.delete(k));await sleep(60000);continue}
+        if(got===null){batch.forEach(k=>cvTried.delete(k));await sleep(20000);continue}
         let n=0;for(const k of batch){const id=CVID.get(k),u=got[id];if(u){setCover(k,u,true);n++}if(GEN_ID[id]&&!S.genre[k])S.genre[k]=GEN_ID[id]}
         if(batch.some(k=>S.genre[k]))save('genre');
         if(n)await save('covers','cvx');
@@ -1238,7 +1255,7 @@ async function runCovers(){
       if(!S.covers[k]&&!cvMiss.has(k)){
         const ok=await ensureCover(k,coverTerm(k),'album',true);
         if(ok===false)cvMiss.add(k);
-        if(ok===null){cvQd.delete(k);await sleep(60000);continue}
+        if(ok===null){cvQ.push(k);await sleep(20000);continue}
       }
       cvQd.delete(k);
     }
