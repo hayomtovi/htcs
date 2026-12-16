@@ -282,10 +282,10 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .cols2{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px}
 .cols2>.card{margin-bottom:0}
 @media (min-width:760px){.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.hm{display:grid;grid-template-columns:30px repeat(24,minmax(0,1fr));gap:2px;font-size:10px;color:var(--mu);align-items:center}
+.hm{display:grid;grid-template-columns:30px repeat(24,minmax(0,1fr));gap:0;font-size:10px;color:var(--mu);align-items:center}
 .hm>span{white-space:nowrap;overflow:visible}
 .hm .hl{font-size:11px}
-.hm i{aspect-ratio:1;border-radius:3px;background:#1c1c1c;cursor:pointer}
+.hm i{aspect-ratio:1;border-radius:0;background:#1c1c1c;cursor:pointer}
 .hm i:hover,.hm i.sel,.cal i:hover,.cal i.sel{outline:1.5px solid var(--ac);outline-offset:-1px}
 .calw{position:relative;padding-top:16px}
 .calm{position:absolute;top:0;left:0;right:0;height:14px;font-size:10px;color:var(--mu)}
@@ -975,7 +975,7 @@ function artistCard(a,n){
 function render(){
   closeMenu();closeSheet();applyOpts();
   $('#nav').innerHTML=navHTML();
-  {const pt=$('#ptitle'),t=(song||album||artist||listId||tab==='Início')?'':tab;pt.hidden=!t;pt.textContent=t}
+  $('#ptitle').hidden=true;
   const m=$('#main');
   if(song){renderSong(m);return}
   if(album){renderAlbum(m);return}
@@ -1000,8 +1000,7 @@ function render(){
     // números no mesmo padrão (rótulo em cima, número embaixo) e o ranking direto, com 5 nomes
     if(!moView)moView='artist';
     const sb=(v,t)=>`<button type="button" data-mo="${v}" class="${moView===v?'on':''}">${t}</button>`;
-    m.innerHTML=statBlock([['Tempo no fone',durTxt(mins)]],[['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,p=>p[1]).length)]])
-      +`<div class="seg mo3" role="group" aria-label="Ranking">${sb('artist','Artistas')}${sb('song','Músicas')}${sb('album','Álbuns')}</div><div id="molist">${moHTML(plays)}</div>`
+    m.innerHTML=statBlock([['Tempo',durTxt(mins)]],[['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,p=>p[1]).length)]])
 ;
   }else if(tab==='Painel'){
     m.innerHTML=sel+statsHTML(plays,year?plays:ALLX);
@@ -1204,7 +1203,7 @@ function renderImport(m){
 }
 function renderAdd(m){
   const now=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
-  m.innerHTML=`<form class="card" id="find"><h2 style="margin-top:0">Procurar música ou álbum</h2>
+  m.innerHTML=`<form class="card" id="find">
   <p><input type="search" name="q" placeholder="Nome, artista ou link (Apple Music, Spotify ou SoundCloud)" required></p>
   <p><select name="kind"><option value="song">Músicas</option><option value="album">Álbuns</option></select> <button class="go">Procurar</button></p>
   <p><label>Quando ouvi <input type="datetime-local" id="when" value="${now}"></label></p>
@@ -1832,7 +1831,7 @@ function drawMap(){
   const tools=without.length?`<div class="two" style="margin-top:12px"><button data-exportu>⬇ Baixar lista dos sem país</button><label class="btn">Importar países<input type="file" id="impc" accept=".txt,.csv,text/plain" class="vh"></label></div>
     <p class="mu" style="margin-bottom:0">A lista vem como “Nome|”. Escreva a sigla do país depois da barra (ex.: Anitta|BR) e importe o arquivo de volta.</p>`:'';
   const paths=Object.entries(MAP).map(([c,d])=>`<path d="${d}" class="${by[c]?'on':''}"><title>${esc(cname(c))}</title></path>`).join('');
-  box.innerHTML=`<div class="card"><b style="font-size:24px">${num(codes.length)} ${codes.length===1?'país':'países'}</b>${status}${unknown&&!cJob?`<div class="mu">${num(unknown)} artistas sem país encontrado.</div>`:''}${tools}</div>
+  box.innerHTML=`<div class="mu" style="margin:4px 0 10px">${num(codes.length)} ${codes.length===1?'país':'países'}</div>${status||tools||(unknown&&!cJob)?`<div class="card">${status}${unknown&&!cJob?`<div class="mu">${num(unknown)} artistas sem país encontrado.</div>`:''}${tools}</div>`:''}
   <svg class="wm" id="wm" viewBox="0 0 1000 395" role="img" aria-label="Mapa dos países que você já ouviu">${paths}</svg>
   ${without.length?det('unk','Artistas sem país ('+num(without.length)+')',`<p><input type="search" id="uq" placeholder="Buscar artista" value="${esc(unkQuery)}"></p><div id="ulist">${unkRows()}</div>`):''}`;
 }
@@ -2145,7 +2144,7 @@ function renderCharts(m){
     `Ano com mais música: ${ys.reduce((a,b)=>A.yr.get(b)>A.yr.get(a)?b:a)}`):'';
   const calY=+(gYear||years[0]);
   const cal=chartCard(`Calendário de ${calY}`,gYear?'':'ano mais recente · escolha outro ano acima',calHTML(calY,A.day),'Cada quadradinho é um dia. Toque para ver.');
-  const heat=chartCard('Semana × hora','mapa de calor',heatHTML(A.HW),'Onde a cor é mais clara, mais música. Toque num quadradinho.');
+  const heat=chartCard('Semana × hora','mapa de calor',heatHTML(A.HW),'Onde a cor é mais clara, mais música.');
   m.innerHTML=head+kpis+timeline+byYear+`<div class="cols2">${hours}${week}</div>`+heat+cal+monthYr+
     '<p class="mu gfoot">Os horários do histórico diário da Apple são aproximados: a Apple agrupa as reproduções por hora.</p>';
 }
@@ -2310,18 +2309,11 @@ function reportBody(){
       ${kpi(`${num(S2.days)} de ${num(R.days)}`,'dias com música',`${pct(S2.days,R.days)}%`)}
       ${kpi(hm(S2.rec.m),'dia recorde',dshort(pday(S2.rec.k)))}
       ${kpi(`${num(S2.streak)} ${S2.streak===1?'dia':'dias'}`,'maior sequência')}</div>
-    <div class="cols2"><div class="card fls"><h2 style="margin-top:0">Primeira e última ${pername}</h2>${fl('Primeira música',firstP)}${fl('Última música',lastP)}</div>
-      ${card('Artistas mais ouvidos',arts.slice(0,10).map((o,i)=>artRow(o,i)).join(''))}</div>
-    ${card('Músicas mais ouvidas',songs.slice(0,15).map(songRow).join(''))}
-    ${albs.length?card('Álbuns mais ouvidos',albumCards(albs.slice(0,12))):''}
-    <h2 class="rsec">Novidades <span class="mu">· só o que você nunca tinha ouvido antes</span></h2>
-    ${newSongs.length?card('Músicas novas que você mais repetiu',newSongs.slice(0,10).map(songRow).join(''),`${num(newSongs.length)} no total`):''}
-    <div class="cols2">${newArts.length?card('Artistas novos',newArts.slice(0,10).map((o,i)=>artRow(o,i,dshort(new Date(fs.art.get(o.k))))).join(''),`${num(newArts.length)} no total`):'<div class="card mu">Nenhum artista novo nesse período.</div>'}
-      ${newAlbs.length?card('Álbuns novos',albumCards(newAlbs.slice(0,6)),`${num(newAlbs.length)} no total`):'<div class="card mu">Nenhum álbum novo nesse período.</div>'}</div>
+    ${card('Artistas mais ouvidos',arts.slice(0,3).map((o,i)=>artRow(o,i)).join(''))}
+    ${card('Músicas mais ouvidas',songs.slice(0,3).map(songRow).join(''))}
+    ${albs.length?card('Álbuns mais ouvidos',items(albs.slice(0,3),o=>albumCard(o.k,albArt(o.p),o.p[3],o.n+'×'),albLine,albCd)):''}
     ${genreCard}
     ${ritmo}
-    <div class="gtop">${metricSeg()}</div>
-    ${chartCard('Ao longo '+(R.unit==='mes'?'do ano':R.unit==='dia'?'do mês':'do período'),unit,barsHTML(tl,tlL,tlT,{h:160,timeline:tl.length>40}),'Toque numa barra para ver o valor.')}
     <p class="mu gfoot">Os horários do histórico diário da Apple são aproximados: a Apple agrupa as reproduções por hora.</p>`;
 }
 
@@ -2468,7 +2460,7 @@ function statsHTML(plays,all=plays){
   const min=Math.round(ms/6e4),days=Math.floor(min/1440),y=Math.floor(days/365),mo=Math.floor(days%365/30),d=days%365%30,h=Math.floor(min%1440/60);
   const long=[[y,'ano','anos'],[mo,'mês','meses'],[d,'dia','dias'],[h,'hora','horas']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n>1?b:a}`).join(', ')||'menos de 1 hora';
   const card=(n,label)=>`<div class="card"><b>${num(n)}</b>${label}</div>`;
-  return statBlock([['Tempo no fone',durTxt(min)]],[['Plays',num(plays.length)],['Músicas',num(group(all,songKey).length)],['Álbuns',num(group(all,albKey).length)],['Artistas',num(group(all,p=>p[1]).length)]])
+  return statBlock([['Tempo',durTxt(min)]],[['Plays',num(plays.length)],['Músicas',num(group(all,songKey).length)],['Álbuns',num(group(all,albKey).length)],['Artistas',num(group(all,p=>p[1]).length)]])
   +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Corrija logo abaixo.</p>`:'')+`
   ${unknown?noDurHTML(plays,dur):''}`;
 }
