@@ -463,6 +463,16 @@ summary h2{margin:20px 0 10px}
 #molist .r2>span:first-child,#molist .r2>span:first-child>*{white-space:normal;overflow:visible;text-overflow:clip}
 .cd{height:auto;min-height:74px}
 .cd .nm{-webkit-line-clamp:3}
+/* barras de rolagem: finas e escondidas até a pessoa rolar ou passar o mouse */
+*{scrollbar-width:thin;scrollbar-color:transparent transparent}
+*:hover,*:active,*:focus-within{scrollbar-color:#ffffff40 transparent}
+::-webkit-scrollbar{width:4px;height:4px;background:transparent}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
+:hover::-webkit-scrollbar-thumb,:active::-webkit-scrollbar-thumb{background:#ffffff40}
+::-webkit-scrollbar-corner{background:transparent}
+/* capinha pequena nos cartões da aba Músicas */
+.cd>.cv{width:34px;flex:none;font-size:13px;border-radius:5px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -907,10 +917,10 @@ const albKey=p=>p[3]?albArt(p)+'|'+p[3]:'';
 
 /* ---------- telas ---------- */
 let bposDraft=null,tab='Início',year='',query='',limit=60,homeView='',listId='',listEdit='',bannerDraft=null,pendingAdd=null;
-const TABS=['Início','Buscar','Músicas','Álbuns','Artistas','Adicionar','Listas','Mapa','Painel','Gráficos','Relatório','Importar','Opções'];
+const TABS=['Início','Buscar','Músicas','Álbuns','Artistas','Adicionar','Listas','Mapa','Gráficos','Relatório','Importar','Opções'];
 // cabeçalho: logo, Opções e Menu em cima; embaixo as 4 abas principais (o resto fica no Menu)
-const MAIN_TABS=['Início','Músicas','Álbuns','Artistas','Buscar','Adicionar','Listas','Mapa','Painel','Gráficos','Relatório','Importar','Opções'];
-const MENU_GROUPS=[['Ouvir',['Início','Buscar','Músicas','Álbuns','Artistas']],['Coleção',['Adicionar','Listas']],['Descobrir',['Mapa','Painel','Gráficos','Relatório']],['Dados',['Importar','Opções']]];
+const MAIN_TABS=['Início','Músicas','Álbuns','Artistas','Buscar','Adicionar','Listas','Mapa','Gráficos','Relatório','Importar','Opções'];
+const MENU_GROUPS=[['Ouvir',['Início','Buscar','Músicas','Álbuns','Artistas']],['Coleção',['Adicionar','Listas']],['Descobrir',['Mapa','Gráficos','Relatório']],['Dados',['Importar','Opções']]];
 const icoOpts='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h8M14 5h2M2 13h2M8 13h8"/><circle cx="12" cy="5" r="2"/><circle cx="6" cy="13" r="2"/></svg>';
 const icoMenu='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h14"/></svg>';
 const icoX='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg>';
@@ -1000,10 +1010,8 @@ function render(){
     // números no mesmo padrão (rótulo em cima, número embaixo) e o ranking direto, com 5 nomes
     if(!moView)moView='artist';
     const sb=(v,t)=>`<button type="button" data-mo="${v}" class="${moView===v?'on':''}">${t}</button>`;
-    m.innerHTML=statBlock([['Tempo',durTxt(mins)]],[['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,p=>p[1]).length)]])
+    m.innerHTML=statBlock([],[['Tempo',durTxt(mins)],['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,p=>p[1]).length)]])
 ;
-  }else if(tab==='Painel'){
-    m.innerHTML=sel+statsHTML(plays,year?plays:ALLX);
   }else if(tab==='Gráficos'){
     renderCharts(m);
   }else if(tab==='Relatório'){
@@ -1091,31 +1099,9 @@ function openPeek(c){
   const d=document.createElement('div');d.id='peek';d.innerHTML=h;document.body.append(d);
 }
 const closePeek=()=>$('#peek')?.remove();
-{
-  let t=null,fired=false,x0=0,y0=0,card=null,swallow=0;
-  const start=(c,x,y)=>{fired=false;x0=x;y0=y;card=c;c.classList.add('press');clearTimeout(t);t=setTimeout(()=>{fired=true;c.classList.remove('press');openPeek(c)},450)};
-  // ao soltar depois da prévia abrir, o clique que vem junto é ignorado (senão fecharia a prévia na hora)
-  const stop=()=>{clearTimeout(t);card?.classList.remove('press');card=null;if(fired){fired=false;swallow=Date.now()+500}};
-  const cardAt=e=>{const c=e.target.closest('.cd');return c&&!e.target.closest('.dots')?c:null};
-  document.addEventListener('touchstart',e=>{const c=cardAt(e);if(c)start(c,e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
-  document.addEventListener('touchmove',e=>{if(card&&Math.hypot(e.touches[0].clientX-x0,e.touches[0].clientY-y0)>10)stop()},{passive:true});
-  document.addEventListener('touchend',stop);document.addEventListener('touchcancel',stop);
-  // no Mac: segurar o clique, ou clique com o botão direito
-  document.addEventListener('mousedown',e=>{if(e.button!==0)return;const c=cardAt(e);if(c)start(c,e.clientX,e.clientY)});
-  document.addEventListener('mouseup',stop);
-  document.addEventListener('contextmenu',e=>{const c=cardAt(e);if(!c)return;e.preventDefault();clearTimeout(t);card?.classList.remove('press');card=null;fired=false;openPeek(c)});
-  // depois de segurar, o clique que vem junto não abre a página
-  document.addEventListener('click',e=>{
-    if(Date.now()<swallow){swallow=0;e.stopPropagation();e.preventDefault();return}
-    const pk=$('#peek');if(!pk)return;
-    if(!e.target.closest('#peek .pk')){e.stopPropagation();closePeek();return}
-    setTimeout(closePeek,0); // tocou na prévia: abre a página (o resto do app cuida) e fecha a prévia
-  },true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePeek()});
-}
 // modo cartões: retângulo como as abas, sem foto e sem plays; nome em até 2 linhas e, embaixo, o artista
 // palavra única comprida (BROCKHAMPTON) ganha letra um pouco menor, para não quebrar no meio
-const crd=(attr,kind,k,name,sub)=>`<div class="cd" ${attr}="${esc(k)}"><div class="tx"><span class="nm${String(name).split(/\s+/).some(w=>w.length>11)?' sm':''}" title="${esc(name)}">${esc(name)}</span>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div>${menuBtn(kind,k)}</div>`;
+const crd=(attr,kind,k,name,sub,cv)=>`<div class="cd" ${attr}="${esc(k)}"><div class="tx"><span class="nm${String(name).split(/\s+/).some(w=>w.length>11)?' sm':''}" title="${esc(name)}">${esc(name)}</span>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div>${cv||''}${menuBtn(kind,k)}</div>`;
 const songCd=o=>crd('data-song','song',o.k,baseTitle(o.p[2]),o.p[1]);
 const albCd=o=>crd('data-alb','album',o.k,o.p[3],albArt(o.p));
 const artCd=([a])=>crd('data-art','artist',norm(a),a,'');
@@ -1123,7 +1109,7 @@ const items=(list,card,line,cd,v=view==='grid'&&!optOn('capas')?'cards':view)=>v
 function renderSongs(plays){
   const q=norm(songQuery),list=sortItems(group(plays,songKey).filter(o=>o.k.includes(q)),{key:o=>o.k,name:o=>baseTitle(o.p[2]),n:o=>o.n,keyFn:songKey,id:'s'});
   $('#scnt').textContent=`${num(list.length)} ${list.length===1?'música':'músicas'}`;
-  $('#sres').innerHTML=items(list.slice(0,limit),songCard,songLine,songCd)+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
+  $('#sres').innerHTML=items(list.slice(0,limit),songCard,songLine,o=>crd('data-song','song',o.k,baseTitle(o.p[2]),o.p[1],cover(o.p[3]?norm(albKey(o.p)):o.k,baseTitle(o.p[2]))))+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
 let moView='';
 function fitBoxes(){
@@ -1206,9 +1192,9 @@ function renderAdd(m){
   m.innerHTML=`<form class="card" id="find">
   <p><input type="search" name="q" placeholder="Nome, artista ou link (Apple Music, Spotify ou SoundCloud)" required></p>
   <p><select name="kind"><option value="song">Músicas</option><option value="album">Álbuns</option></select> <button class="go">Procurar</button></p>
-  <p><label>Quando ouvi <input type="datetime-local" id="when" value="${now}"></label></p>
+  <p><label><input type="datetime-local" aria-label="Quando ouvi" id="when" value="${now}"></label></p>
   <div id="found"></div></form>
-  <form class="card" id="add"><h2 style="margin-top:0">Não achou? Digite à mão</h2>
+  <form class="card" id="add">
   <p><input type="text" name="tr" placeholder="Música" required></p>
   <p><input type="text" name="ar" placeholder="Artista" required></p>
   <p><input type="text" name="al" placeholder="Álbum (opcional)"></p>
@@ -2106,6 +2092,7 @@ function renderCharts(m){
   const sel=`<select id="gyear"><option value="">Todos os anos</option>${years.map(y=>`<option ${y==gYear?'selected':''}>${y}</option>`).join('')}</select>`;
   const head=`<div class="gtop">${sel}${metricSeg()}</div>`;
   if(!src.length){m.innerHTML=head+'<div class="card">Nenhum play nesse período.</div>';return}
+  const painel=statsHTML(src,gYear?src:ALLX);
   const list=withDur(src),A=aggregate(list),tot=gMetric==='t'?A.min:A.n;
   const S=dayStats(A.day,new Date(src.at(-1)[0]),new Date(src[0][0]));
   const pkH=A.H.indexOf(Math.max(...A.H)),pkW=A.W.indexOf(Math.max(...A.W)),pkM=A.MY.indexOf(Math.max(...A.MY));
@@ -2145,7 +2132,7 @@ function renderCharts(m){
   const calY=+(gYear||years[0]);
   const cal=chartCard(`Calendário de ${calY}`,gYear?'':'ano mais recente · escolha outro ano acima',calHTML(calY,A.day),'Cada quadradinho é um dia. Toque para ver.');
   const heat=chartCard('Semana × hora','mapa de calor',heatHTML(A.HW),'Onde a cor é mais clara, mais música.');
-  m.innerHTML=head+kpis+timeline+byYear+`<div class="cols2">${hours}${week}</div>`+heat+cal+monthYr+
+  m.innerHTML=head+painel+kpis+timeline+byYear+`<div class="cols2">${hours}${week}</div>`+heat+cal+monthYr+
     '<p class="mu gfoot">Os horários do histórico diário da Apple são aproximados: a Apple agrupa as reproduções por hora.</p>';
 }
 
@@ -2299,7 +2286,7 @@ function reportBody(){
   const pername=R.unit==='mes'?'do ano':R.unit==='dia'?'do mês':'do período';
 
   return head+
-    `<div class="card hc rhero">${durHTML(A.min)}<div>ouvindo música</div>${pvMin?`<div class="mu">${delta(A.min,pvMin)} em relação a ${R.prev}</div>`:''}</div>
+    `<p class="mu rsub" style="margin-top:0">${durTxt(Math.round(A.min))} ouvindo música</p>
     <div class="nums k4">
       ${kpi(num(A.n),'plays',pv.length?`${delta(A.n,pv.length)} vs ${R.prev}`:'')}
       ${kpi(num(songs.length),'músicas',newSongs.length?`${num(newSongs.length)} novas`:'')}
@@ -2460,7 +2447,7 @@ function statsHTML(plays,all=plays){
   const min=Math.round(ms/6e4),days=Math.floor(min/1440),y=Math.floor(days/365),mo=Math.floor(days%365/30),d=days%365%30,h=Math.floor(min%1440/60);
   const long=[[y,'ano','anos'],[mo,'mês','meses'],[d,'dia','dias'],[h,'hora','horas']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n>1?b:a}`).join(', ')||'menos de 1 hora';
   const card=(n,label)=>`<div class="card"><b>${num(n)}</b>${label}</div>`;
-  return statBlock([['Tempo',durTxt(min)]],[['Plays',num(plays.length)],['Músicas',num(group(all,songKey).length)],['Álbuns',num(group(all,albKey).length)],['Artistas',num(group(all,p=>p[1]).length)]])
+  return statBlock([],[['Tempo',durTxt(min)],['Plays',num(plays.length)],['Músicas',num(group(all,songKey).length)],['Álbuns',num(group(all,albKey).length)],['Artistas',num(group(all,p=>p[1]).length)]])
   +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Corrija logo abaixo.</p>`:'')+`
   ${unknown?noDurHTML(plays,dur):''}`;
 }
@@ -2491,7 +2478,7 @@ function artistStats(plays,songs,albums){
   // três quadros iguais lado a lado (sem buraco) e o tempo ocupando a linha toda
   const card=(n,l)=>`<div class="card"><b>${num(n)}</b>${l}</div>`;
   return statBlock([],[['Plays',num(plays.length)],['Tempo',durTxt(min)],['Músicas',num(songs.length)],['Álbuns',num(albums.length)]])
-  +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Dá para corrigir na aba Painel.</p>`:'')+`
+  +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Dá para corrigir na aba Gráficos.</p>`:'')+`
   <div class="mu">Primeira vez em ${date(plays.at(-1)[0])} · última em ${date(plays[0][0])}</div>`;
 }
 // playlist do SoundCloud: cada faixa entra como música (sem álbum), com a capa dela
