@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>htcs</title>
 <!-- "aplicativo" na tela de início (iPhone/iPad) e no Dock (Mac) -->
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0A110D">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
@@ -14,6 +14,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--card:#141414;--tx:#979797;--mu:#6e6e6e;--hi:#979797;--ac:#f2f2f2;--on-ac:#000;--map:#2f6b34;--card2:#1f1f1f;--st:#ffb020;--ln:#262626}
 *{box-sizing:border-box}
@@ -339,11 +342,133 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .flm{display:flex;gap:12px;align-items:center;margin-top:6px}
 .flm .cv{width:64px;flex:none;font-size:22px}
 .flm .lk{font-size:16px}
+
+/* ===================== visual verde pinheiro (htcs) ===================== */
+:root{--bg:#0A110D;--card:#101A14;--card2:#16241C;--tx:#EDE8DA;--mu:#8C9C92;--hi:#EDE8DA;--ac:#47906F;--on-ac:#EDE8DA;--pine:#072A20;--map:#2F6A52;--ln:#1E2B24;
+  --disp:Anton,"Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+body{font:15px/1.45 "Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--tx);background:var(--bg)}
+header,main{max-width:720px;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+header{padding-top:calc(16px + env(safe-area-inset-top))}
+main{padding-top:14px}
+a{color:var(--ac)}
+.mu{color:var(--mu)}
+#msg{color:var(--ac);font-size:13px}
+/* cabeçalho: logo, Opções, Menu e as 4 abas principais */
+#nav{display:block}
+#nav .nt{display:flex;align-items:center;justify-content:space-between;height:44px}
+#nav .logo{width:auto;background:none;border:0;padding:0;font:400 26px/1 var(--disp);letter-spacing:1px;color:var(--tx)}
+#nav .logo span{color:var(--ac)}
+#nav .nb{display:flex;gap:8px}
+#nav .ib,#sheet .ib{width:44px;height:44px;padding:0;border:0;border-radius:999px;background:var(--card);color:var(--tx);display:flex;align-items:center;justify-content:center}
+#nav .ib.on{background:var(--pine)}
+#nav .ib svg,#sheet .ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#nav .tabs,.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:12px;background:var(--card);border-radius:999px;padding:4px}
+#nav .tabs button,.seg button,.card .seg button{width:100%;border:0!important;border-radius:999px;padding:12px 0;background:transparent!important;color:var(--mu);font-weight:500;font-size:14px}
+#nav .tabs button.on,.seg button.on,.card .seg button.on{background:var(--pine)!important;color:var(--tx);font-weight:600}
+.seg.mo3,.seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card)}
+.pt{margin:22px 0 0;font:400 26px/1 var(--disp);color:var(--tx);text-transform:uppercase;letter-spacing:0}
+/* menu (folha com todas as seções) */
+#sheet{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 40px max(20px,env(safe-area-inset-left))}
+#sheet>div{max-width:680px;margin:0 auto}
+#sheet .shd{display:flex;align-items:center;justify-content:space-between;height:44px}
+#sheet .shd b{font:400 26px/1 var(--disp)}
+#sheet .sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#sheet .sg button{height:48px;text-align:left;padding:0 16px;border:0;border-radius:12px;background:var(--card);color:var(--tx);font-weight:500}
+#sheet .sg button.on{background:var(--pine);font-weight:600}
+.ol{font:11px var(--mono);letter-spacing:2px;color:var(--ac);margin:20px 0 8px;text-transform:uppercase}
+/* números: rótulo pequeno em cima, número embaixo, todos do mesmo tamanho */
+.sx{margin:10px 0 0;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.sx>div{padding:10px 0;min-width:0}
+.sx>div.full{grid-column:1/-1;border-bottom:1px solid var(--ln)}
+.sx>div:not(.full)+div:not(.full){border-left:1px solid var(--ln);padding-left:10px}
+.sx dt{font:10px var(--mono);color:var(--mu);text-transform:uppercase}
+.sx dd{margin:2px 0 0;font:400 22px/1.15 var(--disp);color:var(--tx);white-space:nowrap}
+.sx+p.mu{margin:10px 0 0;font-size:13px}
+.nums b,.card>b,.nums .dur b,.dur b,.facts b,.gbig b,#peek .pn b,.hs b,.pos{font-family:var(--disp)!important;font-weight:400!important;color:var(--tx)}
+.dur b{font-size:22px}.dur .un{font-family:var(--mono);font-size:10px;color:var(--mu)}
+.rhero .dur b{font-size:22px}
+.nums .card{border-radius:4px}
+/* ranking do Início: 5 nomes, sem barra */
+.seg.mo3{margin-top:24px}
+#molist:not(:empty){padding:0;margin-top:12px;max-height:none;overflow:visible;border-top:1px solid var(--ln)}
+#molist .r2{min-height:56px;padding:0;border-bottom:1px solid var(--ln);gap:12px}
+#molist .pos{font-size:22px;min-width:30px;color:var(--mu)}
+#molist .r2:first-child .pos{color:var(--ac)}
+#molist .lk{font-weight:600;font-size:15px;color:var(--tx)}
+#molist .np{font:12px var(--mono);color:var(--mu);white-space:nowrap}
+.nopl #molist .np{display:none}
+.hb{grid-template-columns:minmax(0,1fr) auto}.hbt{display:none}
+/* campos e botões */
+button,select,input,textarea{color:var(--tx);background:var(--card);border-color:var(--ln)}
+input[type=search],input[type=text],input[type=datetime-local],select{min-height:44px;border-radius:999px;padding:0 18px}
+input[type=search].pill{padding:0 18px;margin-bottom:14px}
+textarea{border-radius:12px}
+button.go,.card button.go{background:var(--pine)!important;border-color:var(--pine);color:var(--tx);font-weight:600;border-radius:999px;padding:10px 18px}
+.two button,.btn{border-radius:12px;min-height:48px}
+.card{background:var(--card);border-radius:12px}
+.card button:not(.go):not(.on):not(.dots):not(.lk),.card .btn{background:var(--card2)}
+.drop{border-color:#2A3A31;background:var(--card);border-radius:12px}
+.chips button,.card .chips button{border-radius:999px}
+.card .chips button.on{background:var(--pine);border-color:var(--pine);color:var(--tx)}
+.vt button.on{background:var(--pine);color:var(--tx)}
+.srt{border-radius:999px;min-height:44px;background:var(--card)}
+h2{font:400 20px/1.1 var(--disp);color:var(--tx);text-transform:uppercase;letter-spacing:.3px}
+summary h2{margin:20px 0 10px}
+.cnt,.cnt .mu{font:11px var(--mono);color:var(--mu);text-transform:uppercase}
+/* listas: sem caixa em volta, só linhas */
+.sb{background:none;border-radius:0;padding:0;border-top:1px solid var(--ln)}
+.row{border-bottom-color:var(--ln);min-height:52px;box-sizing:border-box}
+.cd{background:var(--card);border:0;border-radius:12px}
+.cd .nm{color:var(--tx);font-weight:600}
+.lr .np{font:12px var(--mono);color:var(--mu)}
+.alb div.t{color:var(--tx);font-weight:600}.alb div.t.mu{color:var(--mu);font-weight:400}
+.cv{border-radius:2px}
+/* páginas de álbum, artista e música */
+#main>button[data-back]{background:none;border:0;padding:12px 0;font:12px var(--mono);color:var(--ac);text-transform:uppercase}
+.hero{margin:8px 0 14px}
+.hero h2{font:400 26px/1.05 var(--disp)!important;text-transform:uppercase}
+/* capas e fotos só quando ligadas em Opções */
+.nocv .cv:not([data-cv^="@"]):not(#listform .cv),.noart .cv[data-cv^="@"]{display:none!important}
+.nocv .bn:not(#bnprev .bn){display:none}
+.nocv .lc .bn{display:none}
+.nocv [data-view="grid"]{display:none!important}
+/* Opções */
+.opts{border-top:1px solid var(--ln)}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--ln)}
+.opt .ot{font-weight:600;font-size:16px}
+.opt .mu{font-size:13px;margin-top:3px}
+.sw{width:56px;height:32px;flex:none;border:0!important;border-radius:999px;padding:3px;background:var(--ln)!important;display:flex}
+.sw i{width:26px;height:26px;border-radius:50%;background:var(--mu);transition:transform .18s}
+.sw.on{background:var(--pine)!important}.sw.on i{background:var(--tx);transform:translateX(24px)}
+/* gráficos, mapa e o resto */
+.bars>i{background:#2A3A31}.bars>i.pk{background:#3B5246}.bars>i:hover,.bars>i.sel{background:var(--ac)}
+.ctip{color:var(--ac)}
+#pop{background:var(--card);border-color:var(--ln);border-radius:12px}
+#peek .pk{background:var(--card);border-color:var(--ln)}
+#peek .pt b{color:var(--tx);font-family:var(--disp);font-weight:400;text-transform:uppercase}
+#lock{background:var(--bg)}
+#lock .lt{font:400 34px/1 var(--disp);letter-spacing:1px}
+#lock .kp button{background:var(--card);color:var(--tx);font-family:var(--disp)}
+#lock .kp .nb{background:none;font-family:inherit}
+.end{font:11px var(--mono);letter-spacing:2px;color:var(--mu);text-transform:uppercase}
+.cnt select,.opt select{font:500 16px "Inter Tight","Helvetica Neue",Arial,sans-serif;text-transform:none}
+.opt .srt{width:auto!important;flex:0 1 auto;order:0!important;min-width:0}
+.opt .ot{white-space:nowrap}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.grid.cards{gap:8px}
+.alb div.t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.alb .tl{align-items:flex-start}
+#molist .r2>span:first-child,#molist .r2>span:first-child>*{white-space:normal;overflow:visible;text-overflow:clip}
+.cd{height:auto;min-height:74px}
+.cd .nm{-webkit-line-clamp:3}
 </style>
 </head>
 <body>
 <header>
-<nav id="nav"></nav>
+<nav id="nav" aria-label="Seções"></nav>
+<h1 id="ptitle" class="pt" hidden></h1>
 <div id="msg" role="status"></div>
 </header>
 <main id="main"></main>
@@ -782,7 +907,50 @@ const albKey=p=>p[3]?albArt(p)+'|'+p[3]:'';
 
 /* ---------- telas ---------- */
 let bposDraft=null,tab='Início',year='',query='',limit=60,homeView='',listId='',listEdit='',bannerDraft=null,pendingAdd=null;
-const TABS=['Início','Buscar','Músicas','Álbuns','Artistas','Adicionar','Listas','Mapa','Painel','Gráficos','Relatório','Importar'];
+const TABS=['Início','Buscar','Músicas','Álbuns','Artistas','Adicionar','Listas','Mapa','Painel','Gráficos','Relatório','Importar','Opções'];
+// cabeçalho: logo, Opções e Menu em cima; embaixo as 4 abas principais (o resto fica no Menu)
+const MAIN_TABS=['Início','Músicas','Álbuns','Artistas'];
+const MENU_GROUPS=[['Ouvir',['Início','Buscar','Músicas','Álbuns','Artistas']],['Coleção',['Adicionar','Listas']],['Descobrir',['Mapa','Painel','Gráficos','Relatório']],['Dados',['Importar','Opções']]];
+const icoOpts='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h8M14 5h2M2 13h2M8 13h8"/><circle cx="12" cy="5" r="2"/><circle cx="6" cy="13" r="2"/></svg>';
+const icoMenu='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h14"/></svg>';
+const icoX='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg>';
+const navHTML=()=>`<div class="nt"><button type="button" class="logo" data-tab="Início" aria-label="htcs, ir para o Início">HTCS<span>.</span></button><div class="nb"><button type="button" class="ib${tab==='Opções'?' on':''}" data-tab="Opções" aria-label="Opções">${icoOpts}</button><button type="button" class="ib" data-sheetopen aria-label="Menu" aria-haspopup="dialog">${icoMenu}</button></div></div>`
+  +`<div class="tabs">${MAIN_TABS.map(t=>`<button type="button" data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')}</div>`;
+function openSheet(){
+  closeSheet();closeMenu();
+  const d=document.createElement('div');d.id='sheet';d.setAttribute('role','dialog');d.setAttribute('aria-label','Menu');
+  const here=!song&&!album&&!artist&&!listId;
+  d.innerHTML=`<div><div class="shd"><b>MENU</b><button type="button" class="ib" data-sheetclose aria-label="Fechar menu">${icoX}</button></div>`
+    +MENU_GROUPS.map(([g,ts],i)=>`<div class="ol">0${i+1} · ${g}</div><div class="sg">${ts.map(t=>`<button type="button" data-tab="${t}" class="${here&&t===tab?'on':''}">${t}</button>`).join('')}</div>`).join('')+'</div>';
+  document.body.append(d);document.body.style.overflow='hidden';
+}
+function closeSheet(){const d=$('#sheet');if(d){d.remove();if(!$('#lock'))document.body.style.overflow=''}}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-sheetopen]'))return openSheet();
+  if(e.target.closest('[data-sheetclose]'))return closeSheet();
+  const o=e.target.closest('[data-opt]');
+  if(o){const k='o_'+o.dataset.opt;S.cfg[k]=!optOn(o.dataset.opt);save('cfg');render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+// Opções: capas e fotos começam desligadas; plays no ranking começa ligado (fica salvo e sincroniza)
+const OPT_DEF={capas:false,fotos:false,plays:true};
+const optOn=k=>S.cfg['o_'+k]??OPT_DEF[k];
+function applyOpts(){const b=document.body.classList;b.toggle('nocv',!optOn('capas'));b.toggle('noart',!optOn('fotos'));b.toggle('nopl',!optOn('plays'))}
+function renderOpts(m){
+  const T=[['capas','Mostrar capas','Desligado: só nome, artista e plays.'],['fotos','Foto dos artistas','Desligado: só o nome.'],['plays','Plays no ranking','Mostra quantas vezes você ouviu, no Início.']];
+  m.innerHTML=`<div class="ol">Visual</div><div class="opts">${T.map(([k,l,d])=>`<div class="opt"><div><div class="ot" id="ol-${k}">${l}</div><div class="mu">${d}</div></div><button type="button" role="switch" aria-checked="${optOn(k)}" aria-labelledby="ol-${k}" data-opt="${k}" class="sw${optOn(k)?' on':''}"><i></i></button></div>`).join('')}</div>
+  <div class="ol">Listas</div><div class="opts"><div class="opt"><span class="ot">Ordenar por</span>${sortSel()}</div></div>
+  <div class="ol">Conta</div><div class="card" id="syncbox"></div>`;
+  updSyncBox();
+}
+// tempo em texto curto (3M 24D 5H), no mesmo tamanho dos outros números
+function durTxt(min){
+  min=Math.round(min);const days=Math.floor(min/1440);
+  const parts=[[Math.floor(days/365),'A'],[Math.floor(days%365/30),'M'],[days%365%30,'D'],[Math.floor(min%1440/60),'H']].filter(x=>x[0]);
+  return parts.length?parts.map(([n,u])=>num(n)+u).join(' '):'&lt;1H';
+}
+// bloco de números: uma linha cheia opcional (tempo) e as células lado a lado
+const statBlock=(full,cells)=>`<dl class="sx" style="--n:${cells.length}">${full.map(([l,v])=>`<div class="full"><dt>${l}</dt><dd>${v}</dd></div>`).join('')}${cells.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
 const date=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
 
@@ -805,13 +973,15 @@ function artistCard(a,n){
   return `<div class="alb art" data-art="${esc(k)}">${cover('@'+k,a)}<div class="tl"><div class="t" title="${esc(a)}">${esc(a)}</div>${menuBtn('artist',k)}</div></div>`;
 }
 function render(){
-  closeMenu();
-  $('#nav').innerHTML=TABS.map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('');
+  closeMenu();closeSheet();applyOpts();
+  $('#nav').innerHTML=navHTML();
+  {const pt=$('#ptitle'),t=(song||album||artist||listId||tab==='Início')?'':tab;pt.hidden=!t;pt.textContent=t}
   const m=$('#main');
   if(song){renderSong(m);return}
   if(album){renderAlbum(m);return}
   if(artist){renderArtist(m);return}
   if(listId){renderList(m);return}
+  if(tab==='Opções')return renderOpts(m);
   if(tab==='Importar')return renderImport(m);
   if(tab==='Artistas')return renderArtists(m);
   if(tab==='Mapa')return renderMap(m);
@@ -827,13 +997,11 @@ function render(){
   const sel=`<select id="year"><option value="">Todos os anos</option>${years.map(y=>`<option ${y==year?'selected':''}>${y}</option>`).join('')}</select>`;
   if(tab==='Início'){
     const dmi=durMap(),mins=Math.round(plays.reduce((a,p)=>a+(p[4]||dmi.get(norm(songKey(p)))||0),0)/6e4);
-    // mais ouvidos: um quadro com Artistas / Músicas / Álbuns; começa fechado, toque abre e fecha
+    // números no mesmo padrão (rótulo em cima, número embaixo) e o ranking direto, com 5 nomes
+    if(!moView)moView='artist';
     const sb=(v,t)=>`<button type="button" data-mo="${v}" class="${moView===v?'on':''}">${t}</button>`;
-    // quadro que desliza: tempo → plays → músicas → álbuns → artistas (sozinho, ao tocar ou arrastando)
-    const slides=[durHTML(mins),one(plays.length,'plays'),one(group(ALLX,songKey).length,'músicas'),one(group(ALLX,albKey).length,'álbuns'),one(group(ALLX,p=>p[1]).length,'artistas')];
-    m.innerHTML=`${rotHTML(slides,'Tempo, plays, músicas, álbuns e artistas')}
-    <div class="card mo"><div class="seg">${sb('artist','Artistas')}${sb('song','Músicas')}${sb('album','Álbuns')}</div><div id="molist">${moHTML(plays)}</div></div>`;
-    startRot();
+    m.innerHTML=statBlock([['Tempo no fone',durTxt(mins)]],[['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,p=>p[1]).length)]])
+      +`<div class="seg mo3" role="group" aria-label="Ranking">${sb('artist','Artistas')}${sb('song','Músicas')}${sb('album','Álbuns')}</div><div id="molist">${moHTML(plays)}</div>`;
   }else if(tab==='Painel'){
     m.innerHTML=sel+statsHTML(plays,year?plays:ALLX);
   }else if(tab==='Gráficos'){
@@ -878,7 +1046,7 @@ function sortItems(list,{key,name,n,keyFn,id}){
 }
 const vbar=id=>`<div class="cnt vbar"><span id="${id}" class="mu"></span>${sortSel()}<div class="vt" role="group" aria-label="Exibição">`
   +`<button type="button" data-view="grid" class="${view==='grid'?'on':''}" aria-label="Quadradinhos" title="Quadradinhos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button>`
-  +`<button type="button" data-view="cards" class="${view==='cards'?'on':''}" aria-label="Cartões" title="Cartões"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7.5" height="4.5" rx="1"/><rect x="13" y="4" width="7.5" height="4.5" rx="1"/><rect x="3.5" y="10" width="7.5" height="4.5" rx="1"/><rect x="13" y="10" width="7.5" height="4.5" rx="1"/><rect x="3.5" y="16" width="7.5" height="4.5" rx="1"/><rect x="13" y="16" width="7.5" height="4.5" rx="1"/></svg></button>`
+  +`<button type="button" data-view="cards" class="${view==='cards'||view==='grid'&&!optOn('capas')?'on':''}" aria-label="Cartões" title="Cartões"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7.5" height="4.5" rx="1"/><rect x="13" y="4" width="7.5" height="4.5" rx="1"/><rect x="3.5" y="10" width="7.5" height="4.5" rx="1"/><rect x="13" y="10" width="7.5" height="4.5" rx="1"/><rect x="3.5" y="16" width="7.5" height="4.5" rx="1"/><rect x="13" y="16" width="7.5" height="4.5" rx="1"/></svg></button>`
   +`<button type="button" data-view="list" class="${view==='list'?'on':''}" aria-label="Lista" title="Lista"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div></div>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;
   view=VIEWS.includes(b.dataset.view)?b.dataset.view:'grid';try{localStorage.setItem('htcs-view2',view)}catch(x){}render()});
@@ -951,7 +1119,7 @@ const crd=(attr,kind,k,name,sub)=>`<div class="cd" ${attr}="${esc(k)}"><div clas
 const songCd=o=>crd('data-song','song',o.k,baseTitle(o.p[2]),o.p[1]);
 const albCd=o=>crd('data-alb','album',o.k,o.p[3],albArt(o.p));
 const artCd=([a])=>crd('data-art','artist',norm(a),a,'');
-const items=(list,card,line,cd)=>view==='list'?list.map(line).join(''):view==='cards'?`<div class="grid cards">${list.map(cd).join('')}</div>`:`<div class="grid">${list.map(card).join('')}</div>`;
+const items=(list,card,line,cd,v=view==='grid'&&!optOn('capas')?'cards':view)=>v==='list'?list.map(line).join(''):v==='cards'?`<div class="grid cards">${list.map(cd).join('')}</div>`:`<div class="grid">${list.map(card).join('')}</div>`;
 function renderSongs(plays){
   const q=norm(songQuery),list=sortItems(group(plays,songKey).filter(o=>o.k.includes(q)),{key:o=>o.k,name:o=>baseTitle(o.p[2]),n:o=>o.n,keyFn:songKey,id:'s'});
   $('#scnt').textContent=`${num(list.length)} ${list.length===1?'música':'músicas'}`;
@@ -1010,11 +1178,11 @@ document.addEventListener('touchend',e=>{
 },{passive:true});
 function startRotKeep(){const i=rotIdx;startRot();rotIdx=i}
 function moHTML(plays){
-  const pos=i=>`<b class="pos">${i+1}</b>`;
-  if(moView==='artist')return group(plays,p=>p[1]).slice(0,50).map((o,i)=>`<div class="r2"><span>${pos(i)}${artistLink(o.p[1])}</span>${rt('','artist',o.k)}</div>`).join('');
-  if(moView==='song')return group(plays,songKey).slice(0,50).map((o,i)=>`<div class="r2"><span>${pos(i)}<button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${esc(o.p[1])}</span></span>${rt('','song',o.k)}</div>`).join('');
+  const pos=i=>`<b class="pos">${String(i+1).padStart(2,'0')}</b>`;
+  if(moView==='artist')return group(plays,p=>p[1]).slice(0,5).map((o,i)=>`<div class="r2"><span>${pos(i)}${artistLink(o.p[1])}</span><span class="np">${num(o.n)} plays</span>${rt('','artist',o.k)}</div>`).join('');
+  if(moView==='song')return group(plays,songKey).slice(0,5).map((o,i)=>`<div class="r2"><span>${pos(i)}<button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${esc(o.p[1])}</span></span><span class="np">${num(o.n)} plays</span>${rt('','song',o.k)}</div>`).join('');
   // no Início os álbuns também viram lista numerada, igual a Artistas e Músicas (o resto do app continua igual)
-  if(moView==='album')return group(plays,albKey).slice(0,50).map((o,i)=>`<div class="r2"><span>${pos(i)}<button class="lk" data-alb="${esc(o.k)}">${esc(o.p[3])}</button> <span class="mu">${esc(albArt(o.p))}</span></span>${rt('','album',o.k)}</div>`).join('');
+  if(moView==='album')return group(plays,albKey).slice(0,5).map((o,i)=>`<div class="r2"><span>${pos(i)}<button class="lk" data-alb="${esc(o.k)}">${esc(o.p[3])}</button> <span class="mu">${esc(albArt(o.p))}</span></span><span class="np">${num(o.n)} plays</span>${rt('','album',o.k)}</div>`).join('');
   return '';
 }
 function renderAlbums(plays){
@@ -2299,8 +2467,8 @@ function statsHTML(plays,all=plays){
   const min=Math.round(ms/6e4),days=Math.floor(min/1440),y=Math.floor(days/365),mo=Math.floor(days%365/30),d=days%365%30,h=Math.floor(min%1440/60);
   const long=[[y,'ano','anos'],[mo,'mês','meses'],[d,'dia','dias'],[h,'hora','horas']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n>1?b:a}`).join(', ')||'menos de 1 hora';
   const card=(n,label)=>`<div class="card"><b>${num(n)}</b>${label}</div>`;
-  return `<div class="nums" style="margin-top:12px">${card(plays.length,'plays')}${card(group(all,songKey).length,'músicas')}${card(group(all,albKey).length,'álbuns')}${card(group(all,p=>p[1]).length,'artistas')}</div>
-  <div class="card">${durHTML(min)}<div>ouvindo música</div>${unknown?`<div class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Corrija logo abaixo.</div>`:''}</div>
+  return statBlock([['Tempo no fone',durTxt(min)]],[['Plays',num(plays.length)],['Músicas',num(group(all,songKey).length)],['Álbuns',num(group(all,albKey).length)],['Artistas',num(group(all,p=>p[1]).length)]])
+  +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Corrija logo abaixo.</p>`:'')+`
   ${unknown?noDurHTML(plays,dur):''}`;
 }
 // músicas sem duração: lista com um campo para digitar (ex.: 3:45)
@@ -2329,8 +2497,8 @@ function artistStats(plays,songs,albums){
   const min=Math.round(ms/6e4);
   // três quadros iguais lado a lado (sem buraco) e o tempo ocupando a linha toda
   const card=(n,l)=>`<div class="card"><b>${num(n)}</b>${l}</div>`;
-  return `<div class="nums three">${card(plays.length,'plays')}${card(songs.length,'músicas')}${card(albums.length,'álbuns')}</div>
-  <div class="card">${durHTML(min)}<div>ouvindo</div>${unknown?`<div class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Dá para corrigir na aba Painel.</div>`:''}</div>
+  return statBlock([],[['Plays',num(plays.length)],['Tempo',durTxt(min)],['Músicas',num(songs.length)],['Álbuns',num(albums.length)]])
+  +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Dá para corrigir na aba Painel.</p>`:'')+`
   <div class="mu">Primeira vez em ${date(plays.at(-1)[0])} · última em ${date(plays[0][0])}</div>`;
 }
 // playlist do SoundCloud: cada faixa entra como música (sem álbum), com a capa dela
@@ -2408,7 +2576,7 @@ document.addEventListener('click',async e=>{
   if('editlist' in d){listEdit=listId;bannerDraft=null;bposDraft=null;return render()}
   if('cancelist' in d){listEdit='';bannerDraft=null;bposDraft=null;pendingAdd=null;return render()}
   if(d.lk){return addToList(listId,{kind:d.lkind,k:d.lk})}
-  if(d.mo){moView=moView===d.mo?'':d.mo;
+  if(d.mo){moView=d.mo;
     document.querySelectorAll('[data-mo]').forEach(b=>b.classList.toggle('on',b.dataset.mo===moView));
     $('#molist').innerHTML=moHTML(ALL);return}
   if('bnrm' in d){bannerDraft='';bposDraft=null;return updBnPrev()}
