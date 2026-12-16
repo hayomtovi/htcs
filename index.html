@@ -379,10 +379,11 @@ a{color:var(--ac)}
 #sheet .sg button.on{background:var(--pine);font-weight:600}
 .ol{font:11px var(--mono);letter-spacing:2px;color:var(--ac);margin:20px 0 8px;text-transform:uppercase}
 /* números: rótulo pequeno em cima, número embaixo, todos do mesmo tamanho */
-.sx{margin:10px 0 0;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}
-.sx>div{padding:10px 0;min-width:0}
-.sx>div.full{grid-column:1/-1;border-bottom:1px solid var(--ln)}
-.sx>div:not(.full)+div:not(.full){border-left:1px solid var(--ln);padding-left:10px}
+.sx{margin:20px 0 20px;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+.sx>div{padding:10px 0;min-width:0;position:relative}
+.sx>div.full{grid-column:1/-1}
+.sx>div:not(.full)+div:not(.full){padding-left:14px}
+.sx>div:not(.full)+div:not(.full)::before{content:'';position:absolute;left:0;top:30%;height:40%;width:1px;background:#ffffff14;border-radius:1px}
 .sx dt{font:10px var(--mono);color:var(--mu);text-transform:uppercase}
 .sx dd{margin:2px 0 0;font:700 22px/1.15 var(--disp);color:var(--tx);white-space:nowrap}
 .sx+p.mu{margin:10px 0 0;font-size:13px}
@@ -501,7 +502,7 @@ function saveFile(name,blob){
 
 /* ---------- armazenamento (IndexedDB, só neste navegador) ---------- */
 let db=null;
-const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},countries:{},lists:{},lib:{},tid:{},cvx:{},genre:{},agen:{}};
+const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},countries:{},lists:{},lib:{},tid:{},cvx:{},genre:{},agen:{},car:{}};
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('diario-musical',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 const dbGet=k=>new Promise(res=>{if(!db)return res();const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res()});
@@ -736,7 +737,7 @@ async function unzip(blob){
   }
   return out;
 }
-const WANTED=/(Streaming_?History.*\.json|endsong.*\.json|Play History Daily Tracks\.csv|Play Activity\.csv|Track Play History\.csv|Recently Played Tracks\.csv|Container Details\.csv|Library Tracks\.json(\.zip)?|\.zip)$/i;
+const WANTED=/(Streaming_?History.*\.json|endsong.*\.json|Play History Daily Tracks\.csv|Play Activity\.csv|Track Play History\.csv|Recently Played Tracks\.csv|Container Details\.csv|Library Tracks\.json(\.zip)?|CarPlay and Android Auto History\.csv|\.zip)$/i;
 async function collect(name,blob,out){
   if(/\.zip$/i.test(name)){
     for(const f of await unzip(blob)) if(WANTED.test(f.name)&&!f.name.startsWith('__MACOSX')) await collect(f.name,await f.read(),out);
@@ -875,6 +876,11 @@ async function importFiles(list){
     for(const f of files) if(/(Streaming_?History.*|endsong.*)\.json$/i.test(f.name)){found++;n+=parseSpotify(JSON.parse(await f.blob.text()))}
     const apple=files.filter(f=>/(Daily Tracks\.csv|Play Activity\.csv|Track Play History\.csv|Recently Played Tracks\.csv|Container Details\.csv|Library Tracks\.json)$/i.test(f.name));
     if(apple.length){found+=apple.length;n+=await parseApple(apple)}
+    // música no carro (CarPlay e Bluetooth): um resumo por dia
+    for(const f of files) if(/CarPlay and Android Auto History\.csv$/i.test(f.name)){found++;
+      for(const x of csv(await f.blob.text())){const t=Date.parse(x['Event Date Time']);if(!t||!x['Event ID'])continue;
+        S.car[x['Event ID']]={t,ms:+x['Play Duration']||0,n:+x['Play Count']||0,cp:/carplay/i.test(x['Action Context']||'')}}
+      await save('car')}
     if(!found)return msg('Não achei arquivos de histórico do Spotify ou do Apple Music aí.');
     const dup=dedupManual();
     rebuild();
@@ -2130,10 +2136,22 @@ function renderCharts(m){
     barsHTML(ys.map(y=>A.yr.get(y)),ys.map(y=>ys.length>6?"'"+String(y).slice(2):String(y)),ys.map(y=>`${y}: ${fmtV(A.yr.get(y))} (${pct(A.yr.get(y),tot)}%)`),{h:140}),
     `Ano com mais música: ${ys.reduce((a,b)=>A.yr.get(b)>A.yr.get(a)?b:a)}`):'';
   const calY=+(gYear||years[0]);
-  const cal=chartCard(`Calendário de ${calY}`,gYear?'':'ano mais recente · escolha outro ano acima',calHTML(calY,A.day),'Cada quadradinho é um dia. Toque para ver.');
-  const heat=chartCard('Semana × hora','mapa de calor',heatHTML(A.HW),'Onde a cor é mais clara, mais música.');
-  m.innerHTML=head+painel+kpis+timeline+byYear+`<div class="cols2">${hours}${week}</div>`+heat+cal+monthYr+
+  m.innerHTML=head+painel+kpis+timeline+byYear+`<div class="cols2">${hours}${week}</div>`+monthYr+carHTML(gYear)+
     '<p class="mu gfoot">Os horários do histórico diário da Apple são aproximados: a Apple agrupa as reproduções por hora.</p>';
+}
+
+// ---------- no carro (CarPlay e Bluetooth) ----------
+function carHTML(y){
+  const L=Object.values(S.car||{}).filter(o=>!y||new Date(o.t).getFullYear()==y);if(!L.length)return '';
+  const ms=L.reduce((a,o)=>a+o.ms,0),n=L.reduce((a,o)=>a+o.n,0),bt=L.filter(o=>!o.cp).reduce((a,o)=>a+o.ms,0);
+  const day={};for(const o of L){const d=new Date(o.t),k=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();day[k]=(day[k]||0)+o.ms}
+  const top=Math.max(...Object.values(day)),first=new Date(Math.min(...L.map(o=>o.t)));
+  const pb=ms?Math.round(bt/ms*100):0;
+  return `<div class="nums k4">
+    ${kpi(hm(ms/6e4),'no carro',y?'em '+y:`desde ${MO[first.getMonth()]} ${first.getFullYear()}`)}
+    ${kpi(num(n),'plays no carro')}
+    ${kpi(pb+'%','Bluetooth',`${100-pb}% CarPlay`)}
+    ${kpi(hm(top/6e4),'maior dia','no carro')}</div>`;
 }
 
 // ---------- Relatório e Retrospectiva (mensal, anual ou período livre) ----------
