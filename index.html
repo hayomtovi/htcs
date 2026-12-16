@@ -257,7 +257,9 @@ async function auth(path,body){
   if(!r.ok){const e=new Error(j.msg||j.error_description||j.message||('erro '+r.status));e.server=true;throw e}
   return j;
 }
-async function refresh(){
+let refreshing=null;
+function refresh(){return refreshing||=refreshOnce().finally(()=>{refreshing=null})}
+async function refreshOnce(){
   try{keepSess(await auth('token?grant_type=refresh_token',{refresh_token:sess.refresh_token}))}
   catch(e){if(e.server){setSess(null);shadow=null;try{localStorage.removeItem('mbx-lock')}catch(x){}showLock('Digite o código de novo para continuar sincronizando.');throw new Error('Digite o código de novo.')}throw e}
 }
@@ -288,20 +290,26 @@ async function sync(){
       for(const k in sh)if(!(k in cur))rows.push({st,k,del:true});
     }
     dirty.clear();
-    for(let i=0;i<rows.length;i+=500){
-      const part=rows.slice(i,i+500);
-      if(rows.length>500)sSet(`Enviando para a nuvem… ${num(Math.min(i+500,rows.length))} de ${num(rows.length)}`);
-      await rest('kv?on_conflict=user_id,store,k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
-        body:JSON.stringify(part.map(x=>({user_id:sess.user.id,store:x.st,k:x.k,v:x.del?null:x.v,deleted:!!x.del})))});
-      for(const x of part){const sh=shadow.data[x.st]||={};if(x.del)delete sh[x.k];else sh[x.k]=x.j}
-      await saveShadow();
-    }
+    // envia em pedaços de 1000, quatro pedaços ao mesmo tempo
+    const parts=[];for(let i=0;i<rows.length;i+=1000)parts.push(rows.slice(i,i+1000));
+    let sent=0,pi=0;
+    await Promise.all(Array.from({length:Math.min(4,parts.length)},async()=>{
+      while(pi<parts.length){const part=parts[pi++];
+        await rest('kv?on_conflict=user_id,store,k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+          body:JSON.stringify(part.map(x=>({user_id:sess.user.id,store:x.st,k:x.k,v:x.del?null:x.v,deleted:!!x.del})))});
+        for(const x of part){const sh=shadow.data[x.st]||={};if(x.del)delete sh[x.k];else sh[x.k]=x.j}
+        sent+=part.length;if(rows.length>1000)sSet(`Enviando para a nuvem… ${num(sent)} de ${num(rows.length)}`);
+      }
+    }));
+    if(rows.length)await saveShadow();
     // 2) recebe o que mudou nos outros aparelhos
-    const changed=new Set(),from=shadow.pull;let max=from,off=0,got=0;
-    for(;;){
-      const r=await rest('kv?select=store,k,v,deleted,updated_at&order=updated_at.asc,store.asc,k.asc'+(from?'&updated_at=gte.'+encodeURIComponent(from):''),
-        {headers:{Range:`${off}-${off+999}`,'Range-Unit':'items'}});
-      const list=await r.json();
+    const changed=new Set(),from=shadow.pull,PAGE=1000;let max=from,got=0;
+    const url='kv?select=store,k,v,deleted,updated_at&order=updated_at.asc,store.asc,k.asc'+(from?'&updated_at=gte.'+encodeURIComponent(from):'');
+    const page=async(off,count)=>{
+      const r=await rest(url,{headers:{Range:`${off}-${off+PAGE-1}`,'Range-Unit':'items',...(count?{Prefer:'count=exact'}:{})}});
+      return {list:await r.json(),total:parseInt((r.headers.get('Content-Range')||'').split('/')[1])};
+    };
+    const apply=list=>{
       for(const x of list){
         if(x.updated_at>max)max=x.updated_at;
         if(!SYNC.includes(x.store))continue;
@@ -311,8 +319,19 @@ async function sync(){
         if(x.deleted){if(x.k in cur){delete cur[x.k];changed.add(x.store)}delete sh[x.k]}
         else{const j=JSON.stringify(x.v);if(local!==j){cur[x.k]=x.v;changed.add(x.store)}sh[x.k]=j}
       }
-      got+=list.length;if(got>=1000)sSet(`Recebendo da nuvem… ${num(got)} itens`);
-      if(list.length<1000)break;off+=1000;
+      got+=list.length;
+    };
+    const first=await page(0,true);apply(first.list);
+    if(first.list.length===PAGE){
+      if(Number.isFinite(first.total)){
+        const offs=[];for(let o=PAGE;o<first.total;o+=PAGE)offs.push(o);
+        let oi=0;
+        await Promise.all(Array.from({length:Math.min(6,offs.length)},async()=>{
+          while(oi<offs.length){apply((await page(offs[oi++])).list);sSet(`Recebendo da nuvem… ${num(got)} de ${num(first.total)} itens`)}
+        }));
+      }else{ // o servidor não disse o total: segue um pedaço por vez
+        for(let off=PAGE,list=first.list;list.length===PAGE;off+=PAGE){list=(await page(off)).list;apply(list);sSet(`Recebendo da nuvem… ${num(got)} itens`)}
+      }
     }
     shadow.pull=max;await saveShadow();
     if(changed.size){await saveLocal(...changed);softRender()}
