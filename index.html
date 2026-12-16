@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{--bg:#000;--card:#141414;--tx:#979797;--mu:#6e6e6e;--hi:#979797;--ac:#f2f2f2;--on-ac:#000;--map:#00c46a;--card2:#1f1f1f;--st:#ffb020;--ln:#262626}
+:root{--bg:#000;--card:#141414;--tx:#979797;--mu:#6e6e6e;--hi:#979797;--ac:#f2f2f2;--on-ac:#000;--map:#2f6b34;--card2:#1f1f1f;--st:#ffb020;--ln:#262626}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -76,12 +76,68 @@ input[type=text],input[type=search],textarea{width:100%}
 .nums .dur b,.dur b{display:inline;font-size:24px;margin-right:1px;font-family:-apple-system,system-ui,sans-serif;font-weight:700;color:var(--hi)}
 .nums b,.card>b{font-family:-apple-system,system-ui,sans-serif;font-weight:700;color:var(--hi)}
 /* encerramento: htcs centralizado no fim da página (sem espaçamento entre letras, para o centro ficar exato) */
-.end{width:100%;text-align:center;font-size:26px;font-weight:700;letter-spacing:0;color:var(--tx);padding:40px 0 max(32px,env(safe-area-inset-bottom));margin:0}
+/* página em coluna: o htcs fica sempre no fim da tela, mesmo quando a aba tem pouco conteúdo */
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+header,main{width:100%;margin-top:0;margin-bottom:0}
+main{flex:1 0 auto}
+.end{margin-top:auto!important;flex:none}
+.end{width:100%;text-align:center;font-size:17px;font-weight:700;letter-spacing:0;color:var(--tx);padding:40px 0 max(32px,env(safe-area-inset-bottom));margin:0}
 .mu{color:var(--mu);font-size:13px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
-@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
+@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}}
+/* escolha entre quadradinhos e lista (Músicas, Álbuns, Artistas) */
+.grid.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:700px){.grid.cards{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+.cd{background:var(--card2);border:1px solid var(--ln);border-radius:10px;padding:8px 0 8px 11px;height:74px;display:flex;align-items:center;gap:2px;cursor:pointer;min-width:0}
+.cd:active{opacity:.7}
+.cd .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.cd .nm{font-size:13.5px;letter-spacing:-.1px;line-height:1.25;color:var(--tx);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cd .nm.sm{font-size:12px;letter-spacing:-.2px}
+.cd .mu{font-size:12px;line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd:has(.mu) .nm{-webkit-line-clamp:2}
+.cd .dots{flex:none;align-self:center;padding:6px 5px}
+/* cartão: segurar não seleciona texto nem abre o menu do iOS */
+.cd{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s}
+.cd.press{transform:scale(.96)}
+/* espiada: prévia da página ao segurar o cartão */
+#peek{position:fixed;inset:0;z-index:40;background:#000a;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:24px;animation:pkf .18s ease-out}
+#peek .pk{width:min(320px,100%);max-height:80vh;overflow:hidden;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;cursor:pointer;box-shadow:0 20px 60px #000;animation:pks .22s cubic-bezier(.2,.9,.3,1.2)}
+#peek .ph{display:flex;gap:14px;align-items:center}
+#peek .ph .cv{width:84px;flex:none;font-size:30px}
+#peek .ph.art .cv{border-radius:50%}
+#peek .pt{min-width:0}
+#peek .pt b{display:block;font-size:18px;line-height:1.25;color:var(--ac);font-weight:700;overflow-wrap:anywhere}
+#peek .pt .mu{display:block;margin-top:3px}
+#peek .pn{display:flex;gap:18px;margin:14px 0 4px}
+#peek .pn b{display:block;font-size:17px;color:var(--hi);font-family:-apple-system,system-ui,sans-serif}
+#peek .pn span{font-size:12px;color:var(--mu)}
+#peek h4{margin:12px 0 4px;font-size:12px;font-weight:400;color:var(--mu);text-transform:uppercase;letter-spacing:.5px}
+#peek ol{margin:0;padding:0 0 0 20px;font-size:14px;line-height:1.7}
+#peek ol li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#peek .pf{margin-top:14px;text-align:center;font-size:12px;color:var(--mu)}
+@keyframes pkf{from{opacity:0}}
+@keyframes pks{from{transform:scale(.85);opacity:0}}
+.vbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vt{display:flex;gap:4px;align-items:center}
+.vbar{flex-wrap:wrap}
+.vbar>span{flex:1 1 auto}
+/* ordenar: no Mac fica ao lado dos botões; no iPhone ganha uma linha inteira embaixo */
+.srt{flex:none;width:210px;padding:6px 10px;border-radius:8px;color:var(--tx);background:var(--card)}
+@media (max-width:600px){.srt{order:3;width:100%}}
+.vt button{display:flex;align-items:center;padding:5px 8px;border-radius:8px;color:var(--mu)}
+.vt button.on{background:var(--card2);color:var(--tx)}
+.vt .ico{width:16px;height:16px}
+/* modo lista: capa pequena, nome e artista, plays à direita */
+.sb .row.lr{justify-content:flex-start;gap:12px;padding:8px 0;cursor:pointer}
+.lr .cv{width:44px;flex:none;font-size:16px;border-radius:6px}
+.lr.art .cv{border-radius:50%}
+.lr .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.lr .tx>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .tx>.mu{font-size:12px}
+.lr .np{flex:none;font-size:12px;white-space:nowrap}
+.lr .dots{flex:none}
 .alb div.t{font-size:13px;line-height:1.3}
 /* nome do álbum com o ⋮ logo ao lado; um pouco mais de espaço entre a capa e o nome */
 .alb .tl{display:flex;align-items:center;gap:2px;margin-top:9px;min-width:0}
@@ -545,7 +601,7 @@ async function unzip(blob){
   }
   return out;
 }
-const WANTED=/(Streaming_?History.*\.json|endsong.*\.json|Play History Daily Tracks\.csv|Play Activity\.csv|Track Play History\.csv|Library Tracks\.json(\.zip)?|\.zip)$/i;
+const WANTED=/(Streaming_?History.*\.json|endsong.*\.json|Play History Daily Tracks\.csv|Play Activity\.csv|Track Play History\.csv|Recently Played Tracks\.csv|Container Details\.csv|Library Tracks\.json(\.zip)?|\.zip)$/i;
 async function collect(name,blob,out){
   if(/\.zip$/i.test(name)){
     for(const f of await unzip(blob)) if(WANTED.test(f.name)&&!f.name.startsWith('__MACOSX')) await collect(f.name,await f.read(),out);
@@ -612,12 +668,19 @@ async function parseApple(files){
   if(libN){for(const k in S.lib)if(!(k in lib))delete S.lib[k];Object.assign(S.lib,lib);libCount=libN}
   // o Play Activity não traz o nome do artista: descobre pelo nome da música ou do álbum nos outros arquivos
   const byAlbum={};
+  // nome do álbum sem "(10th Anniversary Edition)", "[Deluxe Version]", "(Remastered)" etc.: uma edição nova que não está na biblioteca acha o artista pela versão original
+  const baseAlb=a=>norm(a).replace(/\s*[([][^)\]]*(anniversary|deluxe|edition|remaster|expanded|version|bonus)[^)\]]*[)\]]/g,'').replace(/\s+-\s+(single|ep)$/,'').trim();
   for(const f of find(/Library Tracks\.json$/i)) for(const x of JSON.parse(await f.blob.text()))
-    if(x.Album&&(x['Album Artist']||x.Artist))byAlbum[norm(x.Album)]||=x['Album Artist']||x.Artist;
+    if(x.Album&&(x['Album Artist']||x.Artist)){byAlbum[norm(x.Album)]||=x['Album Artist']||x.Artist;byAlbum['~'+baseAlb(x.Album)]||=x['Album Artist']||x.Artist}
   const learn=desc=>{const i=String(desc||'').indexOf(' - ');if(i>0){const k=norm(desc.slice(i+3));if(!artists[k])artists[k]=desc.slice(0,i)}};
   for(const f of find(/Track Play History\.csv$/i)) for(const r of csv(await f.blob.text()))learn(r['Track Name']);
+  // músicas e álbuns tocados sem estar na biblioteca: esses dois arquivos trazem "Artista - Música" e "Artista - Álbum"
+  const albLearn=(type,desc)=>{if(!/^album$/i.test(type||''))return;const i=String(desc||'').indexOf(' - ');if(i<=0)return;
+    const ar=desc.slice(0,i),al=desc.slice(i+3);byAlbum[norm(al)]||=ar;byAlbum['~'+baseAlb(al)]||=ar};
+  for(const f of find(/Recently Played Tracks\.csv$/i)) for(const r of csv(await f.blob.text())){learn(r['Track Description']);albLearn(r['Container Type'],r['Container Description'])}
+  for(const f of find(/Container Details\.csv$/i)) for(const r of csv(await f.blob.text()))albLearn(r['Container Type'],r['Container Description']);
   const daily=find(/Daily Tracks\.csv$/i);
-  let n=0,from=Infinity;
+  let n=0,from=Infinity,to=-Infinity;
   if(daily.length){
     const days={};
     for(const f of daily) for(const r of csv(await f.blob.text())){
@@ -634,21 +697,39 @@ async function parseApple(files){
     for(const [k,o] of Object.entries(days)){
       // começo do dia mais antigo do arquivo diário: antes disso, completa com o Play Activity
       from=Math.min(from,new Date(+o.d.slice(0,4),+o.d.slice(4,6)-1,+o.d.slice(6)).getTime());
+      // fim do dia mais recente do arquivo diário: depois disso também completa com o Play Activity
+      to=Math.max(to,new Date(+o.d.slice(0,4),+o.d.slice(4,6)-1,+o.d.slice(6)+1).getTime());
       const t=new Date(+o.d.slice(0,4),+o.d.slice(4,6)-1,+o.d.slice(6),Number.isNaN(o.h)?12:o.h).getTime();
       const al=album(o.ar,o.tr);
       for(let i=0;i<o.c;i++){const old=S.plays[`a|${k}|${i}`];if(old&&old[5]==='a')old[3]=al;n+=addPlay(`a|${k}|${i}`,t+i*1000,o.ar,o.tr,al,Math.round(o.ms/o.c),'a')}
     }
   }
-  // sem arquivo diário: usa todo o Play Activity; com ele, só o período que o diário não cobre
+  // plays que vieram do Play Activity num import antigo e que agora o diário cobre: saem, para não contar duas vezes
+  if(to>from)for(const [key,p] of Object.entries(S.plays))if(/^a\|\d{13}\|/.test(key)&&p[0]>=from&&p[0]<to){delete S.plays[key];S.deleted[key]=1}
+  // sem arquivo diário: usa todo o Play Activity; com ele, só o período que o diário não cobre (antes do primeiro dia e depois do último)
   for(const r of activity){
     if(r['Event Type']&&r['Event Type']!=='PLAY_END')continue;
     const ms=+r['Play Duration Milliseconds']||0;if(ms<30000)continue;
     const t=Date.parse(r['Event End Timestamp']||r['Event Start Timestamp']);
-    if(!(t<from))continue;
+    if(!(t<from||t>=to))continue;
     const tr=r['Song Name']||r['Content Name'],al=r['Album Name']||r['Container Album Name']||'';
-    const ar=r['Artist Name']||r['Container Artist Name']||artists[norm(tr)]||(al&&byAlbum[norm(al)])||'Artista desconhecido';
+    const ar=r['Artist Name']||r['Container Artist Name']||artists[norm(tr)]||(al&&(byAlbum[norm(al)]||byAlbum['~'+baseAlb(al)]))||'Artista desconhecido';
     n+=addPlay(`a|${t}|${norm(tr)}`,t,ar,tr,al||album(ar,tr),ms,'a');
   }
+  return n;
+}
+// play manual que a importação também trouxe (mesma música, mesmo dia): fica só o importado, para não contar duas vezes.
+// é um para um: 2 manuais e 1 importado no mesmo dia → sai 1 manual e fica 1
+function dedupManual(){
+  const day=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+  const imp=new Map(),man=new Map();
+  for(const [key,p] of Object.entries(S.plays)){
+    const k=norm(songKey(p))+'|'+day(p[0]);
+    if(p[5]==='m'){if(!man.has(k))man.set(k,[]);man.get(k).push(key)}
+    else imp.set(k,(imp.get(k)||0)+1);
+  }
+  let n=0;
+  for(const [k,keys] of man){const c=imp.get(k)||0;for(const key of keys.slice(0,c)){delete S.plays[key];n++}}
   return n;
 }
 async function importFiles(list){
@@ -657,16 +738,17 @@ async function importFiles(list){
     const files=[];for(const f of list)await collect(f.name,f,files);
     let n=0,found=0;libCount=0;
     for(const f of files) if(/(Streaming_?History.*|endsong.*)\.json$/i.test(f.name)){found++;n+=parseSpotify(JSON.parse(await f.blob.text()))}
-    const apple=files.filter(f=>/(Daily Tracks\.csv|Play Activity\.csv|Track Play History\.csv|Library Tracks\.json)$/i.test(f.name));
+    const apple=files.filter(f=>/(Daily Tracks\.csv|Play Activity\.csv|Track Play History\.csv|Recently Played Tracks\.csv|Container Details\.csv|Library Tracks\.json)$/i.test(f.name));
     if(apple.length){found+=apple.length;n+=await parseApple(apple)}
     if(!found)return msg('Não achei arquivos de histórico do Spotify ou do Apple Music aí.');
+    const dup=dedupManual();
     rebuild();
     // capas achadas por busca de nome (podem estar erradas) dão lugar à capa exata pelo código da música
     for(const k of CVID.keys())if(S.covers[k]&&/mzstatic\.com/.test(S.covers[k])&&!S.cvx[k])delete S.covers[k];
-    await save('plays','lib','tid','covers');render();autoCountries();
+    await save('plays','lib','tid','covers','deleted');render();autoCountries();
     // já busca todas as capas pelo código (150 por pedido), sem esperar aparecerem na tela; elas sincronizam com o celular
     for(const k of CVID.keys())if(!k.startsWith('@'))queueCover(k);
-    msg(`${n.toLocaleString('pt-BR')} plays novos importados.`+(libCount?` Biblioteca: ${num(libCount)} músicas, ${num(group(LIB,albKey).length)} álbuns, ${num(group(LIB,p=>p[1]).length)} artistas.`:''));
+    msg(`${n.toLocaleString('pt-BR')} plays novos importados.`+(dup?` ${num(dup)} ${dup>1?'plays manuais já estavam':'play manual já estava'} no histórico e ${dup>1?'foram trocados':'foi trocado'} pelo importado.`:'')+(libCount?` Biblioteca: ${num(libCount)} músicas, ${num(group(LIB,albKey).length)} álbuns, ${num(group(LIB,p=>p[1]).length)} artistas.`:''));
   }catch(e){console.error(e);msg('Erro na importação: '+e.message)}
 }
 
@@ -720,7 +802,7 @@ function songCard(o){
 }
 function artistCard(a,n){
   const k=norm(a);
-  return `<div class="alb art" data-art="${esc(k)}">${cover('@'+k,a)}<div class="tl"><div class="t" title="${esc(a)}">${esc(a)}</div>${menuBtn('artist',k)}</div><div class="t mu">${n?num(n)+(n===1?' play':' plays'):'na biblioteca'}</div></div>`;
+  return `<div class="alb art" data-art="${esc(k)}">${cover('@'+k,a)}<div class="tl"><div class="t" title="${esc(a)}">${esc(a)}</div>${menuBtn('artist',k)}</div></div>`;
 }
 function render(){
   closeMenu();
@@ -759,19 +841,121 @@ function render(){
   }else if(tab==='Relatório'){
     renderReport(m);
   }else if(tab==='Músicas'){
-    m.innerHTML=`<input type="search" id="sq" placeholder="Buscar música ou artista" value="${esc(songQuery)}"><div id="scnt" class="mu cnt"></div><div id="sres" class="sb"></div>`;
+    m.innerHTML=`<input type="search" id="sq" placeholder="Buscar música ou artista" value="${esc(songQuery)}">${vbar('scnt')}<div id="sres" class="sb"></div>`;
     renderSongs(ALLX);
   }else if(tab==='Álbuns'){
-    m.innerHTML=`<input type="search" id="q" placeholder="Buscar álbum ou artista" value="${esc(query)}"><div id="alcnt" class="mu cnt"></div><div id="res" class="sb"></div>`;
+    m.innerHTML=`<input type="search" id="q" placeholder="Buscar álbum ou artista" value="${esc(query)}">${vbar('alcnt')}<div id="res" class="sb"></div>`;
     renderAlbums(ALLX);
 
   }
 }
 let songQuery='';
+// quadradinhos ou lista: vale para Músicas, Álbuns e Artistas e fica guardado neste aparelho
+const VIEWS=['grid','cards','list'];
+let view='cards';try{const v=localStorage.getItem('htcs-view2');if(VIEWS.includes(v))view=v}catch(e){}
+// ordenar: vale para Músicas, Álbuns e Artistas e fica guardado neste aparelho
+const SORTS=[['top','Mais ouvidos'],['low','Menos ouvidos'],['az','A → Z'],['za','Z → A'],['last','Ouvidos recentemente'],['new','Descobertas recentes'],['old','Descobertas antigas']];
+let sortBy='top';try{const v=localStorage.getItem('htcs-sort');if(SORTS.some(x=>x[0]===v))sortBy=v}catch(e){}
+const sortSel=()=>`<select id="sortby" class="srt" aria-label="Ordenar">${SORTS.map(([k,l])=>`<option value="${k}" ${k===sortBy?'selected':''}>${l}</option>`).join('')}</select>`;
+document.addEventListener('change',e=>{if(e.target.id!=='sortby')return;sortBy=e.target.value;try{localStorage.setItem('htcs-sort',sortBy)}catch(x){}limit=60;render()});
+// primeira e última vez de cada item (ALL vem do mais novo para o mais antigo)
+const tCache=new Map();
+function playTimes(keyFn,id){
+  const c=tCache.get(id);if(c&&c.len===ALL.length&&c.top===ALL[0])return c.m;
+  const m=new Map();for(const p of ALL){const k=norm(keyFn(p));if(!k)continue;const o=m.get(k);if(o)o.f=p[0];else m.set(k,{l:p[0],f:p[0]})}
+  tCache.set(id,{len:ALL.length,top:ALL[0],m});return m;
+}
+const coll=new Intl.Collator('pt-BR',{sensitivity:'base',numeric:true});
+// sem play (só na biblioteca) fica sempre no fim quando a ordem depende de plays ou datas
+function sortItems(list,{key,name,n,keyFn,id}){
+  if(sortBy==='top')return list;
+  const T=sortBy==='last'||sortBy==='new'||sortBy==='old'?playTimes(keyFn,id):null;
+  const by=(f,dir)=>(x,y)=>{const a=T.get(key(x))?.[f],b=T.get(key(y))?.[f];if(a==null||b==null)return a==null&&b==null?coll.compare(name(x),name(y)):a==null?1:-1;return dir*(a-b)};
+  const cmp={low:(x,y)=>(n(x)===0)-(n(y)===0)||n(x)-n(y)||coll.compare(name(x),name(y)),
+    az:(x,y)=>coll.compare(name(x),name(y)),za:(x,y)=>coll.compare(name(y),name(x)),
+    last:by('l',-1),new:by('f',-1),old:by('f',1)}[sortBy];
+  return [...list].sort(cmp);
+}
+const vbar=id=>`<div class="cnt vbar"><span id="${id}" class="mu"></span>${sortSel()}<div class="vt" role="group" aria-label="Exibição">`
+  +`<button type="button" data-view="grid" class="${view==='grid'?'on':''}" aria-label="Quadradinhos" title="Quadradinhos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button>`
+  +`<button type="button" data-view="cards" class="${view==='cards'?'on':''}" aria-label="Cartões" title="Cartões"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7.5" height="4.5" rx="1"/><rect x="13" y="4" width="7.5" height="4.5" rx="1"/><rect x="3.5" y="10" width="7.5" height="4.5" rx="1"/><rect x="13" y="10" width="7.5" height="4.5" rx="1"/><rect x="3.5" y="16" width="7.5" height="4.5" rx="1"/><rect x="13" y="16" width="7.5" height="4.5" rx="1"/></svg></button>`
+  +`<button type="button" data-view="list" class="${view==='list'?'on':''}" aria-label="Lista" title="Lista"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div></div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;
+  view=VIEWS.includes(b.dataset.view)?b.dataset.view:'grid';try{localStorage.setItem('htcs-view2',view)}catch(x){}render()});
+const nPlays=n=>n?num(n)+(n===1?' play':' plays'):'na biblioteca';
+// uma linha do modo lista: capa, nome, linha de baixo, plays e ⋮
+const lrow=(attr,kind,k,ck,name,sub,n,cls='')=>`<div class="row lr${cls}" ${attr}="${esc(k)}">${cover(ck,name)}<div class="tx"><span title="${esc(name)}">${esc(name)}</span>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div>${n===null?'':`<span class="mu np">${nPlays(n)}</span>`}${menuBtn(kind,k)}</div>`;
+const songLine=o=>{const p=o.p,t=baseTitle(p[2]);return lrow('data-song','song',o.k,p[3]?norm(albKey(p)):o.k,t,p[1],o.n)};
+const albLine=o=>lrow('data-alb','album',o.k,o.k,o.p[3],albArt(o.p),o.n);
+const artLine=([a,n])=>{const k=norm(a);return lrow('data-art','artist',k,'@'+k,a,'',null,' art')};
+/* ---------- espiada: segurar um cartão mostra uma prévia da página ---------- */
+function peekHTML(kind,k){
+  const test=matcher(kind,k),ps=ALL.filter(test),any=ps[0]||ALLX.find(test);
+  if(!any)return '';
+  const name=kind==='artist'?any[1]:kind==='album'?any[3]:baseTitle(any[2]);
+  const sub=kind==='artist'?'':kind==='album'?albArt(any):any[1]+(any[3]?' · '+any[3]:'');
+  const ck=kind==='artist'?'@'+k:kind==='album'?k:(any[3]?norm(albKey(any)):k);
+  const dm=durMap();let ms=0;for(const p of ps)ms+=p[4]||dm.get(norm(songKey(p)))||0;
+  const n=ps.length,stat=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  let nums=stat(num(n),n===1?'play':'plays')+(ms?stat(hm(ms/6e4),'ouvindo'):'');
+  let extra='';
+  if(kind==='artist'){
+    const so=group(ps,songKey),al=group(ps,albKey);
+    nums+=stat(num(group(ALLX.filter(test),songKey).length),'músicas');
+    if(so.length)extra=`<h4>Mais ouvidas</h4><ol>${so.slice(0,4).map(o=>`<li>${esc(baseTitle(o.p[2]))}</li>`).join('')}</ol>`;
+    if(al.length)extra+=`<h4>Álbum mais ouvido</h4><div>${esc(al[0].p[3])}</div>`;
+  }else if(kind==='album'){
+    const so=group(ps.length?ps:ALLX.filter(test),songKey);
+    nums+=stat(num(so.length),'músicas');
+    extra=`<h4>${ps.length?'Faixas mais ouvidas':'Faixas'}</h4><ol>${so.slice(0,5).map(o=>`<li>${esc(baseTitle(o.p[2]))}</li>`).join('')}</ol>`;
+  }else if(n){
+    extra=`<h4>Primeira e última vez</h4><div>${dshort(new Date(ps.at(-1)[0]))} → ${dshort(new Date(ps[0][0]))}</div>`;
+  }
+  if(!n)extra=`<h4>Ainda sem plays</h4><div class="mu">Está na sua biblioteca, mas você ainda não ouviu.</div>`+(kind==='album'?extra:'');
+  const attr=kind==='artist'?'data-art':kind==='album'?'data-alb':'data-song';
+  return `<div class="pk" ${attr}="${esc(k)}"><div class="ph${kind==='artist'?' art':''}">${cover(ck,name)}<div class="pt"><b>${esc(name)}</b>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div></div>
+    <div class="pn">${nums}</div>${extra}<div class="pf">${matchMedia('(hover:none)').matches?'Toque':'Clique'} para abrir</div></div>`;
+}
+function openPeek(c){
+  const kind=c.dataset.art!=null?'artist':c.dataset.alb!=null?'album':'song',k=c.dataset.art??c.dataset.alb??c.dataset.song;
+  const h=peekHTML(kind,k);if(!h)return;
+  closePeek();closeMenu();
+  const d=document.createElement('div');d.id='peek';d.innerHTML=h;document.body.append(d);
+}
+const closePeek=()=>$('#peek')?.remove();
+{
+  let t=null,fired=false,x0=0,y0=0,card=null,swallow=0;
+  const start=(c,x,y)=>{fired=false;x0=x;y0=y;card=c;c.classList.add('press');clearTimeout(t);t=setTimeout(()=>{fired=true;c.classList.remove('press');openPeek(c)},450)};
+  // ao soltar depois da prévia abrir, o clique que vem junto é ignorado (senão fecharia a prévia na hora)
+  const stop=()=>{clearTimeout(t);card?.classList.remove('press');card=null;if(fired){fired=false;swallow=Date.now()+500}};
+  const cardAt=e=>{const c=e.target.closest('.cd');return c&&!e.target.closest('.dots')?c:null};
+  document.addEventListener('touchstart',e=>{const c=cardAt(e);if(c)start(c,e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+  document.addEventListener('touchmove',e=>{if(card&&Math.hypot(e.touches[0].clientX-x0,e.touches[0].clientY-y0)>10)stop()},{passive:true});
+  document.addEventListener('touchend',stop);document.addEventListener('touchcancel',stop);
+  // no Mac: segurar o clique, ou clique com o botão direito
+  document.addEventListener('mousedown',e=>{if(e.button!==0)return;const c=cardAt(e);if(c)start(c,e.clientX,e.clientY)});
+  document.addEventListener('mouseup',stop);
+  document.addEventListener('contextmenu',e=>{const c=cardAt(e);if(!c)return;e.preventDefault();clearTimeout(t);card?.classList.remove('press');card=null;fired=false;openPeek(c)});
+  // depois de segurar, o clique que vem junto não abre a página
+  document.addEventListener('click',e=>{
+    if(Date.now()<swallow){swallow=0;e.stopPropagation();e.preventDefault();return}
+    const pk=$('#peek');if(!pk)return;
+    if(!e.target.closest('#peek .pk')){e.stopPropagation();closePeek();return}
+    setTimeout(closePeek,0); // tocou na prévia: abre a página (o resto do app cuida) e fecha a prévia
+  },true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePeek()});
+}
+// modo cartões: retângulo como as abas, sem foto e sem plays; nome em até 2 linhas e, embaixo, o artista
+// palavra única comprida (BROCKHAMPTON) ganha letra um pouco menor, para não quebrar no meio
+const crd=(attr,kind,k,name,sub)=>`<div class="cd" ${attr}="${esc(k)}"><div class="tx"><span class="nm${String(name).split(/\s+/).some(w=>w.length>11)?' sm':''}" title="${esc(name)}">${esc(name)}</span>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div>${menuBtn(kind,k)}</div>`;
+const songCd=o=>crd('data-song','song',o.k,baseTitle(o.p[2]),o.p[1]);
+const albCd=o=>crd('data-alb','album',o.k,o.p[3],albArt(o.p));
+const artCd=([a])=>crd('data-art','artist',norm(a),a,'');
+const items=(list,card,line,cd)=>view==='list'?list.map(line).join(''):view==='cards'?`<div class="grid cards">${list.map(cd).join('')}</div>`:`<div class="grid">${list.map(card).join('')}</div>`;
 function renderSongs(plays){
-  const q=norm(songQuery),list=group(plays,songKey).filter(o=>o.k.includes(q));
+  const q=norm(songQuery),list=sortItems(group(plays,songKey).filter(o=>o.k.includes(q)),{key:o=>o.k,name:o=>baseTitle(o.p[2]),n:o=>o.n,keyFn:songKey,id:'s'});
   $('#scnt').textContent=`${num(list.length)} ${list.length===1?'música':'músicas'}`;
-  $('#sres').innerHTML=`<div class="grid">${list.slice(0,limit).map(songCard).join('')}</div>`+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
+  $('#sres').innerHTML=items(list.slice(0,limit),songCard,songLine,songCd)+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
 let moView='';
 function fitBoxes(){
@@ -829,14 +1013,15 @@ function moHTML(plays){
   const pos=i=>`<b class="pos">${i+1}</b>`;
   if(moView==='artist')return group(plays,p=>p[1]).slice(0,50).map((o,i)=>`<div class="r2"><span>${pos(i)}${artistLink(o.p[1])}</span>${rt('','artist',o.k)}</div>`).join('');
   if(moView==='song')return group(plays,songKey).slice(0,50).map((o,i)=>`<div class="r2"><span>${pos(i)}<button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${esc(o.p[1])}</span></span>${rt('','song',o.k)}</div>`).join('');
-  if(moView==='album')return albumCards(group(plays,albKey).slice(0,30));
+  // no Início os álbuns também viram lista numerada, igual a Artistas e Músicas (o resto do app continua igual)
+  if(moView==='album')return group(plays,albKey).slice(0,50).map((o,i)=>`<div class="r2"><span>${pos(i)}<button class="lk" data-alb="${esc(o.k)}">${esc(o.p[3])}</button> <span class="mu">${esc(albArt(o.p))}</span></span>${rt('','album',o.k)}</div>`).join('');
   return '';
 }
 function renderAlbums(plays){
   const q=norm(query);
-  const list=group(plays,albKey).filter(o=>o.k.includes(q));
+  const list=sortItems(group(plays,albKey).filter(o=>o.k.includes(q)),{key:o=>o.k,name:o=>o.p[3],n:o=>o.n,keyFn:albKey,id:'a'});
   const c=$('#alcnt');if(c)c.textContent=`${num(list.length)} ${list.length===1?'álbum':'álbuns'}`;
-  $('#res').innerHTML=`<div class="grid">${list.slice(0,limit).map(o=>albumCard(o.k,albArt(o.p),o.p[3],o.n+'×')).join('')}</div>`+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
+  $('#res').innerHTML=items(list.slice(0,limit),o=>albumCard(o.k,albArt(o.p),o.p[3],o.n+'×'),albLine,albCd)+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
 function renderImport(m){
   m.innerHTML=`<div class="card"><h2 style="margin-top:0">Importar histórico</h2>
@@ -1494,17 +1679,17 @@ function unkRows(){
 }
 let artistQuery='';
 function renderArtists(m){
-  m.innerHTML=`<input type="search" id="aq" placeholder="Buscar artista" value="${esc(artistQuery)}"><div id="acnt" class="mu cnt"></div><div id="alist" class="sb"></div>`;
+  m.innerHTML=`<input type="search" id="aq" placeholder="Buscar artista" value="${esc(artistQuery)}">${vbar('acnt')}<div id="alist" class="sb"></div>`;
   renderArtistList();
 }
 function renderArtistList(){
   const count=new Map();for(const p of ALL){const k=norm(p[1]);count.set(k,(count.get(k)||0)+1)}
   // todos os artistas do diário (os que você ouviu, de qualquer fonte) + os da planilha
   const all=allNames(),q=norm(artistQuery);
-  const list=all.map(a=>[a,count.get(norm(a))||0]).filter(([a])=>norm(a).includes(q))
-    .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const list=sortItems(all.map(a=>[a,count.get(norm(a))||0]).filter(([a])=>norm(a).includes(q))
+    .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),{key:([a])=>norm(a),name:([a])=>a,n:([,n])=>n,keyFn:p=>p[1],id:'r'});
   $('#acnt').textContent=`${num(list.length)} ${list.length===1?'artista':'artistas'}`;
-  $('#alist').innerHTML=`<div class="grid">${list.slice(0,limit).map(([a,n])=>artistCard(a,n)).join('')}</div>`
+  $('#alist').innerHTML=items(list.slice(0,limit),([a,n])=>artistCard(a,n),artLine,artCd)
     +(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
 /* ---------- favoritos ---------- */
