@@ -341,7 +341,7 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .flm .lk{font-size:16px}
 
 /* ===================== visual verde pinheiro (htcs) ===================== */
-:root{--bg:#000;--card:#0B0E0C;--card2:#121714;--tx:#979797;--mu:#6e6e6e;--hi:#979797;--ac:#3F8165;--on-ac:#979797;--pine:#021209;--map:#1F4A38;--ln:#1A1F1C;
+:root{--bg:#000;--card:#141414;--card2:#1f1f1f;--tx:#979797;--mu:#6e6e6e;--hi:#979797;--ac:#979797;--on-ac:#979797;--pine:#1f1f1f;--map:#2f6b34;--ln:#262626;
   --disp:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:"Helvetica Neue",Helvetica,Arial,sans-serif}
 body{font:15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--tx);background:var(--bg)}
 header,main{max-width:720px;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
@@ -359,13 +359,13 @@ a{color:var(--ac)}
 #nav .ib,#sheet .ib{width:44px;height:44px;padding:0;border:0;border-radius:999px;background:var(--card);color:var(--tx);display:flex;align-items:center;justify-content:center}
 #nav .ib.on{background:var(--pine)}
 #nav .ib svg,#sheet .ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#nav .tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:0!important;border-radius:24px!important}
+#nav .tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:0!important}
 #nav .tabs button:last-child:nth-child(4n+1){grid-column:1/-1}
 #nav .tabs .ib{width:40px;height:40px;background:transparent;color:var(--mu)}
 #nav .tabs .ib.on{background:var(--pine);color:var(--tx)}
-#nav .tabs,.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:12px;background:var(--card);border-radius:999px;padding:4px}
-#nav .tabs button,.seg button,.card .seg button{width:100%;border:0!important;border-radius:999px;padding:12px 0;background:transparent!important;color:var(--mu);font-weight:500;font-size:14px}
-#nav .tabs button.on,.seg button.on,.card .seg button.on{background:var(--pine)!important;color:var(--tx);font-weight:600}
+#nav .tabs,.seg,.seg.seg2,.seg.seg3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;background:none!important;border-radius:0;padding:0}
+#nav .tabs button,.seg button,.card .seg button{width:100%;border:1px solid var(--ln)!important;border-radius:10px;padding:11px 4px;background:var(--card)!important;color:var(--mu);font-weight:400;font-size:14px;white-space:nowrap}
+#nav .tabs button.on,.seg button.on,.card .seg button.on{background:var(--card2)!important;color:var(--tx);font-weight:700}
 .seg.mo3,.seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card)}
 .pt{margin:22px 0 0;font:700 26px/1 var(--disp);color:var(--tx);text-transform:uppercase;letter-spacing:-.5px}
@@ -394,7 +394,7 @@ a{color:var(--ac)}
 .seg.mo3{margin-top:24px}
 #molist:not(:empty){padding:0;margin-top:12px;max-height:none;overflow:visible;border-top:1px solid var(--ln)}
 #molist .r2{min-height:56px;padding:0;border-bottom:1px solid var(--ln);gap:12px}
-#molist .pos{font-size:22px;min-width:30px;color:var(--mu)}
+#molist .pos{font-size:15px;min-width:26px;color:var(--mu);font-variant-numeric:tabular-nums}
 #molist .lk{font-weight:600;font-size:15px;color:var(--tx)}
 #molist .np{font:12px var(--mono);color:var(--mu);white-space:nowrap}
 .nopl #molist .np{display:none}
@@ -408,7 +408,7 @@ button.go,.card button.go{background:var(--pine)!important;border-color:var(--pi
 .two button,.btn{border-radius:12px;min-height:48px}
 .card{background:var(--card);border-radius:12px}
 .card button:not(.go):not(.on):not(.dots):not(.lk),.card .btn{background:var(--card2)}
-.drop{border-color:#2A302C;background:var(--card);border-radius:12px}
+.drop{border-color:#3a3a3a;background:var(--card);border-radius:12px}
 .chips button,.card .chips button{border-radius:999px}
 .card .chips button.on{background:var(--pine);border-color:var(--pine);color:var(--tx)}
 .vt button.on{background:var(--pine);color:var(--tx)}
@@ -440,9 +440,9 @@ summary h2{margin:20px 0 10px}
 .opt .mu{font-size:13px;margin-top:3px}
 .sw{width:56px;height:32px;flex:none;border:0!important;border-radius:999px;padding:3px;background:var(--ln)!important;display:flex}
 .sw i{width:26px;height:26px;border-radius:50%;background:var(--mu);transition:transform .18s}
-.sw.on{background:var(--pine)!important}.sw.on i{background:var(--tx);transform:translateX(24px)}
+.sw.on{background:#4a4a4a!important}.sw.on i{background:var(--tx);transform:translateX(24px)}
 /* gráficos, mapa e o resto */
-.bars>i{background:#242A26}.bars>i.pk{background:#323A35}.bars>i:hover,.bars>i.sel{background:var(--ac)}
+.bars>i{background:#3a3a3a}.bars>i.pk{background:#8a8a8a}.bars>i:hover,.bars>i.sel{background:var(--ac)}
 .ctip{color:var(--ac)}
 #pop{background:var(--card);border-color:var(--ln);border-radius:12px}
 #peek .pk{background:var(--card);border-color:var(--ln)}
