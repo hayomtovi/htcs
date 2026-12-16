@@ -225,7 +225,7 @@ function saveFile(name,blob){
 
 /* ---------- armazenamento (IndexedDB, só neste navegador) ---------- */
 let db=null;
-const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},countries:{},lists:{}};
+const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},countries:{},lists:{},lib:{}};
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('diario-musical',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 const dbGet=k=>new Promise(res=>{if(!db)return res();const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res()});
@@ -238,7 +238,7 @@ function save(...keys){keys.forEach(k=>SYNC.includes(k)&&dirty.add(k));const p=s
 // Cole aqui os dados do seu projeto no Supabase (Project Settings → API):
 const SB_URL='https://jcxdfqreokagtnviqoxp.supabase.co';   // ex.: 'https://abcdxyz.supabase.co'
 const SB_KEY='sb_publishable_K8dPcBKllPHYrYoZsjS4hQ_u-lVPSWi';   // a chave "anon public" ou "publishable"
-const SYNC=['plays','ratings','covers','cfg','artists','deleted','countries','lists'];
+const SYNC=['plays','ratings','covers','cfg','artists','deleted','countries','lists','lib'];
 const sbOn=()=>!!(SB_URL&&SB_KEY);
 let sess=null;try{sess=JSON.parse(localStorage.getItem('mbx-sess'))}catch(e){}
 // shadow = como cada item estava na última vez que bateu com a nuvem (para saber o que mudou)
@@ -482,17 +482,28 @@ function parseSpotify(list){
 }
 async function parseApple(files){
   const find=re=>files.filter(f=>re.test(f.name));
-  const albums={},artists={};
+  const albums={},artists={},songAlb={};
   for(const f of find(/Library Tracks\.json$/i)) for(const x of JSON.parse(await f.blob.text())){
     const k=norm(x.Title);if(x.Album)albums[norm(x.Artist)+'|'+k]=x.Album;if(x.Artist)artists[k]=x.Artist}
   const activity=[];
   for(const f of find(/Play Activity\.csv$/i)) for(const r of csv(await f.blob.text())){
     const song=r['Song Name']||r['Content Name'];if(!song)continue;
     const al=r['Album Name']||r['Container Album Name'];
-    if(al)albums['|'+norm(song)]=al;
+    if(al)(songAlb[norm(song)]||=new Set()).add(al);
     activity.push(r);
   }
+  // pelo nome da música só quando ela aparece em um único álbum (senão "Intro" ia parar no álbum de outro artista)
+  for(const [k,set] of Object.entries(songAlb))if(set.size===1)albums['|'+k]=[...set][0];
   const album=(ar,tr)=>albums[norm(ar)+'|'+norm(tr)]||albums['|'+norm(tr)]||'';
+  // biblioteca: cada faixa salva vira um item (sem play), para aparecer nas abas mesmo sem ter sido ouvida
+  const lib={};let libN=0;
+  for(const f of find(/Library Tracks\.json$/i)) for(const x of JSON.parse(await f.blob.text())){
+    if(!x.Title||!x.Artist)continue;
+    const key='l'+(x['Track Identifier']||norm(x.Artist+'|'+x.Title+'|'+(x.Album||'')));
+    if(S.deleted[key])continue;
+    lib[key]=[x.Artist,x.Title,x.Album||'',x['Album Artist']||'',+x['Track Duration']||0];libN++;
+  }
+  if(libN){for(const k in S.lib)if(!(k in lib))delete S.lib[k];Object.assign(S.lib,lib);libCount=libN}
   // o Play Activity não traz o nome do artista: descobre pelo nome da música ou do álbum nos outros arquivos
   const byAlbum={};
   for(const f of find(/Library Tracks\.json$/i)) for(const x of JSON.parse(await f.blob.text()))
@@ -517,7 +528,8 @@ async function parseApple(files){
       // começo do dia mais antigo do arquivo diário: antes disso, completa com o Play Activity
       from=Math.min(from,new Date(+o.d.slice(0,4),+o.d.slice(4,6)-1,+o.d.slice(6)).getTime());
       const t=new Date(+o.d.slice(0,4),+o.d.slice(4,6)-1,+o.d.slice(6),Number.isNaN(o.h)?12:o.h).getTime();
-      for(let i=0;i<o.c;i++) n+=addPlay(`a|${k}|${i}`,t+i*1000,o.ar,o.tr,album(o.ar,o.tr),Math.round(o.ms/o.c),'a');
+      const al=album(o.ar,o.tr);
+      for(let i=0;i<o.c;i++){const old=S.plays[`a|${k}|${i}`];if(old&&old[5]==='a')old[3]=al;n+=addPlay(`a|${k}|${i}`,t+i*1000,o.ar,o.tr,al,Math.round(o.ms/o.c),'a')}
     }
   }
   // sem arquivo diário: usa todo o Play Activity; com ele, só o período que o diário não cobre
@@ -536,26 +548,35 @@ async function importFiles(list){
   try{
     msg('Lendo arquivos… (históricos grandes levam um tempinho)');
     const files=[];for(const f of list)await collect(f.name,f,files);
-    let n=0,found=0;
+    let n=0,found=0;libCount=0;
     for(const f of files) if(/(Streaming_?History.*|endsong.*)\.json$/i.test(f.name)){found++;n+=parseSpotify(JSON.parse(await f.blob.text()))}
     const apple=files.filter(f=>/(Daily Tracks\.csv|Play Activity\.csv|Track Play History\.csv|Library Tracks\.json)$/i.test(f.name));
     if(apple.length){found+=apple.length;n+=await parseApple(apple)}
     if(!found)return msg('Não achei arquivos de histórico do Spotify ou do Apple Music aí.');
-    rebuild();await save('plays');render();autoCountries();
-    msg(`${n.toLocaleString('pt-BR')} plays novos importados.`);
+    rebuild();await save('plays','lib');render();autoCountries();
+    msg(`${n.toLocaleString('pt-BR')} plays novos importados.`+(libCount?` Biblioteca: ${num(libCount)} músicas, ${num(group(LIB,albKey).length)} álbuns, ${num(group(LIB,p=>p[1]).length)} artistas.`:''));
   }catch(e){console.error(e);msg('Erro na importação: '+e.message)}
 }
 
 /* ---------- agregação ---------- */
-let ALL=[];
-function rebuild(){ALL=Object.values(S.plays).sort((a,b)=>b[0]-a[0])}
+let ALL=[],LIB=[],ALLX=[],AA=new Map(),libCount=0;
+// item da biblioteca: [0, artista, música, álbum, duração, 'l', artista do álbum, chave]
+function rebuild(){
+  ALL=Object.values(S.plays).sort((a,b)=>b[0]-a[0]);
+  LIB=Object.entries(S.lib||{}).map(([k,v])=>[0,v[0],v[1],v[2],v[4]||0,'l',v[3]||'',k]);
+  // artista do álbum (para coletâneas e participações não dividirem o álbum em vários)
+  AA=new Map();for(const p of LIB)if(p[3]&&p[6])AA.set(norm(p[1]+'|'+p[3]),p[6]);
+  // abas mostram tudo: o que você ouviu (mesmo que tenha apagado da biblioteca) + tudo da biblioteca
+  ALLX=ALL.concat(LIB);
+}
 function group(plays,keyFn){
   const m=new Map();
   for(const p of plays){const k=keyFn(p);if(!k)continue;
-    let o=m.get(norm(k));if(!o)m.set(norm(k),o={k:norm(k),p,n:0});o.n++}
+    let o=m.get(norm(k));if(!o)m.set(norm(k),o={k:norm(k),p,n:0});if(p[5]!=='l')o.n++}
   return [...m.values()].sort((a,b)=>b.n-a.n);
 }
-const albKey=p=>p[3]?p[1]+'|'+p[3]:'';
+const albArt=p=>p[6]||AA.get(norm(p[1]+'|'+p[3]))||p[1];
+const albKey=p=>p[3]?albArt(p)+'|'+p[3]:'';
 
 /* ---------- telas ---------- */
 let bposDraft=null,tab='Início',year='',query='',limit=60,homeView='',listId='',listEdit='',bannerDraft=null,pendingAdd=null;
@@ -564,8 +585,8 @@ const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
 const date=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
 
 function cover(k,name){
-  const u=S.covers[k];
-  return `<div class="cv" data-cv="${esc(k)}" style="${u?`background-image:url('${esc(u)}')`:`background:hsl(${hue(k)} 35% 32%)`}">${u?'':esc(name[0]||'?')}</div>`;
+  const u=S.covers[k]==='none'?'':S.covers[k];
+  return `<div class="cv" data-cv="${esc(k)}" style="${u?`background-image:url('${esc(u)}')`:`background-color:hsl(${hue(k)} 35% 32%)`}">${u?'':esc(name[0]||'?')}</div>`;
 }
 function albumCard(k,ar,al,sub){
   return `<div class="alb" data-alb="${esc(k)}">${cover(k,al)}<div class="tl"><div class="t" title="${esc(al)}">${esc(al)}</div>${menuBtn('album',k)}</div><div class="t mu">${esc(ar)}</div></div>`;
@@ -601,13 +622,16 @@ function render(){
     <div class="card mo"><div class="seg">${sb('artist','Artistas')}${sb('song','Músicas')}${sb('album','Álbuns')}</div><div id="molist">${moHTML(plays)}</div></div>`;
     startRot();
   }else if(tab==='Painel'){
-    m.innerHTML=sel+statsHTML(plays);
+    m.innerHTML=sel+statsHTML(plays)+(LIB.length&&!year?`<div class="card"><b style="font-size:20px">Tudo no diário</b>
+      <div class="row"><span>Na biblioteca (o que você salvou)</span><span>${num(LIB.length)} faixas · ${num(group(LIB,albKey).length)} álbuns · ${num(group(LIB,p=>p[1]).length)} artistas</span></div>
+      <div class="row"><span>Ouvido (plays)</span><span>${num(group(ALL,songKey).length)} músicas · ${num(group(ALL,albKey).length)} álbuns · ${num(group(ALL,p=>p[1]).length)} artistas</span></div>
+      <div class="row" style="border-bottom:0"><span><b>Tudo junto (o que aparece nas abas)</b></span><span><b>${num(group(ALLX,songKey).length)} músicas · ${num(group(ALLX,albKey).length)} álbuns · ${num(group(ALLX,p=>p[1]).length)} artistas</b></span></div></div>`:'');
   }else if(tab==='Músicas'){
     m.innerHTML=`<input type="search" id="sq" placeholder="Buscar música ou artista" value="${esc(songQuery)}"><div id="scnt" class="mu cnt"></div><div id="sres" class="sb"></div>`;
-    renderSongs(plays);
+    renderSongs(ALLX);
   }else if(tab==='Álbuns'){
-    m.innerHTML=`<input type="search" id="q" placeholder="Buscar álbum ou artista" value="${esc(query)}"><div id="res" class="sb"></div>`;
-    renderAlbums(plays);
+    m.innerHTML=`<input type="search" id="q" placeholder="Buscar álbum ou artista" value="${esc(query)}"><div id="alcnt" class="mu cnt"></div><div id="res" class="sb"></div>`;
+    renderAlbums(ALLX);
 
   }
 }
@@ -679,7 +703,8 @@ function moHTML(plays){
 function renderAlbums(plays){
   const q=norm(query);
   const list=group(plays,albKey).filter(o=>o.k.includes(q));
-  $('#res').innerHTML=`<div class="grid">${list.slice(0,limit).map(o=>albumCard(o.k,o.p[1],o.p[3],o.n+'×')).join('')}</div>`+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
+  const c=$('#alcnt');if(c)c.textContent=`${num(list.length)} ${list.length===1?'álbum':'álbuns'}`;
+  $('#res').innerHTML=`<div class="grid">${list.slice(0,limit).map(o=>albumCard(o.k,albArt(o.p),o.p[3],o.n+'×')).join('')}</div>`+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
 function renderImport(m){
   m.innerHTML=`<div class="card"><h2 style="margin-top:0">Importar histórico</h2>
@@ -942,20 +967,38 @@ async function ensureCover(k,term,entity='album'){
   // a chave diz o artista (e o álbum ou a música): só aceita capa do mesmo artista, para não pegar capa errada
   const art=k.startsWith('@'),i=k.indexOf('|');
   const ar=art?k.slice(1):i<0?'':k.slice(0,i),nm=art||i<0?'':k.slice(i+1);
-  const sameAr=x=>{const a=norm(x.artistName);return !ar||a===ar||a.includes(ar)||ar.includes(a)};
-  const sameNm=x=>!nm||norm(x.collectionName)===nm||norm(baseTitle(x.collectionName||''))===nm||norm(baseTitle(x.trackName||''))===nm;
+  const sameAr=x=>{const a=norm(x.artistName);return !ar||a===ar||a.split(/\s*(?:,|&| e | and | x | feat\.? )\s*/).includes(ar)};
+  const cln=t=>norm(baseTitle(String(t||'').replace(/\s+-\s+(single|ep)$/i,'')));
+  const sameNm=x=>!nm||[x.collectionName,x.trackName].some(t=>t&&(norm(t)===nm||cln(t)===cln(nm)));
   let failed=false;
   for(const ent of entity==='album'?['album','song']:[entity,'album'])for(const country of ['BR','US']){
     let r;
     try{r=await itunes('search',{term,entity:ent,media:'music',country,limit:10})}catch(e){failed=true;continue}
-    const best=r.find(x=>sameAr(x)&&sameNm(x))||r.find(sameAr);
+    const best=art?r.find(sameAr):r.find(x=>sameAr(x)&&sameNm(x));
     const u=String(best?.artworkUrl100||'').replace('100x100','600x600');
     if(!/^https:\/\/[^'"()\s]+$/.test(u))continue;
     S.covers[k]=u;await save('covers');
-    document.querySelectorAll('[data-cv]').forEach(el=>{if(el.dataset.cv===k){el.style.backgroundImage=`url('${u}')`;el.textContent=''}});
+    document.querySelectorAll('[data-cv]').forEach(el=>{if(el.dataset.cv===k){el.style.backgroundImage=`url('${u}')`;el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.textContent=''}});
     return true;
   }
   return failed?null:false;
+}
+// trocar a capa à mão: link do álbum no Apple Music, endereço de uma imagem, ou vazio para tirar a foto
+async function changeCover(t){
+  const k=t.kind==='album'?t.k:t.kind==='artist'?'@'+t.k:itemCover({kind:'song',k:t.k});
+  const v=prompt('Cole o link do álbum no Apple Music (ou o endereço de uma imagem).\nDeixe vazio e toque em OK para tirar a capa.','');
+  if(v===null)return;
+  const q=v.trim();let u='none';
+  if(q){
+    const am=q.match(/music\.apple\.com\/([a-z]{2})\/(?:album|song)\/(?:[^/?]+\/)?(\d+)(?:\?(?:.*&)?i=(\d+))?/i);
+    if(am){
+      try{const r=await itunes('lookup',{id:am[3]||am[2],country:am[1]});u=String(r[0]?.artworkUrl100||'').replace('100x100','600x600')}
+      catch(e){return msg(e.message)}
+    }else u=q;
+    if(!/^https:\/\/[^'"()\s]+$/.test(u))return msg('Não consegui usar esse link. Cole o link de um álbum do Apple Music ou de uma imagem (https).');
+  }
+  S.covers[k]=u;cvMiss.delete(k);await save('covers');render();
+  msg(u==='none'?'Capa removida.':'Capa trocada.');
 }
 /* ---------- capas automáticas ---------- */
 // toda capa que aparece na tela sem foto entra numa fila e é buscada no catálogo da Apple, uma de cada vez
@@ -1005,7 +1048,7 @@ function autoCountries(){clearTimeout(cTimer);cTimer=setTimeout(()=>{if(!cJob&&!
 function allNames(){
   const seen=new Set(),out=[];
   const add=n=>{const k=norm(n);if(k&&!seen.has(k)){seen.add(k);out.push(n)}};
-  for(const o of group(ALL,p=>p[1]))add(o.p[1]);
+  for(const o of group(ALLX,p=>p[1]))add(o.p[1]);
   for(const n of Object.values(S.artists))add(n);
   return out;
 }
@@ -1039,11 +1082,17 @@ function lookupNames(){
 const noCountry=n=>!countryOf(n);
 // país dos artistas pelo Wikidata (base aberta da Wikipédia): vários nomes por pedido
 const titleCase=n=>n.toLowerCase().replace(/(^|[\s\-\/(])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+// palavras pequenas em minúsculo no meio do nome: "Tyler, the Creator", "Florence and the Machine"
+const smallWords=n=>n.replace(/(?!^)\b(The|Of|And|A|An|In|On|At|To|For|De|Da|Do|Das|Dos|E|La|Los|Las|El|Y)\b/g,w=>w.toLowerCase());
+const cleanName=n=>String(n||'').replace(/[\\"\n\r]/g,' ').replace(/\s+/g,' ').trim();
+const caseVariants=c=>c?[...new Set([c,titleCase(c),smallWords(titleCase(c)),smallWords(c),c.toLowerCase(),c.toUpperCase()])]:[];
 // jeitos parecidos de escrever o mesmo nome (2ª tentativa)
 function variants(n){
-  const c=n.replace(/[\\"\n\r]/g,' ').replace(/\s+/g,' ').trim(),v=new Set(c?[c,titleCase(c)]:[]);
+  const c=cleanName(n),v=new Set(caseVariants(c));
   for(const x of [...v]){
     v.add(x.replace(/&/g,'and'));v.add(x.replace(/\band\b/gi,'&'));
+    v.add(x.replace(/\s*&\s*/g,' e '));v.add(x.replace(/\s+e\s+/g,' & '));
+    v.add(x.replace(/'/g,'’'));v.add(x.replace(/’/g,"'"));v.add(x.replace(/-/g,'‐'));v.add(x.replace(/\./g,'').replace(/\s+/g,' ').trim());
     if(/^the\s/i.test(x))v.add(x.replace(/^the\s+/i,''));else v.add('The '+x);
   }
   return [...v];
@@ -1051,13 +1100,15 @@ function variants(n){
 let wdTimeout=40000;
 async function wdQuery(lits,langs){
   const vals=lits.flatMap(v=>langs.map(l=>`"${v}"@${l}`)).join(' ');
-  const q=`SELECT ?n ?cc WHERE { hint:Query hint:optimizer "None" . VALUES ?n { ${vals} } ?a rdfs:label ?n . ?a wdt:P434 ?mb .
-    { ?a wdt:P27 ?c } UNION { ?a wdt:P495 ?c } UNION { ?a wdt:P740/wdt:P17 ?c } ?c wdt:P297 ?cc . }`;
+  const q=`SELECT ?n ?cc WHERE { hint:Query hint:optimizer "None" . VALUES ?n { ${vals} } ?a rdfs:label|skos:altLabel ?n .
+    FILTER EXISTS { { ?a wdt:P434 [] } UNION { ?a wdt:P1902 [] } UNION { ?a wdt:P2850 [] } UNION { ?a wdt:P2722 [] } UNION { ?a wdt:P1953 [] } UNION { ?a wdt:P3192 [] }
+      UNION { ?a wdt:P106/wdt:P279* wd:Q639669 } UNION { ?a wdt:P31/wdt:P279* wd:Q2088357 } }
+    { ?a wdt:P27 ?c } UNION { ?a wdt:P495 ?c } UNION { ?a wdt:P740/wdt:P17 ?c } UNION { ?a wdt:P19/wdt:P17 ?c } ?c wdt:P297 ?cc . }`;
   const res={};
   for(let i=0;i<6;i++){
     let r;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),wdTimeout);
     cmsg('Consultando o Wikidata…');
-    try{r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{signal:ac.signal})}
+    try{r=await fetch('https://query.wikidata.org/sparql?format=json',{method:'POST',body:new URLSearchParams({query:q}),signal:ac.signal})}
     catch(e){throw new Error(e.name==='AbortError'?'o Wikidata demorou demais para responder':'não consegui falar com o Wikidata ('+(e.message||'rede')+')')}
     finally{clearTimeout(tm)}
     if([429,500,502,503,504].includes(r.status)){
@@ -1069,19 +1120,32 @@ async function wdQuery(lits,langs){
   }
   throw new Error('o Wikidata continua ocupado. O que já foi descoberto está salvo, clique em Descobrir de novo daqui a alguns minutos');
 }
+async function wdByMbid(ids){
+  ids=ids.filter(x=>/^[0-9a-f-]{36}$/.test(x));if(!ids.length)return '';
+  const q=`SELECT ?mb ?cc WHERE { VALUES ?mb { ${ids.map(x=>`"${x}"`).join(' ')} } ?a wdt:P434 ?mb .
+    { ?a wdt:P27 ?c } UNION { ?a wdt:P495 ?c } UNION { ?a wdt:P740/wdt:P17 ?c } UNION { ?a wdt:P19/wdt:P17 ?c } ?c wdt:P297 ?cc . }`;
+  try{
+    const r=await fetch('https://query.wikidata.org/sparql?format=json',{method:'POST',body:new URLSearchParams({query:q})});
+    if(!r.ok)return '';
+    const b=(await r.json()).results.bindings;
+    for(const id of ids){const x=b.find(y=>y.mb.value===id&&okC(y.cc.value));if(x)return x.cc.value}
+  }catch(e){}
+  return '';
+}
 // names: nomes originais; mode 1 = nome como está (en + mul), mode 2 = variações em vários idiomas
 async function wdBatch(names,mode){
   const back={},lits=new Set();
-  for(const n of names){const vs=mode===2?variants(n):[n.replace(/[\\"\n\r]/g,' ').trim(),titleCase(n.replace(/[\\"\n\r]/g,' ').trim())];
+  for(const n of names){const vs=mode===2?variants(n):caseVariants(cleanName(n));
     for(const v of vs){if(!v)continue;lits.add(v);(back[norm(v)]||=new Set()).add(norm(n))}}
-  const res=await wdQuery([...lits],mode===2?['en','mul','pt','es']:['en','mul']),out={};
+  const res=await wdQuery([...lits],mode===2?['en','mul','pt','pt-br','es']:['en','mul','pt']),out={};
   for(const [k,c] of Object.entries(res))for(const o of back[k]||[])if(!out[o])out[o]=c;
   return out;
 }
 // país pelo MusicBrainz (base aberta de música): só aceita nome igual (ou apelido igual) ao do diário
 async function mbCountry(n){
   const name=n.replace(/[\\"\n\r]/g,' ').replace(/\s+/g,' ').trim();if(!name)return '';
-  const k=norm(n),same=a=>norm(a.name)===k||(a.aliases||[]).some(x=>norm(x.name)===k);
+  const lz=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+(&|e|and|y)\s+/g,' and ').replace(/[^\p{L}\p{N}]+/gu,'');
+  const k=lz(n),same=a=>lz(a.name)===k||(a.aliases||[]).some(x=>lz(x.name)===k);
   for(let i=0;i<5;i++){
     let r;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
     try{r=await fetch('https://musicbrainz.org/ws/2/artist?fmt=json&limit=10&query='+encodeURIComponent(`artist:"${name}" OR alias:"${name}"`),{signal:ac.signal})}
@@ -1091,15 +1155,19 @@ async function mbCountry(n){
       for(let t=5*(i+1);t>0&&!cStop;t--){cmsg(`O MusicBrainz pediu uma pausa. Tentando de novo em ${t}s…`);await sleep(1000)}
       cmsg('');if(cStop)throw new Error('você parou a busca');continue}
     if(!r.ok)throw new Error('o MusicBrainz respondeu '+r.status);
-    const ok=((await r.json()).artists||[]).filter(a=>a.score>=80&&same(a)&&/^[A-Z]{2}$/.test(a.country||'')&&a.country[0]!=='X');
-    return ok[0]?.country||'';
+    const found=((await r.json()).artists||[]).filter(a=>a.score>=80&&same(a));
+    const ok=found.find(a=>okC(a.country));if(ok)return ok.country;
+    // muitos artistas no MusicBrainz têm só a cidade (ex.: "Long Beach"), sem o país:
+    // aí pega o país no Wikidata pelo código do artista no MusicBrainz, que é exato
+    if(found.length)return await wdByMbid(found.slice(0,3).map(a=>a.id));
+    return '';
   }
   throw new Error('o MusicBrainz continua ocupado. O que já foi descoberto está salvo, clique em Descobrir de novo daqui a alguns minutos');
 }
 async function findCountries(){
   if(cJob)return;cJob=true;
   // versão nova da busca: tenta de novo os que ficaram sem país (os escolhidos à mão continuam)
-  if((S.cfg.wd||0)<2){for(const k in S.countries)if(/^-+$/.test(S.countries[k]))delete S.countries[k];S.cfg.wd=2;await save('countries','cfg')}
+  if((S.cfg.wd||0)<4){for(const k in S.countries)if(/^-+$/.test(S.countries[k]))delete S.countries[k];S.cfg.wd=4;await save('countries','cfg')}
   const prog=()=>{if(tab==='Mapa'&&!album&&!artist&&!song&&!term)drawMap()};
   // só procura um nome se ele (ou o nome junto de que faz parte) ainda não tem país
   const st=n=>S.countries[norm(n)];
@@ -1155,7 +1223,7 @@ function drawMap(){
   const slow=without.filter(n=>st(n)==='--').length;
   const status=cJob?`<div class="mu">Procurando países… ${num(cDone)} de ${num(cTotal)}</div><p><button data-stopc>Parar</button></p>`
     :pending?`<p><button class="go" data-findc>Descobrir países dos meus artistas</button></p><div class="mu">${num(pending)} artistas ainda sem país${cPaused?' (busca automática pausada)':''} (leva uns ${Math.max(1,Math.round(((pending-slow)*0.25+slow*1.2)/60))} min, pode deixar a página aberta).</div>`:'';
-  const tools=without.length?`<div class="two" style="margin-top:12px"><button data-exportu>Exportar artistas sem país</button><label class="btn">Importar países<input type="file" id="impc" accept=".txt,.csv,text/plain" class="vh"></label></div>
+  const tools=without.length?`<div class="two" style="margin-top:12px"><button data-exportu>⬇ Baixar lista dos sem país</button><label class="btn">Importar países<input type="file" id="impc" accept=".txt,.csv,text/plain" class="vh"></label></div>
     <p class="mu" style="margin-bottom:0">A lista vem como “Nome|”. Escreva a sigla do país depois da barra (ex.: Anitta|BR) e importe o arquivo de volta.</p>`:'';
   const paths=Object.entries(MAP).map(([c,d])=>`<path d="${d}" class="${by[c]?'on':''}"><title>${esc(cname(c))}</title></path>`).join('');
   box.innerHTML=`<div class="card"><b style="font-size:24px">${num(codes.length)} ${codes.length===1?'país':'países'}</b>${status}${unknown&&!cJob?`<div class="mu">${num(unknown)} artistas sem país encontrado.</div>`:''}${tools}</div>
@@ -1190,7 +1258,7 @@ function renderArtistList(){
 }
 /* ---------- favoritos ---------- */
 function itemName(kind,k){
-  const first=ALL.find(matcher(kind,k));
+  const first=ALLX.find(matcher(kind,k));
   return kind==='song'?baseTitle(first?.[2]||k):kind==='album'?(first?.[3]||k):(first?.[1]||S.artists['$'+k]||k);
 }
 /* ---------- listas (sem ranking) ---------- */
@@ -1198,8 +1266,8 @@ function itemName(kind,k){
 function itemCover(it){
   if(it.kind==='album')return it.k;
   if(it.kind==='artist')return '@'+it.k;
-  const p=ALL.find(matcher('song',it.k));
-  return p&&p[3]?norm(p[1]+'|'+p[3]):it.k;
+  const p=ALLX.find(matcher('song',it.k));
+  return p&&p[3]?norm(albKey(p)):it.k;
 }
 // banner = endereço da capa de uma música ou álbum do diário (ou imagem antiga salva no próprio app)
 const okBanner=b=>/^https:\/\/[^'"()\s]+$/.test(b||'')||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b||'');
@@ -1237,9 +1305,9 @@ function renderListForm(box){
 function bannerSearch(q){
   q=norm(q);if(!q)return [];
   const out=[],seen=new Set(),add=(k,name,sub,term)=>{if(k&&!seen.has(k)&&!(S.covers[k]&&seen.has(S.covers[k]))){seen.add(k);if(S.covers[k])seen.add(S.covers[k]);out.push({k,name,sub,term})}};
-  for(const o of group(ALL,albKey))if(norm(o.p[3]).includes(q)||norm(o.p[1]).includes(q))add(o.k,o.p[3],o.p[1],o.p[1]+' '+o.p[3]);
-  for(const o of group(ALL,songKey))if(norm(baseTitle(o.p[2])).includes(q)||norm(o.p[1]).includes(q)){
-    const p=o.p,k=p[3]?norm(p[1]+'|'+p[3]):o.k;add(k,baseTitle(p[2]),p[1]+(p[3]?' · '+p[3]:''),p[3]?p[1]+' '+p[3]:p[1]+' '+baseTitle(p[2]))}
+  for(const o of group(ALLX,albKey))if(norm(o.p[3]).includes(q)||norm(albArt(o.p)).includes(q))add(o.k,o.p[3],albArt(o.p),albArt(o.p)+' '+o.p[3]);
+  for(const o of group(ALLX,songKey))if(norm(baseTitle(o.p[2])).includes(q)||norm(o.p[1]).includes(q)){
+    const p=o.p,k=p[3]?norm(albKey(p)):o.k;add(k,baseTitle(p[2]),p[1]+(p[3]?' · '+p[3]:''),p[3]?p[1]+' '+p[3]:p[1]+' '+baseTitle(p[2]))}
   return out.slice(0,15);
 }
 function renderBnRes(){
@@ -1309,10 +1377,10 @@ let listQuery='';
 function listSearch(q){
   q=norm(q);if(!q)return [];
   const ar=[],al=[],so=[];
-  for(const o of group(ALL,p=>p[1]))if(o.k.includes(q))ar.push({kind:'artist',k:o.k,name:o.p[1],sub:'Artista',cv:'@'+o.k});
-  for(const o of group(ALL,albKey))if(norm(o.p[3]).includes(q)||norm(o.p[1]).includes(q))al.push({kind:'album',k:o.k,name:o.p[3],sub:'Álbum · '+o.p[1],cv:o.k});
-  for(const o of group(ALL,songKey))if(norm(baseTitle(o.p[2])).includes(q)||norm(o.p[1]).includes(q))
-    so.push({kind:'song',k:o.k,name:baseTitle(o.p[2]),sub:'Música · '+o.p[1],cv:o.p[3]?norm(o.p[1]+'|'+o.p[3]):o.k});
+  for(const o of group(ALLX,p=>p[1]))if(o.k.includes(q))ar.push({kind:'artist',k:o.k,name:o.p[1],sub:'Artista',cv:'@'+o.k});
+  for(const o of group(ALLX,albKey))if(norm(o.p[3]).includes(q)||norm(albArt(o.p)).includes(q))al.push({kind:'album',k:o.k,name:o.p[3],sub:'Álbum · '+albArt(o.p),cv:o.k});
+  for(const o of group(ALLX,songKey))if(norm(baseTitle(o.p[2])).includes(q)||norm(o.p[1]).includes(q))
+    so.push({kind:'song',k:o.k,name:baseTitle(o.p[2]),sub:'Música · '+o.p[1],cv:o.p[3]?norm(albKey(o.p)):o.k});
   return [...ar.slice(0,5),...al.slice(0,5),...so.slice(0,10)];
 }
 function renderLres(){
@@ -1332,7 +1400,7 @@ async function addToList(id,t){
 function renderList(m){
   const L=S.lists[listId];if(!L){listId='';return render()}
   if(listEdit===listId)return renderListForm(m);
-  const idx=fn=>new Map(group(ALL,fn).map(o=>[o.k,o]));
+  const idx=fn=>new Map(group(ALLX,fn).map(o=>[o.k,o]));
   const rg=idx(p=>p[1]),sg=idx(songKey),ag=idx(albKey);
   const its=L.items.map((it,i)=>({...it,i})),of=kind=>its.filter(it=>it.kind===kind);
   const x=i=>`<button class="dots" data-unlist="${i}" title="Tirar da lista" aria-label="Tirar da lista">✕</button>`;
@@ -1340,7 +1408,7 @@ function renderList(m){
   const al=of('album'),so=of('song'),ar=of('artist');
   let h='';
   if(al.length)h+=`<h2>Álbuns (${num(al.length)})</h2><div class="grid">${al.filter(it=>ag.has(it.k)).map(it=>{const o=ag.get(it.k);
-    return `<div class="cell">${albumCard(o.k,o.p[1],o.p[3])}<button class="unl" data-unlist="${it.i}" title="Tirar da lista" aria-label="Tirar da lista">✕</button></div>`}).join('')}</div>`
+    return `<div class="cell">${albumCard(o.k,albArt(o.p),o.p[3])}<button class="unl" data-unlist="${it.i}" title="Tirar da lista" aria-label="Tirar da lista">✕</button></div>`}).join('')}</div>`
     +al.filter(it=>!ag.has(it.k)).map(gone).join('');
   if(so.length)h+=`<h2>Músicas (${num(so.length)})</h2>`+so.map(it=>{const o=sg.get(it.k);if(!o)return gone(it);
     return `<div class="row"><span><button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${artistLink(o.p[1])}</span></span><span class="rt">${menuBtn('song',o.k)}${x(it.i)}</span></div>`}).join('');
@@ -1365,7 +1433,7 @@ function openMenu(btn){
   const test=matcher(menuTarget.kind,menuTarget.k),dm=durMap();let n=0,ms=0;
   for(const p of ALL)if(test(p)){n++;ms+=p[4]||dm.get(norm(songKey(p)))||0}
   const mins=Math.round(ms/6e4),tempo=!ms?'':mins<60?` · ${num(mins)} min`:` · ${num(Math.floor(mins/60))} h ${mins%60} min`;
-  m.innerHTML=`<div class="info">${n?`<b>${num(n)}</b> ${n>1?'plays':'play'}${tempo}`:'Nenhum play'}</div><button type="button" data-act="lists" class="ls">＋ Adicionar a uma lista</button><button type="button" data-act="del">✕ Excluir</button>`;
+  m.innerHTML=`<div class="info">${n?`<b>${num(n)}</b> ${n>1?'plays':'play'}${tempo}`:'Nenhum play'}</div><button type="button" data-act="lists" class="ls">＋ Adicionar a uma lista</button><button type="button" data-act="cover" class="ls">▣ Trocar capa</button><button type="button" data-act="del">✕ Excluir</button>`;
   document.body.append(m);
   placePop(m,btn);
 }
@@ -1383,17 +1451,19 @@ addEventListener('resize',closeMenu);
 const matcher=(kind,k)=>({song:p=>norm(songKey(p))===k,album:p=>norm(albKey(p))===k,artist:p=>norm(p[1])===k}[kind]);
 async function deleteItem(kind,k){
   const test=matcher(kind,k);
-  const hits=Object.entries(S.plays).filter(([,p])=>test(p)),n=hits.length,first=hits[0]?.[1];
-  if(!n&&kind!=='artist')return;
+  const hits=Object.entries(S.plays).filter(([,p])=>test(p)),n=hits.length;
+  const libHits=LIB.filter(test),first=hits[0]?.[1]||libHits[0];
+  if(!n&&!libHits.length&&kind!=='artist')return;
   const name=kind==='song'?baseTitle(first[2]):kind==='album'?first[3]:(first?.[1]||S.artists['$'+k]||k);
   const what=kind==='artist'?'o artista':kind==='album'?'o álbum':'a música';
   const extra=n?` (${num(n)} ${n>1?'plays':'play'})`:'';
   if(!confirm(`Excluir ${what} "${name}" do diário${extra}?`))return;
   for(const [key,p] of hits){delete S.plays[key];if(p[5]!=='m')S.deleted[key]=1}
+  for(const p of libHits){delete S.lib[p[7]];S.deleted[p[7]]=1}
   if(kind==='artist'){delete S.artists['$'+k];if(artist===k)artist=''}
   if(kind==='album'&&album===k)album='';
   if(kind==='song'&&song===k)song='';
-  rebuild();await save('plays','deleted','artists');render();msg(`Excluído: ${name}.`);
+  rebuild();await save('plays','deleted','artists','lib');render();msg(`Excluído: ${name}.`);
 }
 // busca no diário, página do artista e estatísticas
 let term='',artist='',timer;
@@ -1429,16 +1499,16 @@ function durHTMLlong(min){
   return '<div class="dur">'+parts.map(([n,a,b])=>`<span><b>${num(n)}</b>${n>1?b:a}</span>`).join('')+'</div>';
 }
 const artistLink=a=>`<button class="lk" data-art="${esc(norm(a))}">${esc(a)}</button>`;
-function durMap(){const m=new Map();for(const p of ALL)if(p[4]){const k=norm(songKey(p));m.set(k,Math.max(p[4],m.get(k)||0))}return m}
+function durMap(){const m=new Map();for(const p of ALLX)if(p[4]){const k=norm(songKey(p));m.set(k,Math.max(p[4],m.get(k)||0))}return m}
 // tempo total em texto curto (1a 4m 6d 12h), igual ao resto do app
 function totalDur(list){const dm=durMap(),t=list.reduce((s,o)=>s+(dm.get(o.k)||0),0);return t?' · '+durHTML(t/6e4).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().replace(/(\d) (\w)/g,'$1$2'):''}
 const parseTime=s=>{const a=String(s||'').trim().replace(/[,.]/g,':').split(':').map(Number);return a.some(n=>!(n>=0))?0:a.reduce((t,n)=>t*60+n,0)*1000};
 const songRows=list=>{const dm=durMap();return list.map(o=>`<div class="row"><span><button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${artistLink(o.p[1])}${dm.get(o.k)?' · '+fmtTime(dm.get(o.k)):''}</span></span>${rt(num(o.n)+'×','song',o.k)}</div>`).join('')};
-const albumCards=list=>`<div class="grid">${list.map(o=>albumCard(o.k,o.p[1],o.p[3],o.n+'×')).join('')}</div>`;
+const albumCards=list=>`<div class="grid">${list.map(o=>albumCard(o.k,albArt(o.p),o.p[3],o.n+'×')).join('')}</div>`;
 function renderFind(m){
   if(!term){m.innerHTML='<div class="mu">Digite para procurar no seu diário.</div>';return}
   const q=norm(term),has=i=>o=>norm(o.p[i]).includes(q);
-  const ar=group(ALL,p=>p[1]).filter(has(1)),so=group(ALL,songKey).filter(has(2)),al=group(ALL,albKey).filter(has(3));
+  const ar=group(ALLX,p=>p[1]).filter(has(1)),so=group(ALLX,songKey).filter(has(2)),al=group(ALLX,albKey).filter(has(3));
   if(!ar.length&&!so.length&&!al.length){
     m.innerHTML=`<div class="card">Nada com “${esc(term)}” no seu diário.${Object.keys(S.artists).some(k=>k.includes(q))?'<div class="mu">Mas há um nome parecido na sua planilha de artistas.</div>':''}</div>`;return}
   m.innerHTML=(ar.length?`<h2>Artistas (${num(ar.length)})</h2>${ar.slice(0,10).map(o=>`<div class="row">${artistLink(o.p[1])}${rt(num(o.n)+'×','artist',o.k)}</div>`).join('')}`:'')
@@ -1446,25 +1516,25 @@ function renderFind(m){
     +(al.length?`<h2>Álbuns (${num(al.length)})</h2>${albumCards(al.slice(0,12))}`:'');
 }
 function renderArtist(m){
-  const plays=ALL.filter(p=>norm(p[1])===artist);
-  if(!plays.length){
+  const allp=ALLX.filter(p=>norm(p[1])===artist),plays=allp.filter(p=>p[5]!=='l');
+  if(!allp.length){
     const name=S.artists['$'+artist]||artist;
     m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover('@'+artist,name),name,'artist',artist,'')}
     <div class="card">Você ainda não tem nada desse artista no diário.<p><button class="go" data-lookup="${esc(name)}">Procurar músicas e álbuns para adicionar</button></p></div>`;
     ensureCover('@'+artist,name);
     return}
-  const songs=group(plays,songKey),albums=group(plays,albKey);
+  const songs=group(allp,songKey),albums=group(allp,albKey);
   const ck=albums.length?albums[0].k:'@'+artist;
-  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,plays[0][1]),plays[0][1],'artist',artist,`<div class="mu">${num(songs.length)} ${songs.length===1?'música':'músicas'} · ${num(albums.length)} ${albums.length===1?'álbum':'álbuns'}</div>`)}
-  ${albums.length?det('ag','Álbuns que você ouviu',albumCards(albums)):''}
-  ${det('sg','Músicas que você ouviu',songRows(songs.slice(0,limit*2))+(songs.length>limit*2?'<p><button data-more>Ver mais</button></p>':''))}
-  ${det('st','Estatísticas',artistStats(plays,songs,albums))}`;
-  ensureCover(ck,albums.length?albums[0].p[1]+' '+albums[0].p[3]:plays[0][1]);
+  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,allp[0][1]),allp[0][1],'artist',artist,`<div class="mu">${num(songs.length)} ${songs.length===1?'música':'músicas'} · ${num(albums.length)} ${albums.length===1?'álbum':'álbuns'}</div>`)}
+  ${albums.length?det('ag','Álbuns',albumCards(albums)):''}
+  ${det('sg','Músicas',songRows(songs.slice(0,limit*2))+(songs.length>limit*2?'<p><button data-more>Ver mais</button></p>':''))}
+  ${plays.length?det('st','Estatísticas',artistStats(plays,group(plays,songKey),group(plays,albKey))):'<div class="card" style="margin-top:12px">Está na sua biblioteca, mas você ainda não ouviu.</div>'}`;
+  ensureCover(ck,albums.length?albArt(albums[0].p)+' '+albums[0].p[3]:allp[0][1]);
 }
 function statsHTML(plays){
   // sem duração (registro manual): usa a da mesma música vinda de outro registro
   const dur=new Map();
-  for(const p of ALL)if(p[4])dur.set(norm(songKey(p)),Math.max(p[4],dur.get(norm(songKey(p)))||0));
+  for(const p of ALLX)if(p[4])dur.set(norm(songKey(p)),Math.max(p[4],dur.get(norm(songKey(p)))||0));
   let ms=0,unknown=0;
   for(const p of plays){const d=p[4]||dur.get(norm(songKey(p)));if(d)ms+=d;else unknown++}
   const min=Math.round(ms/6e4),days=Math.floor(min/1440),y=Math.floor(days/365),mo=Math.floor(days%365/30),d=days%365%30,h=Math.floor(min%1440/60);
@@ -1533,22 +1603,22 @@ async function addAlbum(x,t){
   msg(n?`Álbum adicionado: ${al} (${n} ${n>1?'músicas':'item'}).`:'Esse álbum já está registrado nesse horário.');
 }
 function renderAlbum(m){
-  const plays=ALL.filter(p=>norm(albKey(p))===album);
+  const plays=ALLX.filter(p=>norm(albKey(p))===album);
   if(!plays.length){album='';return render()}
-  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(album,plays[0][3]),plays[0][3],'album',album,`<div class="mu">${artistLink(plays[0][1])}${totalDur(group(plays,songKey))}</div>`)}
-  ${det('sg','Músicas que você ouviu',songRows(group(plays,songKey)))}`;
-  ensureCover(album,plays[0][1]+' '+plays[0][3]);
+  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(album,plays[0][3]),plays[0][3],'album',album,`<div class="mu">${artistLink(albArt(plays[0]))}${totalDur(group(plays,songKey))}</div>`)}
+  ${det('sg','Músicas',songRows(group(plays,songKey)))}`;
+  ensureCover(album,albArt(plays[0])+' '+plays[0][3]);
 }
 function renderSong(m){
-  const plays=ALL.filter(p=>norm(songKey(p))===song);
+  const plays=ALLX.filter(p=>norm(songKey(p))===song);
   if(!plays.length){song='';return render()}
-  const p0=plays[0],al=plays.find(p=>p[3])?.[3]||'',name=baseTitle(p0[2]);
-  let ck=al?norm(p0[1]+'|'+al):song;
+  const p0=plays[0],pa=plays.find(p=>p[3]),al=pa?.[3]||'',name=baseTitle(p0[2]);
+  let ck=al?norm(albKey(pa)):song;
   if(!al&&!S.covers[ck])ck=plays.map(p=>norm(p[1]+'|'+p[2])).find(k=>S.covers[k])||ck;
   const vers=group(plays,p=>p[2]);
   const dur=Math.max(...plays.map(p=>p[4]||0));
   m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,name),name,'song',song,`<div class="mu">${artistLink(p0[1])}${al?' · <button class="lk" data-alb="'+esc(ck)+'">'+esc(al)+'</button>':''}${dur?' · '+fmtTime(dur):''}</div>${vers.length>1?`<div class="mu">Versões: ${vers.map(o=>esc(o.p[2])+' ('+num(o.n)+'×)').join(' · ')}</div>`:''}`)}`;
-  ensureCover(ck,al?p0[1]+' '+al:p0[1]+' '+name,al?'album':'song');
+  ensureCover(ck,al?albArt(pa)+' '+al:p0[1]+' '+name,al?'album':'song');
 }
 document.addEventListener('toggle',e=>{if(e.target.dataset?.sec)OPEN[e.target.dataset.sec]=e.target.open},true);
 document.addEventListener('click',async e=>{
@@ -1565,6 +1635,7 @@ document.addEventListener('click',async e=>{
     if(a==='lists')return listChoices();
     closeMenu();
     if(a==='addto')return addToList(act.dataset.id,m);
+    if(a==='cover')return changeCover(m);
     if(a==='newlist'){pendingAdd=m;album=artist=song=term=listId='';tab='Listas';listEdit='new';bannerDraft=null;bposDraft=null;render();scrollTo(0,0);return}
     return deleteItem(m.kind,m.k)}
   const mb=e.target.closest('[data-menu]'),again=mb&&mb===menuOwner&&$('#pop');
@@ -1583,8 +1654,8 @@ document.addEventListener('click',async e=>{
     $('#molist').innerHTML=moHTML(ALL);return}
   if('bnrm' in d){bannerDraft='';bposDraft=null;return updBnPrev()}
   if('bnopen' in d){const g=$('#bnsearch');g.hidden=!g.hidden;if(!g.hidden)$('#bnq').focus();return}
-  if(d.bnk){let u=S.covers[d.bnk];
-    if(!u){msg('Buscando a capa…');await ensureCover(d.bnk,d.bnt||'');u=S.covers[d.bnk]}
+  if(d.bnk){let u=S.covers[d.bnk]==='none'?'':S.covers[d.bnk];
+    if(!u){msg('Buscando a capa…');await ensureCover(d.bnk,d.bnt||'');u=S.covers[d.bnk]==='none'?'':S.covers[d.bnk]}
     if(!u)return msg('Não encontrei a capa desse item. Tente outro.');
     bannerDraft=u;bposDraft={x:50,y:50,z:100};msg('');$('#bnsearch').hidden=true;$('#bnq').value='';$('#bnres').hidden=true;return updBnPrev()}
   if('dellist' in d){const L=S.lists[listId];if(!L||!confirm(`Excluir a lista “${L.name}”? As músicas continuam no diário.`))return;
@@ -1657,13 +1728,13 @@ document.addEventListener('input',e=>{
   if(e.target.id==='find-all'){clearTimeout(timer);const v=e.target.value.trim();
     timer=setTimeout(()=>{term=v;limit=60;const b=$('#findres');if(b)renderFind(b)},200)}
   if(e.target.id==='uq'){unkQuery=e.target.value;limit=60;$('#ulist').innerHTML=unkRows()}
-  if(e.target.id==='sq'){songQuery=e.target.value;limit=60;renderSongs(ALL)}
+  if(e.target.id==='sq'){songQuery=e.target.value;limit=60;renderSongs(ALLX)}
   if(e.target.id==='bnq'){renderBnRes();return}
   if(e.target.id==='lq'){listQuery=e.target.value;renderLres();return}
   if(['bnz','bny','bnx'].includes(e.target.id)){bnSet({[e.target.id.slice(2)]:+e.target.value});return}
   if(e.target.id==='aq'){artistQuery=e.target.value;limit=60;renderArtistList()}
   if(e.target.id==='q'){query=e.target.value;limit=60;
-    renderAlbums(ALL)}
+    renderAlbums(ALLX)}
 });
 (async()=>{
   // funciona offline e pode ser instalado (só em endereço https, não abrindo o arquivo direto)
@@ -1672,6 +1743,7 @@ document.addEventListener('input',e=>{
   try{navigator.storage?.persist?.()}catch(e){}
   db=await openDB();
   for(const k of Object.keys(S))S[k]=await dbGet(k)||{};
+  if(!S.cfg.cv2){for(const k in S.covers)if(/mzstatic\.com/.test(S.covers[k]))delete S.covers[k];S.cfg.cv2=1;await save('covers','cfg')}
   rebuild();if(!ALL.length)tab='Importar';
   render();
   autoCountries();
