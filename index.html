@@ -228,27 +228,12 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .r2>span:first-child>.mu,.sb .row>span:first-child>.mu{flex-shrink:50!important}
 .r2>span:first-child>.lk,.sb .row>span:first-child>.lk{display:block}
 .sb .row,.sb .grid>*,.r2{scroll-snap-align:start}
-#molist{scroll-snap-type:y mandatory}
 .sb>p:last-child{margin:10px 0}
-/* quadro do Início: tempo em destaque, plays e músicas embaixo, tudo centralizado */
-.hc{margin-top:0;text-align:center;padding:20px 14px 16px}
-.hc .dur{justify-content:center;font-size:15px}
-.hc .dur b{font-size:18px}
-.hs{display:flex;justify-content:center;gap:22px;margin-top:8px}
-.hs b{color:var(--hi);font-family:-apple-system,system-ui,sans-serif;font-weight:700;margin-right:5px}
-#rot{overflow:hidden;padding:10px 0 7px;cursor:pointer;-webkit-user-select:none;user-select:none}
-.rtrack{display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1)}
-.rs{flex:0 0 100%;display:flex;justify-content:center;align-items:center;min-height:24px}
-.rs .dur{margin:0}
-.rdots{display:flex;justify-content:center;gap:5px;margin-top:5px}
-.rdots i{width:4px;height:4px;border-radius:50%;background:#333}
-.rdots i.on{background:var(--tx)}
 /* quadro dos mais ouvidos no Início */
 .mo{padding:10px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .seg button{background:none!important;border:0;border-radius:8px;padding:10px 0;color:var(--tx);font-weight:400}
 .seg button.on{background:#2a2a2a!important}
-#molist:not(:empty){padding:8px 4px 2px;max-height:380px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 
 .r2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}
 .pos{display:inline-block;min-width:1.6em;color:var(--hi);font-family:-apple-system,system-ui,sans-serif;font-weight:700}
@@ -282,19 +267,6 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .cols2{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px}
 .cols2>.card{margin-bottom:0}
 @media (min-width:760px){.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.hm{display:grid;grid-template-columns:30px repeat(24,minmax(0,1fr));gap:0;font-size:10px;color:var(--mu);align-items:center}
-.hm>span{white-space:nowrap;overflow:visible}
-.hm .hl{font-size:11px}
-.hm i{aspect-ratio:1;border-radius:0;background:#1c1c1c;cursor:pointer}
-.hm i:hover,.hm i.sel,.cal i:hover,.cal i.sel{outline:1.5px solid var(--ac);outline-offset:-1px}
-.calw{position:relative;padding-top:16px}
-.calm{position:absolute;top:0;left:0;right:0;height:14px;font-size:10px;color:var(--mu)}
-.calm span{position:absolute}
-.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px}
-.cal i{border-radius:2px;background:#1c1c1c;cursor:pointer}
-.cal i.e{background:none;cursor:default}
-.leg{display:flex;align-items:center;gap:3px;justify-content:flex-end;margin-top:10px;font-size:11px}
-.leg i{width:11px;height:11px;border-radius:2px;display:inline-block}
 .gfoot{font-size:12px;margin:4px 2px 0}
 .nums.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:760px){.nums.k4{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -366,7 +338,7 @@ a{color:var(--ac)}
 #nav .tabs,.seg,.seg.seg2,.seg.seg3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;background:none!important;border-radius:0;padding:0}
 #nav .tabs button,.seg button,.card .seg button{width:100%;border:1px solid var(--ln)!important;border-radius:10px;padding:11px 4px;background:var(--card)!important;color:var(--mu);font-weight:400;font-size:14px;white-space:nowrap}
 #nav .tabs button.on,.seg button.on,.card .seg button.on{background:var(--card2)!important;color:var(--tx);font-weight:700}
-.seg.mo3,.seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card)}
 .pt{margin:22px 0 0;font:700 26px/1 var(--disp);color:var(--tx);text-transform:uppercase;letter-spacing:-.5px}
 /* menu (folha com todas as seções) */
@@ -387,19 +359,11 @@ a{color:var(--ac)}
 .sx dt{font:10px var(--mono);color:var(--mu);text-transform:uppercase}
 .sx dd{margin:2px 0 0;font:700 22px/1.15 var(--disp);color:var(--tx);white-space:nowrap}
 .sx+p.mu{margin:10px 0 0;font-size:13px}
-.nums b,.card>b,.nums .dur b,.dur b,.facts b,.gbig b,#peek .pn b,.hs b,.pos{font-family:var(--disp)!important;font-weight:700!important;color:var(--tx)}
+.nums b,.card>b,.nums .dur b,.dur b,.facts b,.gbig b,#peek .pn b,.pos{font-family:var(--disp)!important;font-weight:700!important;color:var(--tx)}
 .dur b{font-size:22px}.dur .un{font-family:var(--mono);font-size:10px;color:var(--mu)}
 .rhero .dur b{font-size:22px}
 .nums .card{border-radius:4px}
-/* ranking do Início: 5 nomes, sem barra */
-.seg.mo3{margin-top:24px}
-#molist:not(:empty){padding:0;margin-top:12px;max-height:none;overflow:visible;border-top:1px solid var(--ln)}
-#molist .r2{min-height:56px;padding:0;border-bottom:1px solid var(--ln);gap:12px}
-#molist .pos{font-size:15px;min-width:26px;color:var(--mu);font-variant-numeric:tabular-nums}
-#molist .lk{font-weight:600;font-size:15px;color:var(--tx)}
-#molist .np{font:12px var(--mono);color:var(--mu);white-space:nowrap}
-.nopl #molist .np{display:none}
-.hb{grid-template-columns:minmax(0,1fr) auto}.hbt{display:none}
+.nopl .hb{grid-template-columns:minmax(0,1fr) auto}.hbt{display:none}
 /* campos e botões */
 button,select,input,textarea{color:var(--tx);background:var(--card);border-color:var(--ln)}
 input[type=search],input[type=text],input[type=datetime-local],select{min-height:44px;border-radius:999px;padding:0 18px}
@@ -461,7 +425,6 @@ summary h2{margin:20px 0 10px}
 .grid.cards{gap:8px}
 .alb div.t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .alb .tl{align-items:flex-start}
-#molist .r2>span:first-child,#molist .r2>span:first-child>*{white-space:normal;overflow:visible;text-overflow:clip}
 .cd{height:auto;min-height:74px}
 .cd .nm{-webkit-line-clamp:3}
 /* barras de rolagem: finas e escondidas até a pessoa rolar ou passar o mouse */
@@ -502,7 +465,7 @@ function saveFile(name,blob){
 
 /* ---------- armazenamento (IndexedDB, só neste navegador) ---------- */
 let db=null;
-const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},countries:{},lists:{},lib:{},tid:{},cvx:{},genre:{},agen:{},car:{}};
+const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},countries:{},lists:{},lib:{},tid:{},cvx:{},genre:{},agen:{},car:{},scm:{}};
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('diario-musical',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 const dbGet=k=>new Promise(res=>{if(!db)return res();const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res()});
@@ -515,7 +478,7 @@ function save(...keys){keys.forEach(k=>SYNC.includes(k)&&dirty.add(k));const p=s
 // Cole aqui os dados do seu projeto no Supabase (Project Settings → API):
 const SB_URL='https://jcxdfqreokagtnviqoxp.supabase.co';   // ex.: 'https://abcdxyz.supabase.co'
 const SB_KEY='sb_publishable_K8dPcBKllPHYrYoZsjS4hQ_u-lVPSWi';   // a chave "anon public" ou "publishable"
-const SYNC=['plays','ratings','covers','cfg','artists','deleted','countries','lists','lib','genre','agen'];
+const SYNC=['plays','ratings','covers','cfg','artists','deleted','countries','lists','lib','genre','agen','car','tid','cvx'];
 const sbOn=()=>!!(SB_URL&&SB_KEY);
 let sess=null;try{sess=JSON.parse(localStorage.getItem('mbx-sess'))}catch(e){}
 // shadow = como cada item estava na última vez que bateu com a nuvem (para saber o que mudou)
@@ -702,29 +665,34 @@ async function unlocked(j,v){
   await sync();
   if(ALL.length&&tab==='Importar'){tab='Início';render()}
 }
-async function login(form,mode){
-  const email=form.email.value.trim(),password=form.pw.value;
-  if(!email||password.length<6)return sSet('Digite o e-mail e uma senha de pelo menos 6 caracteres.',true);
-  sSet(mode==='up'?'Criando conta…':'Entrando…');
-  try{
-    if(mode==='up'){const j=await auth('signup',{email,password});
-      if(!j.access_token)return sSet('Conta criada! Confirme pelo e-mail que chegou e depois toque em Entrar.');
-      keepSess(j)}
-    else keepSess(await auth('token?grant_type=password',{email,password}));
-    shadow=null;sSet('Sincronizando…');await sync();
-  }catch(e){sSet(sbError(e.message),true)}
-}
 
 /* ---------- leitura de ZIP (sem bibliotecas) ---------- */
 async function unzip(blob){
   const tail=new DataView(await blob.slice(Math.max(0,blob.size-70000)).arrayBuffer());
   let e=tail.byteLength-22;while(e>=0&&tail.getUint32(e,true)!==0x06054b50)e--;
   if(e<0)throw new Error('ZIP inválido');
-  const n=tail.getUint16(e+10,true),size=tail.getUint32(e+12,true),off=tail.getUint32(e+16,true);
-  if(off===0xffffffff||n===0xffff)throw new Error('ZIP grande demais: extraia e escolha os arquivos de música');
+  let n=tail.getUint16(e+10,true),size=tail.getUint32(e+12,true),off=tail.getUint32(e+16,true);
+  const big=x=>{if(x>BigInt(Number.MAX_SAFE_INTEGER))throw new Error('ZIP grande demais');return Number(x)};
+  // ZIP64 (arquivos grandes, ou zips feitos por alguns servidores, como o do SoundCloud): os números de verdade ficam num registro à parte
+  if(n===0xffff||size===0xffffffff||off===0xffffffff){
+    if(e<20||tail.getUint32(e-20,true)!==0x07064b50)throw new Error('ZIP inválido');
+    const z=big(tail.getBigUint64(e-12,true)),r=new DataView(await blob.slice(z,z+56).arrayBuffer());
+    if(r.getUint32(0,true)!==0x06064b50)throw new Error('ZIP inválido');
+    n=big(r.getBigUint64(32,true));size=big(r.getBigUint64(40,true));off=big(r.getBigUint64(48,true));
+  }
   const cd=await blob.slice(off,off+size).arrayBuffer(),v=new DataView(cd),out=[];
   for(let i=0,p=0;i<n;i++){
-    const method=v.getUint16(p+10,true),csize=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
+    const method=v.getUint16(p+10,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true);
+    let csize=v.getUint32(p+20,true),usize=v.getUint32(p+24,true),lo=v.getUint32(p+42,true);
+    // campo extra ZIP64 (id 1): traz, nesta ordem, só os valores que vieram como 0xffffffff
+    if(csize===0xffffffff||usize===0xffffffff||lo===0xffffffff)
+      for(let x=p+46+nl,end=x+xl;x+4<=end;){const id=v.getUint16(x,true),len=v.getUint16(x+2,true);
+        if(id===1){let q=x+4;
+          if(usize===0xffffffff){usize=big(v.getBigUint64(q,true));q+=8}
+          if(csize===0xffffffff){csize=big(v.getBigUint64(q,true));q+=8}
+          if(lo===0xffffffff){lo=big(v.getBigUint64(q,true));q+=8}
+          break}
+        x+=4+len}
     const name=new TextDecoder().decode(new Uint8Array(cd,p+46,nl));p+=46+nl+xl+cl;
     out.push({name,read:async()=>{
       const h=new DataView(await blob.slice(lo,lo+30).arrayBuffer());
@@ -737,7 +705,7 @@ async function unzip(blob){
   }
   return out;
 }
-const WANTED=/(Streaming_?History.*\.json|endsong.*\.json|Play History Daily Tracks\.csv|Play Activity\.csv|Track Play History\.csv|Recently Played Tracks\.csv|Container Details\.csv|Library Tracks\.json(\.zip)?|CarPlay and Android Auto History\.csv|\.zip)$/i;
+const WANTED=/((?:^|\/)tracks\.csv|(?:^|\/)user\.csv|play-history\.csv|Streaming_?History.*\.json|endsong.*\.json|Play History Daily Tracks\.csv|Play Activity\.csv|Track Play History\.csv|Recently Played Tracks\.csv|Container Details\.csv|Library Tracks\.json(\.zip)?|CarPlay and Android Auto History\.csv|\.zip)$/i;
 async function collect(name,blob,out){
   if(/\.zip$/i.test(name)){
     for(const f of await unzip(blob)) if(WANTED.test(f.name)&&!f.name.startsWith('__MACOSX')) await collect(f.name,await f.read(),out);
@@ -854,13 +822,93 @@ async function parseApple(files){
   }
   return n;
 }
+// ---------- SoundCloud (pedido de dados pela LGPD: play-history.csv) ----------
+// o arquivo só traz data e hora (UTC), título e link: o artista vem do oEmbed do SoundCloud (guardado em S.scm)
+// e o tempo ouvido é o intervalo até a próxima música (no máximo 15 min). Começou outra em menos de 30 s: pulou, não conta.
+// às vezes o SoundCloud registra várias faixas no mesmo segundo; todas contam, mas sem tempo estimado (para não somar duas vezes)
+let scNote='';
+const scSlug=u=>decodeURIComponent(String(u).split('/')[3]||'');
+async function scMeta(urls){
+  const todo=urls.filter(u=>!S.scm[u]);if(!todo.length)return;
+  let done=0,i=0;
+  const one=async u=>{
+    try{const j=await jsonp('https://soundcloud.com/oembed',{format:'js',url:u});
+      const a=String(j?.author_name||'').trim();
+      if(a)S.scm[u]={a,c:okImg(j.thumbnail_url)?String(j.thumbnail_url).replace('-large.','-t500x500.'):''}}
+    catch(e){} // faixa apagada ou privada: fica sem nome (usa o perfil do link)
+    msg(`Buscando os artistas no SoundCloud… ${num(++done)} de ${num(todo.length)}`);
+  };
+  // 4 pedidos por vez, com uma pausa curta, para não incomodar o SoundCloud
+  await Promise.all(Array.from({length:Math.min(4,todo.length)},async()=>{while(i<todo.length){await one(todo[i++]);await sleep(120)}}));
+  await save('scm');
+}
+async function parseSoundCloud(files){
+  const rows=[],seen=new Set();
+  for(const f of files)for(const r of csv(await f.blob.text())){
+    const t=Date.parse(String(r.play_time||'').trim().replace(/\s*UTC$/,'Z').replace(' ','T'));
+    const url=String(r.track_url||'').trim().split(/[?#]/)[0].replace(/\/+$/,'');
+    const title=String(r.track_title||'').trim();
+    if(!Number.isFinite(t)||!title||!/^https:\/\/(www\.)?soundcloud\.com\/[^/]+\/[^/]+$/.test(url))continue;
+    const k=t+'|'+url;if(seen.has(k))continue;seen.add(k); // a mesma faixa duas vezes no mesmo segundo é uma só
+    rows.push({t,url,title});
+  }
+  if(!rows.length)return 0;
+  await scMeta([...new Set(rows.map(x=>x.url))]);
+  // nome do perfil aprendido com as outras faixas dele (para as faixas que o oEmbed não achou)
+  const bySlug={};for(const [u,m] of Object.entries(S.scm))if(m?.a)bySlug[scSlug(u).toLowerCase()]||=m.a;
+  const artistOf=u=>S.scm[u]?.a||bySlug[scSlug(u).toLowerCase()]||scSlug(u);
+  // "momentos": cada horário diferente; quantas faixas tem e quando começa o próximo
+  const times=[...new Set(rows.map(x=>x.t))].sort((a,b)=>a-b),next=new Map(times.map((t,i)=>[t,times[i+1]]));
+  const many=new Map();for(const x of rows)many.set(x.t,(many.get(x.t)||0)+1);
+  let n=0,skip=0;const arts=new Set();
+  for(const x of rows){
+    const nx=next.get(x.t),gap=nx?nx-x.t:Infinity;
+    if(gap<30000){skip++;continue}
+    const ms=many.get(x.t)===1&&gap<=15*60000?gap:0;
+    const ar=artistOf(x.url),key=`c|${x.t}|${norm(x.url)}`,old=S.plays[key];
+    // importado antes, quando o nome ainda não tinha sido achado: atualiza
+    if(old&&old[5]==='c'&&old[1]!==ar&&S.scm[x.url]?.a)old[1]=ar;
+    n+=addPlay(key,x.t,ar,x.title,'',ms,'c');arts.add(ar);
+    const ck=norm(songKey([0,ar,x.title])),cv=S.scm[x.url]?.c;
+    if(cv&&!S.covers[ck])S.covers[ck]=cv;
+  }
+  // todo artista que vem do SoundCloud entra no mapa como Brasil (igual a quando você adiciona pelo link)
+  for(const a of arts)S.countries[norm(a)]='BR';
+  scNote=` SoundCloud: ${num(rows.length-skip)} plays no arquivo${skip?` (${num(skip)} ${skip>1?'pulados':'pulado'} em menos de 30 s não ${skip>1?'contam':'conta'})`:''}.`;
+  await save('countries');
+  return n;
+}
+// as suas próprias faixas (tracks.csv): você já ouviu todas, então cada uma vira 1 play na data em que foi publicada,
+// com a duração completa, no nome do seu perfil (user.csv: só o nome é lido; e-mail, IP etc. ficam de fora) e como Brasil
+async function parseScOwn(trackFiles,userFiles){
+  let me='',slug='';
+  for(const f of userFiles){const u=csv(await f.blob.text())[0];if(u){me=String(u.username||'').trim();slug=String(u.permalink||'').trim()}}
+  let n=0,total=0;
+  for(const f of trackFiles)for(const r of csv(await f.blob.text())){
+    const url=String(r.url||'').trim().split(/[?#]/)[0].replace(/\/+$/,''),title=String(r.title||'').trim();
+    if(!title||!/^https:\/\/(www\.)?soundcloud\.com\/[^/]+\/[^/]+$/.test(url))continue;
+    const t=Date.parse(String(r.published_at||r.created_at||'').trim().replace(' ','T').replace(/\s*([+-]\d{2})(\d{2})$/,'$1:$2').replace(/\s*UTC$/,'Z'));
+    if(!Number.isFinite(t))continue;
+    // nome do artista: o mesmo que o SoundCloud mostra (o do oEmbed, se já veio no histórico), senão o do user.csv
+    const ar=S.scm[url]?.a||Object.entries(S.scm).find(([u,m])=>m?.a&&scSlug(u).toLowerCase()===scSlug(url).toLowerCase())?.[1].a||me||slug||scSlug(url);
+    total++;n+=addPlay(`u|${norm(url)}`,t,ar,title,'',+r.duration||0,'c');
+    S.countries[norm(ar)]='BR';
+    const ck=norm(songKey([0,ar,title])),cv=String(r.image_url||'');
+    if(okImg(cv)&&!S.covers[ck])S.covers[ck]=cv;
+    // gênero que você escolheu no SoundCloud ("funk" e "Funk" contam juntos)
+    const g=String(r.genre||'').trim();if(g&&!S.genre[ck])S.genre[ck]=g[0].toUpperCase()+g.slice(1).toLowerCase();
+  }
+  if(total)scNote+=` Suas faixas: ${num(total)} (1 play cada, na data em que você publicou).`;
+  await save('countries','genre');
+  return n;
+}
 // play manual que a importação também trouxe (mesma música, mesmo dia): fica só o importado, para não contar duas vezes.
 // é um para um: 2 manuais e 1 importado no mesmo dia → sai 1 manual e fica 1
 function dedupManual(){
   const day=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
   const imp=new Map(),man=new Map();
   for(const [key,p] of Object.entries(S.plays)){
-    const k=norm(songKey(p))+'|'+day(p[0]);
+    const k=skn(p)+'|'+day(p[0]);
     if(p[5]==='m'){if(!man.has(k))man.set(k,[]);man.get(k).push(key)}
     else imp.set(k,(imp.get(k)||0)+1);
   }
@@ -876,12 +924,16 @@ async function importFiles(list){
     for(const f of files) if(/(Streaming_?History.*|endsong.*)\.json$/i.test(f.name)){found++;n+=parseSpotify(JSON.parse(await f.blob.text()))}
     const apple=files.filter(f=>/(Daily Tracks\.csv|Play Activity\.csv|Track Play History\.csv|Recently Played Tracks\.csv|Container Details\.csv|Library Tracks\.json)$/i.test(f.name));
     if(apple.length){found+=apple.length;n+=await parseApple(apple)}
+    scNote='';const sc=files.filter(f=>/play-history\.csv$/i.test(f.name));
+    if(sc.length){found+=sc.length;n+=await parseSoundCloud(sc)}
+    const own=files.filter(f=>/^tracks\.csv$/i.test(f.name));
+    if(own.length){found+=own.length;n+=await parseScOwn(own,files.filter(f=>/^user\.csv$/i.test(f.name)))}
     // música no carro (CarPlay e Bluetooth): um resumo por dia
     for(const f of files) if(/CarPlay and Android Auto History\.csv$/i.test(f.name)){found++;
       for(const x of csv(await f.blob.text())){const t=Date.parse(x['Event Date Time']);if(!t||!x['Event ID'])continue;
         S.car[x['Event ID']]={t,ms:+x['Play Duration']||0,n:+x['Play Count']||0,cp:/carplay/i.test(x['Action Context']||'')}}
       await save('car')}
-    if(!found)return msg('Não achei arquivos de histórico do Spotify ou do Apple Music aí.');
+    if(!found)return msg('Não achei arquivos de histórico do Spotify, do Apple Music ou do SoundCloud aí.');
     const dup=dedupManual();
     rebuild();
     // capas achadas por busca de nome (podem estar erradas) dão lugar à capa exata pelo código da música
@@ -889,7 +941,7 @@ async function importFiles(list){
     await save('plays','lib','tid','covers','deleted');render();autoCountries();
     // já busca todas as capas pelo código (150 por pedido), sem esperar aparecerem na tela; elas sincronizam com o celular
     for(const k of CVID.keys())if(!k.startsWith('@'))queueCover(k);
-    msg(`${n.toLocaleString('pt-BR')} plays novos importados.`+(dup?` ${num(dup)} ${dup>1?'plays manuais já estavam':'play manual já estava'} no histórico e ${dup>1?'foram trocados':'foi trocado'} pelo importado.`:'')+(libCount?` Biblioteca: ${num(libCount)} músicas, ${num(group(LIB,albKey).length)} álbuns, ${num(group(LIB,p=>p[1]).length)} artistas.`:''));
+    msg(`${n.toLocaleString('pt-BR')} plays novos importados.`+scNote+(dup?` ${num(dup)} ${dup>1?'plays manuais já estavam':'play manual já estava'} no histórico e ${dup>1?'foram trocados':'foi trocado'} pelo importado.`:'')+(libCount?` Biblioteca: ${num(libCount)} músicas, ${num(group(LIB,albKey).length)} álbuns, ${num(group(LIB,p=>p[1]).length)} artistas.`:''));
   }catch(e){console.error(e);msg('Erro na importação: '+e.message)}
 }
 
@@ -897,7 +949,18 @@ async function importFiles(list){
 let ALL=[],LIB=[],ALLX=[],AA=new Map(),CVID=new Map(),G=new Map(),libCount=0;
 const GEN_ID={}; // código da música na Apple → gênero (vem junto com a capa)
 // item da biblioteca: [0, artista, música, álbum, duração, 'l', artista do álbum, chave]
+// ---------- caches: os cálculos pesados ficam guardados até o próximo rebuild() ----------
+// (as chaves de cada play, os agrupamentos de ALL/ALLX, as durações e as contagens do menu ⋮)
+let SKN=new Map(),AKN=new Map(),GC=new Map(),DUR=null,SIDX=new Map();
+// chave da música e do álbum de um play, já normalizadas. O mesmo artista + música se repete milhares de vezes,
+// então o resultado fica guardado pelo texto (a da música vale para sempre; a do álbum muda quando a biblioteca muda)
+// (mapas dentro de mapas: procura pelos próprios textos do play, sem montar texto novo a cada play)
+const sub=(m,x)=>{let n=m.get(x);if(!n)m.set(x,n=new Map());return n};
+const skn=p=>{const m=sub(SKN,p[1]);let k=m.get(p[2]);if(k===undefined)m.set(p[2],k=norm(songKey(p)));return k};
+const akn=p=>{const m=sub(sub(AKN,p[1]),p[3]),x=p[6]||'';let k=m.get(x);if(k===undefined)m.set(x,k=norm(albKey(p)));return k};
+const artKey=p=>p[1];
 function rebuild(){
+  AKN=new Map();GC=new Map();DUR=null;SIDX=new Map();
   ALL=Object.values(S.plays).sort((a,b)=>b[0]-a[0]);
   LIB=Object.entries(S.lib||{}).map(([k,v])=>[0,v[0],v[1],v[2],v[4]||0,'l',v[3]||'',k,v[5]||'']);
   G=new Map();for(const p of LIB)if(p[8])G.set(norm(p[1]+'|'+p[2]),p[8]);
@@ -906,29 +969,36 @@ function rebuild(){
   // abas mostram tudo: o que você ouviu (mesmo que tenha apagado da biblioteca) + tudo da biblioteca
   ALLX=ALL.concat(LIB);
   CVID=new Map();
-  for(const p of ALLX){
+  const seen=new Set(),hasTid=Object.keys(S.tid).length>0;
+  if(hasTid)for(const p of ALLX){
+    const tk=p[1]+'\u0001'+p[2]+'\u0001'+p[3];if(seen.has(tk))continue;seen.add(tk);
     const id=S.tid[norm(p[1]+'|'+p[2])];if(!id)continue;
-    const ck=p[3]?norm(albKey(p)):norm(songKey(p));
+    const ck=p[3]?akn(p):skn(p);
     if(!CVID.has(ck))CVID.set(ck,id);
   }
 }
+// agrupa plays por música, álbum ou artista (mais ouvidos primeiro). Para ALL e ALLX o resultado fica guardado:
+// quem usa não deve alterar a lista devolvida (filter/slice/[...] criam cópias, tudo bem)
 function group(plays,keyFn){
+  const whole=plays===ALL?'A':plays===ALLX?'X':'';
+  const ck=whole&&keyFn;let c=whole&&GC.get(whole);
+  if(c&&c.has(ck))return c.get(ck);
+  const kf=keyFn===songKey?skn:keyFn===albKey?akn:p=>norm(keyFn(p));
   const m=new Map();
-  for(const p of plays){const k=keyFn(p);if(!k)continue;
-    let o=m.get(norm(k));if(!o)m.set(norm(k),o={k:norm(k),p,n:0});if(p[5]!=='l')o.n++}
-  return [...m.values()].sort((a,b)=>b.n-a.n);
+  for(const p of plays){const k=kf(p);if(!k)continue;
+    let o=m.get(k);if(!o)m.set(k,o={k,p,n:0});if(p[5]!=='l')o.n++}
+  const out=[...m.values()].sort((a,b)=>b.n-a.n);
+  if(whole){if(!c)GC.set(whole,c=new Map());c.set(ck,out)}
+  return out;
 }
 const albArt=p=>p[6]||AA.get(norm(p[1]+'|'+p[3]))||p[1];
 const albKey=p=>p[3]?albArt(p)+'|'+p[3]:'';
 
 /* ---------- telas ---------- */
-let bposDraft=null,tab='Início',year='',query='',limit=60,homeView='',listId='',listEdit='',bannerDraft=null,pendingAdd=null;
-const TABS=['Início','Buscar','Músicas','Álbuns','Artistas','Adicionar','Listas','Mapa','Gráficos','Relatório','Importar','Opções'];
-// cabeçalho: logo, Opções e Menu em cima; embaixo as 4 abas principais (o resto fica no Menu)
+let bposDraft=null,tab='Início',query='',limit=60,listId='',listEdit='',bannerDraft=null,pendingAdd=null;
+// cabeçalho: todas as abas, em grade de 4 colunas
 const MAIN_TABS=['Início','Músicas','Álbuns','Artistas','Buscar','Adicionar','Listas','Mapa','Gráficos','Relatório','Importar','Opções'];
 const MENU_GROUPS=[['Ouvir',['Início','Buscar','Músicas','Álbuns','Artistas']],['Coleção',['Adicionar','Listas']],['Descobrir',['Mapa','Gráficos','Relatório']],['Dados',['Importar','Opções']]];
-const icoOpts='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h8M14 5h2M2 13h2M8 13h8"/><circle cx="12" cy="5" r="2"/><circle cx="6" cy="13" r="2"/></svg>';
-const icoMenu='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 9h14M2 13h14"/></svg>';
 const icoX='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg>';
 const navHTML=()=>`<div class="tabs">${MAIN_TABS.map(t=>`<button type="button" data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')}`
 +'</div>';
@@ -981,7 +1051,7 @@ function albumCard(k,ar,al,sub){
 }
 // cartões no mesmo formato dos álbuns: capa, nome com ⋮ e linha de baixo
 function songCard(o){
-  const p=o.p,ck=p[3]?norm(albKey(p)):o.k,t=baseTitle(p[2]);
+  const p=o.p,ck=p[3]?akn(p):o.k,t=baseTitle(p[2]);
   return `<div class="alb" data-song="${esc(o.k)}">${cover(ck,t)}<div class="tl"><div class="t" title="${esc(t)}">${esc(t)}</div>${menuBtn('song',o.k)}</div><div class="t mu">${esc(p[1])}</div></div>`;
 }
 function artistCard(a,n){
@@ -1007,17 +1077,11 @@ function render(){
     m.innerHTML=`<input type="search" id="find-all" class="pill" placeholder="Artista, música ou álbum" aria-label="Buscar no diário" value="${esc(term)}"><div id="findres"></div>`;
     renderFind($('#findres'));return}
   if(!ALL.length){m.innerHTML=`<div class="card">Ainda não há nada aqui. <button class="go" data-tab="Importar">Importar histórico ou entrar na conta</button></div>`;return}
-  const years=[...new Set(ALL.map(p=>new Date(p[0]).getFullYear()))];
-  // o filtro de ano existe só no Painel; as outras telas mostram sempre tudo
-  const plays=tab==='Painel'&&year?ALL.filter(p=>new Date(p[0]).getFullYear()==year):ALL;
-  const sel=`<select id="year"><option value="">Todos os anos</option>${years.map(y=>`<option ${y==year?'selected':''}>${y}</option>`).join('')}</select>`;
+  const plays=ALL;
   if(tab==='Início'){
-    const dmi=durMap(),mins=Math.round(plays.reduce((a,p)=>a+(p[4]||dmi.get(norm(songKey(p)))||0),0)/6e4);
-    // números no mesmo padrão (rótulo em cima, número embaixo) e o ranking direto, com 5 nomes
-    if(!moView)moView='artist';
-    const sb=(v,t)=>`<button type="button" data-mo="${v}" class="${moView===v?'on':''}">${t}</button>`;
-    m.innerHTML=statBlock([],[['Tempo',durTxt(mins)],['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,p=>p[1]).length)]])
-;
+    const dmi=durMap(),mins=Math.round(plays.reduce((a,p)=>a+(p[4]||dmi.get(skn(p))||0),0)/6e4);
+    // números no mesmo padrão (rótulo em cima, número embaixo)
+    m.innerHTML=statBlock([],[['Tempo',durTxt(mins)],['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,artKey).length)]]);
   }else if(tab==='Gráficos'){
     renderCharts(m);
   }else if(tab==='Relatório'){
@@ -1067,7 +1131,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if
 const nPlays=n=>n?num(n)+(n===1?' play':' plays'):'na biblioteca';
 // uma linha do modo lista: capa, nome, linha de baixo, plays e ⋮
 const lrow=(attr,kind,k,ck,name,sub,n,cls='')=>`<div class="row lr${cls}" ${attr}="${esc(k)}">${cover(ck,name)}<div class="tx"><span title="${esc(name)}">${esc(name)}</span>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div>${n===null?'':`<span class="mu np">${nPlays(n)}</span>`}${menuBtn(kind,k)}</div>`;
-const songLine=o=>{const p=o.p,t=baseTitle(p[2]);return lrow('data-song','song',o.k,p[3]?norm(albKey(p)):o.k,t,p[1],o.n)};
+const songLine=o=>{const p=o.p,t=baseTitle(p[2]);return lrow('data-song','song',o.k,p[3]?akn(p):o.k,t,p[1],o.n)};
 const albLine=o=>lrow('data-alb','album',o.k,o.k,o.p[3],albArt(o.p),o.n);
 const artLine=([a,n])=>{const k=norm(a);return lrow('data-art','artist',k,'@'+k,a,'',null,' art')};
 /* ---------- espiada: segurar um cartão mostra uma prévia da página ---------- */
@@ -1076,8 +1140,8 @@ function peekHTML(kind,k){
   if(!any)return '';
   const name=kind==='artist'?any[1]:kind==='album'?any[3]:baseTitle(any[2]);
   const sub=kind==='artist'?'':kind==='album'?albArt(any):any[1]+(any[3]?' · '+any[3]:'');
-  const ck=kind==='artist'?'@'+k:kind==='album'?k:(any[3]?norm(albKey(any)):k);
-  const dm=durMap();let ms=0;for(const p of ps)ms+=p[4]||dm.get(norm(songKey(p)))||0;
+  const ck=kind==='artist'?'@'+k:kind==='album'?k:(any[3]?akn(any):k);
+  const dm=durMap();let ms=0;for(const p of ps)ms+=p[4]||dm.get(skn(p))||0;
   const n=ps.length,stat=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   let nums=stat(num(n),n===1?'play':'plays')+(ms?stat(hm(ms/6e4),'ouvindo'):'');
   let extra='';
@@ -1108,21 +1172,19 @@ const closePeek=()=>$('#peek')?.remove();
 // modo cartões: retângulo como as abas, sem foto e sem plays; nome em até 2 linhas e, embaixo, o artista
 // palavra única comprida (BROCKHAMPTON) ganha letra um pouco menor, para não quebrar no meio
 const crd=(attr,kind,k,name,sub,cv)=>`<div class="cd" ${attr}="${esc(k)}"><div class="tx"><span class="nm${String(name).split(/\s+/).some(w=>w.length>11)?' sm':''}" title="${esc(name)}">${esc(name)}</span>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div>${cv||''}${menuBtn(kind,k)}</div>`;
-const songCd=o=>crd('data-song','song',o.k,baseTitle(o.p[2]),o.p[1]);
 const albCd=o=>crd('data-alb','album',o.k,o.p[3],albArt(o.p));
 const artCd=([a])=>crd('data-art','artist',norm(a),a,'');
 const items=(list,card,line,cd,v=view==='grid'&&!optOn('capas')?'cards':view)=>v==='list'?list.map(line).join(''):v==='cards'?`<div class="grid cards">${list.map(cd).join('')}</div>`:`<div class="grid">${list.map(card).join('')}</div>`;
 function renderSongs(plays){
   const q=norm(songQuery),list=sortItems(group(plays,songKey).filter(o=>o.k.includes(q)),{key:o=>o.k,name:o=>baseTitle(o.p[2]),n:o=>o.n,keyFn:songKey,id:'s'});
   $('#scnt').textContent=`${num(list.length)} ${list.length===1?'música':'músicas'}`;
-  $('#sres').innerHTML=items(list.slice(0,limit),songCard,songLine,o=>crd('data-song','song',o.k,baseTitle(o.p[2]),o.p[1],cover(o.p[3]?norm(albKey(o.p)):o.k,baseTitle(o.p[2]))))+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
+  $('#sres').innerHTML=items(list.slice(0,limit),songCard,songLine,o=>crd('data-song','song',o.k,baseTitle(o.p[2]),o.p[1],cover(o.p[3]?akn(o.p):o.k,baseTitle(o.p[2]))))+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
-let moView='';
 function fitBoxes(){
-  document.querySelectorAll('.sb,#molist').forEach(b=>{
+  document.querySelectorAll('.sb').forEach(b=>{
     b.style.maxHeight='';
     if(!b.offsetParent)return; // escondida (seção fechada)
-    const br=b.getBoundingClientRect(),LIM=b.id==='molist'?400:(b.querySelector('.grid')?470:440);
+    const br=b.getBoundingClientRect(),LIM=b.querySelector('.grid')?470:440;
     const g=b.querySelector('.grid');let first,rowH;
     if(g&&g.children.length){first=g.children[0];rowH=first.offsetHeight+(parseFloat(getComputedStyle(g).rowGap)||0)}
     else{first=b.querySelector(':scope>.row,:scope>.r2');if(!first)return;rowH=first.offsetHeight}
@@ -1137,46 +1199,6 @@ function fitBoxes(){
 {let fq=0;const go=()=>{cancelAnimationFrame(fq);fq=requestAnimationFrame(()=>{fitBoxes();scanCovers()})};
  new MutationObserver(go).observe(document.body,{childList:true,subtree:true});
  addEventListener('resize',go);document.addEventListener('toggle',go,true);}
-/* ---------- quadro deslizante do Início ---------- */
-const one=(n,u)=>`<div class="dur"><span><b>${num(n)}</b><i class="un">${u}</i></span></div>`;
-// quadro deslizante (Início e página do artista): a última lâmina repete a primeira para o giro não dar pulo
-const rotHTML=(slides,label)=>`<div class="card hc" id="rot" role="group" aria-roledescription="carrossel" aria-label="${label}"><div class="rtrack">${[...slides,slides[0]].map(x=>`<div class="rs">${x}</div>`).join('')}</div><div class="rdots">${slides.map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>`;
-let rotIdx=0,rotTimer=null,rotX=null;
-const rotN=()=>document.querySelectorAll('#rot .rdots i').length;
-// mostra a lâmina i (0..N, onde N é a cópia da primeira)
-function rotShow(i,anim=true){
-  const tr=$('#rot .rtrack'),N=rotN();if(!tr||!N)return;
-  i=Math.max(0,Math.min(N,i));
-  rotIdx=i;tr.style.transition=anim?'':'none';tr.style.transform=`translateX(${-i*100}%)`;
-  document.querySelectorAll('#rot .rdots i').forEach((d,j)=>d.classList.toggle('on',j===i%N));
-}
-// chegou na cópia da primeira: troca para a primeira de verdade, sem animação (o giro não dá pulo)
-document.addEventListener('transitionend',e=>{if(e.target.matches?.('#rot .rtrack')&&rotIdx===rotN())rotShow(0,false)});
-function rotStep(dir=1){
-  const tr=$('#rot .rtrack'),N=rotN();if(!tr||!N)return;
-  // se ainda estiver na cópia (toque rápido demais), volta antes para a primeira; assim nunca passa do fim e some
-  if(rotIdx>=N){rotShow(0,false);void tr.offsetWidth}
-  if(dir<0&&rotIdx===0){rotShow(N,false);void tr.offsetWidth;return rotShow(N-1)}
-  rotShow(rotIdx+dir);
-}
-function startRot(){clearInterval(rotTimer);rotIdx=0;rotTimer=setInterval(()=>{if(!$('#rot'))return clearInterval(rotTimer);if(!document.hidden)rotStep(1)},3500)}
-// arrastar: conta como um passo só (o toque que vem junto do arrasto é ignorado)
-let rotSwipe=0;
-document.addEventListener('touchstart',e=>{if(e.target.closest('#rot'))rotX=e.touches[0].clientX},{passive:true});
-document.addEventListener('touchend',e=>{
-  if(rotX===null||!e.target.closest('#rot'))return;
-  const dx=e.changedTouches[0].clientX-rotX;rotX=null;
-  if(Math.abs(dx)>35){rotSwipe=Date.now();rotStep(dx<0?1:-1);startRotKeep()}
-},{passive:true});
-function startRotKeep(){const i=rotIdx;startRot();rotIdx=i}
-function moHTML(plays){
-  const pos=i=>`<b class="pos">${String(i+1).padStart(2,'0')}</b>`;
-  if(moView==='artist')return group(plays,p=>p[1]).slice(0,5).map((o,i)=>`<div class="r2"><span>${pos(i)}${artistLink(o.p[1])}</span>${rt('','artist',o.k)}</div>`).join('');
-  if(moView==='song')return group(plays,songKey).slice(0,5).map((o,i)=>`<div class="r2"><span>${pos(i)}<button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${esc(o.p[1])}</span></span>${rt('','song',o.k)}</div>`).join('');
-  // no Início os álbuns também viram lista numerada, igual a Artistas e Músicas (o resto do app continua igual)
-  if(moView==='album')return group(plays,albKey).slice(0,5).map((o,i)=>`<div class="r2"><span>${pos(i)}<button class="lk" data-alb="${esc(o.k)}">${esc(o.p[3])}</button> <span class="mu">${esc(albArt(o.p))}</span></span>${rt('','album',o.k)}</div>`).join('');
-  return '';
-}
 function renderAlbums(plays){
   const q=norm(query);
   const list=sortItems(group(plays,albKey).filter(o=>o.k.includes(q)),{key:o=>o.k,name:o=>o.p[3],n:o=>o.n,keyFn:albKey,id:'a'});
@@ -1185,7 +1207,7 @@ function renderAlbums(plays){
 }
 function renderImport(m){
   m.innerHTML=`<div class="card"><h2 style="margin-top:0">Importar histórico</h2>
-  <p class="mu">O ZIP que o Spotify ou a Apple te mandou, ou os arquivos JSON/CSV de dentro. Importar de novo não duplica.</p>
+  <p class="mu">O ZIP que o Spotify, a Apple ou o SoundCloud te mandou, ou os arquivos JSON/CSV de dentro. Importar de novo não duplica.</p>
   <label class="drop"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Escolher arquivo</span><span class="mu">ZIP, JSON ou CSV</span><input type="file" id="files" class="vh" multiple accept=".zip,.json,.csv"></label></div>
   <div class="card"><h2 style="margin-top:0">Backup</h2>
   <p class="mu">Com o código, seus dados já ficam na nuvem. O backup é uma cópia extra.</p>
@@ -1454,29 +1476,6 @@ async function pick(i){
   if(!addPlay(`m|${t}|${norm(ar)}|${norm(x.trackName)}`,t,ar,x.trackName,al,x.trackTimeMillis,'m'))return msg('Essa já está registrada nesse horário.');
   rebuild();await save('plays');autoCountries();msg(`Adicionada: ${x.trackName}, de ${ar}.`);
 }
-// lista de artistas vinda de uma planilha (primeira coluna da primeira aba)
-async function importArtists(file){
-  try{
-    msg('Lendo a planilha…');
-    const files=await unzip(file);
-    const xml=async re=>{const f=files.find(f=>re.test(f.name));return f?new DOMParser().parseFromString(await (await f.read()).text(),'application/xml'):null};
-    const tags=(el,n)=>[...el.getElementsByTagNameNS('*',n)];
-    const text=el=>tags(el,'t').map(t=>t.textContent).join('');
-    const ss=await xml(/^xl\/sharedStrings\.xml$/),shared=ss?tags(ss,'si').map(text):[];
-    const sheet=await xml(/^xl\/worksheets\/sheet1\.xml$/);
-    if(!sheet)throw new Error('não achei a primeira aba da planilha');
-    let n=0;
-    for(const c of tags(sheet,'c')){
-      if(!/^A\d+$/.test(c.getAttribute('r')))continue;
-      const type=c.getAttribute('t'),v=tags(c,'v')[0]?.textContent??'';
-      const name=(type==='s'?shared[+v]??'':type==='inlineStr'?text(c):v).trim();
-      if(!name||norm(name)==='nome do artista')continue;
-      const k='$'+norm(name);
-      if(!S.artists[k]){S.artists[k]=name;n++}
-    }
-    await save('artists');render();autoCountries();msg(`${n.toLocaleString('pt-BR')} artistas importados.`);
-  }catch(e){console.error(e);msg('Erro na planilha: '+e.message)}
-}
 const heroHTML=(cv,name,kind,k,info)=>`<div class="hero ${kind==='artist'?'rd':''}">${cv}<div style="flex:1;min-width:0"><div class="hd"><h2 style="font-size:24px;color:var(--tx);margin:0">${esc(name)}</h2>${menuBtn(kind,k)}</div>${info}</div></div>`;
 // busca a capa no catálogo da Apple se ainda não temos, e atualiza a foto na tela
 // devolve true (achou), false (não existe no catálogo) ou null (a busca falhou, tentar mais tarde)
@@ -1622,7 +1621,7 @@ function autoCountries(){clearTimeout(cTimer);cTimer=setTimeout(()=>{if(!cJob&&!
 function allNames(){
   const seen=new Set(),out=[];
   const add=n=>{const k=norm(n);if(k&&!seen.has(k)){seen.add(k);out.push(n)}};
-  for(const o of group(ALLX,p=>p[1]))add(o.p[1]);
+  for(const o of group(ALLX,artKey))add(o.p[1]);
   for(const n of Object.values(S.artists))add(n);
   return out;
 }
@@ -1693,18 +1692,6 @@ async function wdQuery(lits,langs){
     return res;
   }
   throw new Error('o Wikidata continua ocupado. O que já foi descoberto está salvo, clique em Descobrir de novo daqui a alguns minutos');
-}
-async function wdByMbid(ids){
-  ids=ids.filter(x=>/^[0-9a-f-]{36}$/.test(x));if(!ids.length)return '';
-  const q=`SELECT ?mb ?cc WHERE { VALUES ?mb { ${ids.map(x=>`"${x}"`).join(' ')} } ?a wdt:P434 ?mb .
-    { ?a wdt:P27 ?c } UNION { ?a wdt:P495 ?c } UNION { ?a wdt:P740/wdt:P17 ?c } UNION { ?a wdt:P19/wdt:P17 ?c } ?c wdt:P297 ?cc . }`;
-  try{
-    const r=await fetch('https://query.wikidata.org/sparql?format=json',{method:'POST',body:new URLSearchParams({query:q})});
-    if(!r.ok)return '';
-    const b=(await r.json()).results.bindings;
-    for(const id of ids){const x=b.find(y=>y.mb.value===id&&okC(y.cc.value));if(x)return x.cc.value}
-  }catch(e){}
-  return '';
 }
 // names: nomes originais; mode 1 = nome como está (en + mul), mode 2 = variações em vários idiomas
 async function wdBatch(names,mode){
@@ -1843,7 +1830,7 @@ function renderArtists(m){
   renderArtistList();
 }
 function renderArtistList(){
-  const count=new Map();for(const p of ALL){const k=norm(p[1]);count.set(k,(count.get(k)||0)+1)}
+  const ix=statIdx('artist'),count={get:k=>ix.get(k)?.n};
   // todos os artistas do diário (os que você ouviu, de qualquer fonte) + os da planilha
   const all=allNames(),q=norm(artistQuery);
   const list=sortItems(all.map(a=>[a,count.get(norm(a))||0]).filter(([a])=>norm(a).includes(q))
@@ -1852,7 +1839,7 @@ function renderArtistList(){
   $('#alist').innerHTML=items(list.slice(0,limit),([a,n])=>artistCard(a,n),artLine,artCd)
     +(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
-/* ---------- favoritos ---------- */
+// nome de um artista, música ou álbum (para as listas)
 function itemName(kind,k){
   const first=ALLX.find(matcher(kind,k));
   return kind==='song'?baseTitle(first?.[2]||k):kind==='album'?(first?.[3]||k):(first?.[1]||S.artists['$'+k]||k);
@@ -1863,7 +1850,7 @@ function itemCover(it){
   if(it.kind==='album')return it.k;
   if(it.kind==='artist')return '@'+it.k;
   const p=ALLX.find(matcher('song',it.k));
-  return p&&p[3]?norm(albKey(p)):it.k;
+  return p&&p[3]?akn(p):it.k;
 }
 // banner = endereço da capa de uma música ou álbum do diário (ou imagem antiga salva no próprio app)
 const okBanner=b=>/^https:\/\/[^'"()\s]+$/.test(b||'')||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b||'');
@@ -1903,7 +1890,7 @@ function bannerSearch(q){
   const out=[],seen=new Set(),add=(k,name,sub,term)=>{if(k&&!seen.has(k)&&!(S.covers[k]&&seen.has(S.covers[k]))){seen.add(k);if(S.covers[k])seen.add(S.covers[k]);out.push({k,name,sub,term})}};
   for(const o of group(ALLX,albKey))if(norm(o.p[3]).includes(q)||norm(albArt(o.p)).includes(q))add(o.k,o.p[3],albArt(o.p),albArt(o.p)+' '+o.p[3]);
   for(const o of group(ALLX,songKey))if(norm(baseTitle(o.p[2])).includes(q)||norm(o.p[1]).includes(q)){
-    const p=o.p,k=p[3]?norm(albKey(p)):o.k;add(k,baseTitle(p[2]),p[1]+(p[3]?' · '+p[3]:''),p[3]?p[1]+' '+p[3]:p[1]+' '+baseTitle(p[2]))}
+    const p=o.p,k=p[3]?akn(p):o.k;add(k,baseTitle(p[2]),p[1]+(p[3]?' · '+p[3]:''),p[3]?p[1]+' '+p[3]:p[1]+' '+baseTitle(p[2]))}
   return out.slice(0,15);
 }
 function renderBnRes(){
@@ -1941,15 +1928,6 @@ function updBnPrev(){
   f.querySelector('[data-bnopen]').textContent=on?'Trocar banner':'Escolher banner';
   $('#bnhint').hidden=on;
 }
-// banner: recorta no meio em 3:1 e reduz, para não pesar na sincronização
-function loadImg(file){return new Promise((ok,fail)=>{const u=URL.createObjectURL(file),i=new Image();
-  i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);fail(new Error('Não consegui abrir essa imagem.'))};i.src=u})}
-async function makeBanner(file){
-  const i=await loadImg(file),W=1200,H=400,c=document.createElement('canvas');c.width=W;c.height=H;
-  const r=Math.max(W/i.naturalWidth,H/i.naturalHeight),w=i.naturalWidth*r,h=i.naturalHeight*r;
-  c.getContext('2d').drawImage(i,(W-w)/2,(H-h)/2,w,h);
-  return c.toDataURL('image/jpeg',0.78);
-}
 async function saveList(f){
   const name=f.ln.value.trim();if(!name)return msg('Dê um nome para a lista.');
   const id=listEdit==='new'?'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6):listEdit;
@@ -1973,10 +1951,10 @@ let listQuery='';
 function listSearch(q){
   q=norm(q);if(!q)return [];
   const ar=[],al=[],so=[];
-  for(const o of group(ALLX,p=>p[1]))if(o.k.includes(q))ar.push({kind:'artist',k:o.k,name:o.p[1],sub:'Artista',cv:'@'+o.k});
+  for(const o of group(ALLX,artKey))if(o.k.includes(q))ar.push({kind:'artist',k:o.k,name:o.p[1],sub:'Artista',cv:'@'+o.k});
   for(const o of group(ALLX,albKey))if(norm(o.p[3]).includes(q)||norm(albArt(o.p)).includes(q))al.push({kind:'album',k:o.k,name:o.p[3],sub:'Álbum · '+albArt(o.p),cv:o.k});
   for(const o of group(ALLX,songKey))if(norm(baseTitle(o.p[2])).includes(q)||norm(o.p[1]).includes(q))
-    so.push({kind:'song',k:o.k,name:baseTitle(o.p[2]),sub:'Música · '+o.p[1],cv:o.p[3]?norm(albKey(o.p)):o.k});
+    so.push({kind:'song',k:o.k,name:baseTitle(o.p[2]),sub:'Música · '+o.p[1],cv:o.p[3]?akn(o.p):o.k});
   return [...ar.slice(0,5),...al.slice(0,5),...so.slice(0,10)];
 }
 function renderLres(){
@@ -2031,10 +2009,9 @@ const pct=(v,t)=>t?Math.round(v/t*1000)/10:0;
 // minutos em texto: 45 min · 3 h 20 min · 1.234 h
 function hm(min){min=Math.round(min);if(min<60)return num(min)+' min';const h=Math.floor(min/60),m=min%60;return h>=100?num(h)+' h':`${h} h${m?' '+m+' min':''}`}
 // cada play com a duração (os sem duração usam a da mesma música vinda de outro registro)
-function withDur(list){const dm=durMap();return list.map(p=>({t:p[0],p,min:(p[4]||dm.get(norm(songKey(p)))||0)/6e4}))}
+function withDur(list){const dm=durMap();return list.map(p=>({t:p[0],p,min:(p[4]||dm.get(skn(p))||0)/6e4}))}
 const mval=(x,metric=gMetric)=>metric==='t'?x.min:1;
 const fmtV=(v,metric=gMetric)=>metric==='t'?hm(v):num(Math.round(v))+(Math.round(v)===1?' play':' plays');
-const shade=f=>`rgba(242,242,242,${(0.1+0.9*Math.pow(Math.max(0,Math.min(1,f)),0.7)).toFixed(3)})`;
 
 // barras: valores, rótulos embaixo e o texto que aparece ao tocar/passar o mouse
 function barsHTML(vals,labels,tips,{h=160,timeline=false}={}){
@@ -2067,28 +2044,6 @@ function dayStats(day,first,last){
   const span=Math.max(1,Math.round((pday(dkey(last))-pday(dkey(first)))/864e5)+1);
   const endD=bestEnd?pday(bestEnd):null,startD=endD?new Date(endD.getFullYear(),endD.getMonth(),endD.getDate()-best+1):null;
   return {days:keys.length,span,streak:best,streakFrom:startD,streakTo:endD,rec};
-}
-// calendário de um ano (como o do GitHub): uma coluna por semana, uma linha por dia
-function calHTML(y,day){
-  const start=new Date(y,0,1),cells=[],months=[];let max=0;
-  for(const [k,o] of day)if(k.startsWith(y+'-'))max=Math.max(max,gMetric==='t'?o.m:o.n);
-  for(let i=0;i<start.getDay();i++)cells.push('<i class="e"></i>');
-  for(let d=new Date(start);d.getFullYear()===y;d.setDate(d.getDate()+1)){
-    const o=day.get(dkey(d)),x=o?(gMetric==='t'?o.m:o.n):0;
-    if(d.getDate()===1)months.push([Math.floor(cells.length/7),MO[d.getMonth()]]);
-    cells.push(`<i style="${x?`background:${shade(x/(max||1))}`:''}" data-tip="${esc(`${WDL[d.getDay()]}, ${dlong(d)}: ${x?fmtV(x):'nada'}`)}"></i>`);
-  }
-  const cols=Math.ceil(cells.length/7);
-  return `<div class="scrollx"><div class="calw" style="width:${cols*15}px"><div class="calm">${months.map(([c,l])=>`<span style="left:${c*15}px">${l}</span>`).join('')}</div>
-    <div class="cal">${cells.join('')}</div></div></div>
-    <div class="leg mu">menos ${[0.05,0.25,0.5,0.75,1].map(f=>`<i style="background:${shade(f)}"></i>`).join('')} mais</div>`;
-}
-// mapa de calor: dia da semana × hora
-function heatHTML(HW){
-  const max=Math.max(1,...HW.flat());
-  const head=`<span></span>${Array.from({length:24},(_,h)=>`<span>${h%3?'':h+'h'}</span>`).join('')}`;
-  const rows=WORD.map(w=>`<span class="hl">${WD[w]}</span>${HW[w].map((v,h)=>`<i style="${v?`background:${shade(v/max)}`:''}" data-tip="${esc(`${WDL[w]}, ${h}h–${(h+1)%24}h: ${fmtV(v)}`)}"></i>`).join('')}`).join('');
-  return `<div class="hm">${head}${rows}</div>`;
 }
 
 function renderCharts(m){
@@ -2135,7 +2090,6 @@ function renderCharts(m){
   const byYear=!gYear&&ys.length>1?chartCard('Por ano','',
     barsHTML(ys.map(y=>A.yr.get(y)),ys.map(y=>ys.length>6?"'"+String(y).slice(2):String(y)),ys.map(y=>`${y}: ${fmtV(A.yr.get(y))} (${pct(A.yr.get(y),tot)}%)`),{h:140}),
     `Ano com mais música: ${ys.reduce((a,b)=>A.yr.get(b)>A.yr.get(a)?b:a)}`):'';
-  const calY=+(gYear||years[0]);
   m.innerHTML=head+painel+kpis+timeline+byYear+`<div class="cols2">${hours}${week}</div>`+monthYr+carHTML(gYear)+
     '<p class="mu gfoot">Os horários do histórico diário da Apple são aproximados: a Apple agrupa as reproduções por hora.</p>';
 }
@@ -2155,13 +2109,13 @@ function carHTML(y){
 }
 
 // ---------- Relatório e Retrospectiva (mensal, anual ou período livre) ----------
-// o mês vai de 00:01 do dia 1 até 23:59 do último dia; o ano, de 00:01 de 1º de janeiro até 23:59 de 31 de dezembro
+// o mês vai de 00:00 do dia 1 até 23:59:59 do último dia; o ano, de 00:00 de 1º de janeiro até 23:59:59 de 31 de dezembro (sem buraco na virada)
 let rMode='mes',rMonth='',rYear='';
 let fsCache=null,fsLen=-1;
 function firstSeen(){ // primeira vez de cada artista, música e álbum (ALL está do mais novo para o mais antigo)
   if(fsLen===ALL.length&&fsCache)return fsCache;
   const art=new Map(),so=new Map(),al=new Map();
-  for(const p of ALL){art.set(norm(p[1]),p[0]);so.set(norm(songKey(p)),p[0]);const ak=albKey(p);if(ak)al.set(norm(ak),p[0])}
+  for(const p of ALL){art.set(norm(p[1]),p[0]);so.set(skn(p),p[0]);const ak=albKey(p);if(ak)al.set(norm(ak),p[0])}
   fsCache={art,so,al};fsLen=ALL.length;return fsCache;
 }
 function rangeOf(preset){
@@ -2178,13 +2132,13 @@ function monthsWithData(){const s=new Set();for(const p of ALL){const d=new Date
 const hhmm=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 function rBounds(){
   if(rMode==='mes'){const y=+rMonth.slice(0,4),mo=+rMonth.slice(5)-1;
-    return {a:new Date(y,mo,1,0,1).getTime(),b:new Date(y,mo+1,0,23,59,59,999).getTime(),pa:new Date(y,mo-1,1,0,1).getTime(),pb:new Date(y,mo,0,23,59,59,999).getTime(),
+    return {a:new Date(y,mo,1).getTime(),b:new Date(y,mo+1,0,23,59,59,999).getTime(),pa:new Date(y,mo-1,1).getTime(),pb:new Date(y,mo,0,23,59,59,999).getTime(),
       title:`Retrospectiva de ${MOL[mo]} de ${y}`,prev:`${MOL[(mo+11)%12]}`,days:new Date(y,mo+1,0).getDate(),unit:'dia',y,mo}}
   if(rMode==='ano'){const y=+rYear;
-    return {a:new Date(y,0,1,0,1).getTime(),b:new Date(y,11,31,23,59,59,999).getTime(),pa:new Date(y-1,0,1,0,1).getTime(),pb:new Date(y-1,11,31,23,59,59,999).getTime(),
+    return {a:new Date(y,0,1).getTime(),b:new Date(y,11,31,23,59,59,999).getTime(),pa:new Date(y-1,0,1).getTime(),pb:new Date(y-1,11,31,23,59,59,999).getTime(),
       title:`Retrospectiva de ${y}`,prev:String(y-1),days:Math.round((new Date(y+1,0,1)-new Date(y,0,1))/864e5),unit:'mes',y}}
   const A=pday(rFrom),B=pday(rTo),span=Math.round((B-A)/864e5)+1;
-  const a=new Date(A.getFullYear(),A.getMonth(),A.getDate(),0,1).getTime(),b=new Date(B.getFullYear(),B.getMonth(),B.getDate(),23,59,59,999).getTime();
+  const a=new Date(A.getFullYear(),A.getMonth(),A.getDate()).getTime(),b=new Date(B.getFullYear(),B.getMonth(),B.getDate(),23,59,59,999).getTime();
   return {a,b,pa:a-span*864e5,pb:a-1,title:`${dlong(A)} – ${dlong(B)}`,prev:`os ${num(span)} dias anteriores`,days:span,unit:'livre'};
 }
 function renderReport(m){
@@ -2205,7 +2159,7 @@ function renderReport(m){
 // gênero de um play: o da biblioteca; senão, o que a Apple informou junto com a capa
 // nomes dos gêneros da Apple em português
 const GPT={'Alternative':'Alternativa','Brazilian':'Brasileira','Hip-Hop/Rap':'Hip-hop/Rap','R&B/Soul':'R&B/Soul','Electronic':'Eletrônica','Dance':'Dance','Rock':'Rock','Pop':'Pop','Singer/Songwriter':'Cantor e compositor','Latin':'Latina','Latino':'Latina','Soundtrack':'Trilha sonora','Classical':'Clássica','Christian & Gospel':'Gospel','Christian':'Gospel','Gospel':'Gospel','Jazz':'Jazz','Reggae':'Reggae','Country':'Country','Blues':'Blues','Folk':'Folk','World':'Música do mundo','Children\'s Music':'Infantil','Indie Pop':'Indie pop','K-Pop':'K-pop','Metal':'Metal','Hard Rock':'Hard rock','Punk':'Punk','House':'House','Techno':'Techno','Funk':'Funk','Soul':'Soul','Samba':'Samba','Sertanejo':'Sertanejo','Pagode':'Pagode','Axé':'Axé','Forró':'Forró','Bossa Nova':'Bossa nova','MPB':'MPB','Funk Brasileiro':'Funk brasileiro','Música Popular Brasileira':'MPB','Instrumental':'Instrumental','Easy Listening':'Easy listening','Vocal':'Vocal','Comedy':'Comédia','Holiday':'Festas','New Age':'New age','Fitness & Workout':'Fitness','Música Mexicana':'Música mexicana','Urbano latino':'Urbano latino','Afrobeats':'Afrobeats','Lo-Fi':'Lo-fi'};
-function genreOf(p){const g=G.get(norm(p[1]+'|'+p[2]))||S.genre[p[3]?norm(albKey(p)):norm(songKey(p))]||'';return g==='-'?'':(GPT[g]||g)}
+function genreOf(p){const g=G.get(norm(p[1]+'|'+p[2]))||S.genre[p[3]?akn(p):skn(p)]||'';return g==='-'?'':(GPT[g]||g)}
 // gêneros largos (para achar o "nanogênero", o mais específico)
 const GBROAD=new Set(['pop','música pop','pop music','rock','rock music','música rock','hip hop','hip-hop','hip hop music','música hip hop','rap','r&b','rhythm and blues','contemporary r&b','r&b contemporâneo','soul','soul music','música soul','funk','electronic music','música eletrônica','electronic','eletrônica','dance','dance music','jazz','country','country music','sertanejo','música sertaneja','mpb','música popular brasileira','reggae','indie','indie music','alternative rock','rock alternativo','pop rock','singer-songwriter','cantautor','folk','folk music','blues','latin music','música latina','world music','trap','trap music','dance-pop','pop rap','electropop','teen pop','alternative','alternative music','música alternativa','pop latino','latin pop','soundtrack','trilha sonora','classical music','música clássica','gospel','gospel music','música gospel','instrumental','experimental music','música experimental']);
 let gfBusy=false,agBusy=false;const gfTried=new Set(),agTried=new Set();
@@ -2247,8 +2201,8 @@ function reportBody(){
   const S2=dayStats(A.day,new Date(R.a),new Date(R.b));
   // tempo por música, artista e álbum no período
   const time=new Map(),add=(k,v)=>time.set(k,(time.get(k)||0)+v);
-  for(const x of list){add('s'+norm(songKey(x.p)),x.min);add('a'+norm(x.p[1]),x.min);const ak=albKey(x.p);if(ak)add('l'+norm(ak),x.min)}
-  const songs=group(ps,songKey),arts=group(ps,p=>p[1]),albs=group(ps,albKey);
+  for(const x of list){add('s'+skn(x.p),x.min);add('a'+norm(x.p[1]),x.min);const ak=albKey(x.p);if(ak)add('l'+norm(ak),x.min)}
+  const songs=group(ps,songKey),arts=group(ps,artKey),albs=group(ps,albKey);
   const fs=firstSeen(),isNew=(m,k)=>{const f=m.get(k);return f>=R.a&&f<=R.b};
   const newSongs=songs.filter(o=>isNew(fs.so,o.k)),newArts=arts.filter(o=>isNew(fs.art,o.k)),newAlbs=albs.filter(o=>isNew(fs.al,o.k));
   const row=(i,main,sub,n,t)=>`<div class="r2"><span><b class="pos">${i+1}</b>${main}${sub?` <span class="mu">${sub}</span>`:''}</span><span class="mu rv">${num(n)}× · ${hm(t)}</span></div>`;
@@ -2258,7 +2212,7 @@ function reportBody(){
 
   // ----- gêneros (Apple) e nanogêneros (Wikidata, pelos artistas) -----
   const gt=new Map();let known=0;const needG=[];
-  for(const x of list){const g=genreOf(x.p),v=mval(x);if(g){gt.set(g,(gt.get(g)||0)+v);known+=v}else needG.push(x.p[3]?norm(albKey(x.p)):norm(songKey(x.p)))}
+  for(const x of list){const g=genreOf(x.p),v=mval(x);if(g){gt.set(g,(gt.get(g)||0)+v);known+=v}else needG.push(x.p[3]?akn(x.p):skn(x.p))}
   if(needG.length)genreFill(needG);
   const gRows=[...gt].sort((a,b)=>b[1]-a[1]).slice(0,6);
   const topA=arts.slice(0,40),needA=topA.filter(o=>!(o.k in S.agen)).map(o=>o.p[1]);
@@ -2300,7 +2254,7 @@ function reportBody(){
 
   // ----- primeira e última (com hora) -----
   const firstP=ps.at(-1),lastP=ps[0];
-  const fl=(lbl,p)=>`<div class="fl"><span class="mu">${lbl}</span><div class="flm">${cover(p[3]?norm(albKey(p)):norm(songKey(p)),baseTitle(p[2]))}<div><button class="lk" data-song="${esc(norm(songKey(p)))}">${esc(baseTitle(p[2]))}</button><div class="mu">${esc(p[1])}</div><div class="mu">${fmtDT(p[0])}</div></div></div></div>`;
+  const fl=(lbl,p)=>`<div class="fl"><span class="mu">${lbl}</span><div class="flm">${cover(p[3]?akn(p):skn(p),baseTitle(p[2]))}<div><button class="lk" data-song="${esc(skn(p))}">${esc(baseTitle(p[2]))}</button><div class="mu">${esc(p[1])}</div><div class="mu">${fmtDT(p[0])}</div></div></div></div>`;
   const pername=R.unit==='mes'?'do ano':R.unit==='dia'?'do mês':'do período';
 
   return head+
@@ -2355,8 +2309,7 @@ function openMenu(btn){
   menuTarget={kind:btn.dataset.menu,k:btn.dataset.k};menuOwner=btn;
   const m=document.createElement('div');m.id='pop';
   // no topo do menu: quantas vezes você ouviu e por quanto tempo (todas as datas)
-  const test=matcher(menuTarget.kind,menuTarget.k),dm=durMap();let n=0,ms=0;
-  for(const p of ALL)if(test(p)){n++;ms+=p[4]||dm.get(norm(songKey(p)))||0}
+  const {n=0,ms=0}=statIdx(menuTarget.kind).get(menuTarget.k)||{};
   const mins=Math.round(ms/6e4),tempo=!ms?'':mins<60?` · ${num(mins)} min`:` · ${num(Math.floor(mins/60))} h ${mins%60} min`;
   m.innerHTML=`<div class="info">${n?`<b>${num(n)}</b> ${n>1?'plays':'play'}${tempo}`:'Nenhum play'}</div><button type="button" data-act="lists" class="ls">＋ Adicionar a uma lista</button><button type="button" data-act="cover" class="ls">▣ Trocar capa</button><button type="button" data-act="del">✕ Excluir</button>`;
   document.body.append(m);
@@ -2373,7 +2326,15 @@ addEventListener('keydown',e=>{
 addEventListener('scroll',closeMenu,{passive:true});
 addEventListener('resize',closeMenu);
 // exclui música, álbum ou artista e lembra disso, para a importação não trazer de volta
-const matcher=(kind,k)=>({song:p=>norm(songKey(p))===k,album:p=>norm(albKey(p))===k,artist:p=>norm(p[1])===k}[kind]);
+const matcher=(kind,k)=>({song:p=>skn(p)===k,album:p=>akn(p)===k,artist:p=>norm(p[1])===k}[kind]);
+// plays e tempo de cada música, álbum ou artista (todas as datas), guardados até o próximo rebuild()
+function statIdx(kind){
+  let m=SIDX.get(kind);if(m)return m;
+  m=new Map();SIDX.set(kind,m);const dm=durMap();
+  const kf=kind==='song'?skn:kind==='album'?akn:p=>norm(p[1]);
+  for(const p of ALL){const k=kf(p);if(!k)continue;let o=m.get(k);if(!o)m.set(k,o={n:0,ms:0});o.n++;o.ms+=p[4]||dm.get(skn(p))||0}
+  return m;
+}
 async function deleteItem(kind,k){
   const test=matcher(kind,k);
   const hits=Object.entries(S.plays).filter(([,p])=>test(p)),n=hits.length;
@@ -2398,7 +2359,12 @@ const VER_P=/\b(re-?mix|rmx|mix|edit|re-?edit|vers[aã]o|version|vip|live|ao viv
 // participação no começo do parêntese: (part. Fulano), (com Fulano), (with Fulano)
 const VER_F=/^\s*(part\.|participa[cç][aã]o|com|with)\s/i;
 const VER_D=/\b(re-?mix|rmx|mix|edit|re-?edit|vers[aã]o|version|vip|live|ao vivo|ac[uú]stic[oa]|acoustic|unplugged|remaster(ed)?|remasterizad[oa]|instrumental|extended|radio edit|bootleg|rework|refix|sped up|slowed)\b/i;
+const BT=new Map();
 function baseTitle(t){
+  const key=String(t??'');let r=BT.get(key);if(r!==undefined)return r;
+  r=baseTitle0(key);if(BT.size>200000)BT.clear();BT.set(key,r);return r;
+}
+function baseTitle0(t){
   const orig=String(t||'').trim();let s=orig,prev;
   do{prev=s;
     s=s.replace(/\s*[\(\[]([^\(\)\[\]]*)[\)\]]\s*$/,(m,x)=>VER_P.test(x)||VER_F.test(x)?'':m);
@@ -2417,14 +2383,9 @@ function durHTML(min){
   if(!parts.length)return '<div class="dur"><span><b>&lt;1</b><i class="un">h</i></span></div>';
   return '<div class="dur">'+parts.map(([n,u])=>`<span><b>${num(n)}</b><i class="un">${u}</i></span>`).join('')+'</div>';
 }
-function durHTMLlong(min){
-  min=Math.round(min);const days=Math.floor(min/1440);
-  const parts=[[Math.floor(days/365),'ano','anos'],[Math.floor(days%365/30),'mês','meses'],[days%365%30,'dia','dias'],[Math.floor(min%1440/60),'hora','horas'],[min%60,'minuto','minutos']].filter(x=>x[0]);
-  if(!parts.length)return '<div class="dur"><span><b>0</b>minutos</span></div>';
-  return '<div class="dur">'+parts.map(([n,a,b])=>`<span><b>${num(n)}</b>${n>1?b:a}</span>`).join('')+'</div>';
-}
 const artistLink=a=>`<button class="lk" data-art="${esc(norm(a))}">${esc(a)}</button>`;
-function durMap(){const m=new Map();for(const p of ALLX)if(p[4]){const k=norm(songKey(p));m.set(k,Math.max(p[4],m.get(k)||0))}return m}
+// maior duração conhecida de cada música (para os plays que vieram sem duração); guardado até o próximo rebuild()
+function durMap(){if(DUR)return DUR;const m=new Map();for(const p of ALLX)if(p[4]){const k=skn(p);m.set(k,Math.max(p[4],m.get(k)||0))}return DUR=m}
 // tempo total em texto curto (1a 4m 6d 12h), igual ao resto do app
 function totalDur(list){const dm=durMap(),t=list.reduce((s,o)=>s+(dm.get(o.k)||0),0);return t?' · '+durHTML(t/6e4).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().replace(/(\d) (\w)/g,'$1$2'):''}
 const parseTime=s=>{const a=String(s||'').trim().replace(/[,.]/g,':').split(':').map(Number);return a.some(n=>!(n>=0))?0:a.reduce((t,n)=>t*60+n,0)*1000};
@@ -2433,7 +2394,7 @@ const albumCards=list=>`<div class="grid">${list.map(o=>albumCard(o.k,albArt(o.p
 function renderFind(m){
   if(!term){m.innerHTML='<div class="mu">Digite para procurar no seu diário.</div>';return}
   const q=norm(term),has=i=>o=>norm(o.p[i]).includes(q);
-  const ar=group(ALLX,p=>p[1]).filter(has(1)),so=group(ALLX,songKey).filter(has(2)),al=group(ALLX,albKey).filter(has(3));
+  const ar=group(ALLX,artKey).filter(has(1)),so=group(ALLX,songKey).filter(has(2)),al=group(ALLX,albKey).filter(has(3));
   if(!ar.length&&!so.length&&!al.length){
     m.innerHTML=`<div class="card">Nada com “${esc(term)}” no seu diário.${Object.keys(S.artists).some(k=>k.includes(q))?'<div class="mu">Mas há um nome parecido na sua planilha de artistas.</div>':''}</div>`;return}
   m.innerHTML=(ar.length?`<h2>Artistas (${num(ar.length)})</h2>${ar.slice(0,10).map(o=>`<div class="row">${artistLink(o.p[1])}${rt(num(o.n)+'×','artist',o.k)}</div>`).join('')}`:'')
@@ -2458,20 +2419,17 @@ function renderArtist(m){
 }
 function statsHTML(plays,all=plays){
   // sem duração (registro manual): usa a da mesma música vinda de outro registro
-  const dur=new Map();
-  for(const p of ALLX)if(p[4])dur.set(norm(songKey(p)),Math.max(p[4],dur.get(norm(songKey(p)))||0));
+  const dur=durMap();
   let ms=0,unknown=0;
-  for(const p of plays){const d=p[4]||dur.get(norm(songKey(p)));if(d)ms+=d;else unknown++}
-  const min=Math.round(ms/6e4),days=Math.floor(min/1440),y=Math.floor(days/365),mo=Math.floor(days%365/30),d=days%365%30,h=Math.floor(min%1440/60);
-  const long=[[y,'ano','anos'],[mo,'mês','meses'],[d,'dia','dias'],[h,'hora','horas']].filter(x=>x[0]).map(([n,a,b])=>`${n} ${n>1?b:a}`).join(', ')||'menos de 1 hora';
-  const card=(n,label)=>`<div class="card"><b>${num(n)}</b>${label}</div>`;
-  return statBlock([],[['Tempo',durTxt(min)],['Plays',num(plays.length)],['Músicas',num(group(all,songKey).length)],['Álbuns',num(group(all,albKey).length)],['Artistas',num(group(all,p=>p[1]).length)]])
+  for(const p of plays){const d=p[4]||dur.get(skn(p));if(d)ms+=d;else unknown++}
+  const min=Math.round(ms/6e4);
+  return statBlock([],[['Tempo',durTxt(min)],['Plays',num(plays.length)],['Músicas',num(group(all,songKey).length)],['Álbuns',num(group(all,albKey).length)],['Artistas',num(group(all,artKey).length)]])
   +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Corrija logo abaixo.</p>`:'')+`
   ${unknown?noDurHTML(plays,dur):''}`;
 }
 // músicas sem duração: lista com um campo para digitar (ex.: 3:45)
 function noDurHTML(plays,dur){
-  const list=group(plays.filter(p=>!p[4]&&!dur.get(norm(songKey(p)))),songKey);
+  const list=group(plays.filter(p=>!p[4]&&!dur.get(skn(p))),songKey);
   return det('nodur',`Músicas sem duração (${num(list.length)})`,
     '<p class="mu">Digite a duração de cada uma (ex.: 3:45) e toque em Salvar.</p>'+
     list.map(o=>`<form class="row durform" data-k="${esc(o.k)}"><span style="flex:1;min-width:0">${esc(baseTitle(o.p[2]))} <span class="mu">${esc(o.p[1])} · ${num(o.n)}×</span></span>
@@ -2481,7 +2439,7 @@ async function setDuration(k,v){
   const ms=parseTime(v);
   if(!ms)return msg('Duração inválida. Use minutos:segundos, por exemplo 3:45.');
   let n=0;
-  for(const p of Object.values(S.plays))if(!p[4]&&norm(songKey(p))===k){p[4]=ms;n++}
+  for(const p of Object.values(S.plays))if(!p[4]&&skn(p)===k){p[4]=ms;n++}
   if(!n)return;
   rebuild();await save('plays');render();msg(`Duração salva: ${fmtTime(ms)}.`);
 }
@@ -2491,10 +2449,8 @@ const det=(id,title,body,def=false)=>`<details data-sec="${id}" ${(OPEN[id]??def
 // estatísticas só do artista
 function artistStats(plays,songs,albums){
   const dm=durMap();let ms=0,unknown=0;
-  for(const p of plays){const d=p[4]||dm.get(norm(songKey(p)));if(d)ms+=d;else unknown++}
+  for(const p of plays){const d=p[4]||dm.get(skn(p));if(d)ms+=d;else unknown++}
   const min=Math.round(ms/6e4);
-  // três quadros iguais lado a lado (sem buraco) e o tempo ocupando a linha toda
-  const card=(n,l)=>`<div class="card"><b>${num(n)}</b>${l}</div>`;
   return statBlock([],[['Plays',num(plays.length)],['Tempo',durTxt(min)],['Músicas',num(songs.length)],['Álbuns',num(albums.length)]])
   +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Dá para corrigir na aba Gráficos.</p>`:'')+`
   <div class="mu">Primeira vez em ${date(plays.at(-1)[0])} · última em ${date(plays[0][0])}</div>`;
@@ -2528,17 +2484,17 @@ async function addAlbum(x,t){
   msg(n?`Álbum adicionado: ${al} (${n} ${n>1?'músicas':'item'}).`:'Esse álbum já está registrado nesse horário.');
 }
 function renderAlbum(m){
-  const plays=ALLX.filter(p=>norm(albKey(p))===album);
+  const plays=ALLX.filter(p=>akn(p)===album);
   if(!plays.length){album='';return render()}
   m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(album,plays[0][3]),plays[0][3],'album',album,`<div class="mu">${artistLink(albArt(plays[0]))}${totalDur(group(plays,songKey))}</div>`)}
   ${det('sg','Músicas',songRows(group(plays,songKey)))}`;
   ensureCover(album,albArt(plays[0])+' '+plays[0][3]);
 }
 function renderSong(m){
-  const plays=ALLX.filter(p=>norm(songKey(p))===song);
+  const plays=ALLX.filter(p=>skn(p)===song);
   if(!plays.length){song='';return render()}
   const p0=plays[0],pa=plays.find(p=>p[3]),al=pa?.[3]||'',name=baseTitle(p0[2]);
-  let ck=al?norm(albKey(pa)):song;
+  let ck=al?akn(pa):song;
   if(!al&&!S.covers[ck])ck=plays.map(p=>norm(p[1]+'|'+p[2])).find(k=>S.covers[k])||ck;
   const vers=group(plays,p=>p[2]);
   const dur=Math.max(...plays.map(p=>p[4]||0));
@@ -2548,7 +2504,6 @@ function renderSong(m){
 document.addEventListener('toggle',e=>{if(e.target.dataset?.sec)OPEN[e.target.dataset.sec]=e.target.open},true);
 document.addEventListener('click',async e=>{
   const pk=e.target.closest('#lock [data-pk]');if(pk)return pinKey(pk.dataset.pk);
-  if(e.target.closest('#rot')){if(Date.now()-rotSwipe>500){rotStep(1);startRotKeep()}return}
   if(e.target.closest('#lock'))return;
   // tocar em qualquer lugar da linha (fora do ⋮ e de outros botões) abre a página do item, igual à setinha
   {const row=e.target.closest('.row,.r2');
@@ -2566,17 +2521,13 @@ document.addEventListener('click',async e=>{
   const mb=e.target.closest('[data-menu]'),again=mb&&mb===menuOwner&&$('#pop');
   closeMenu();
   if(mb){if(!again)openMenu(mb);return}
-  const t=e.target.closest('[data-tab],[data-search],[data-alb],[data-more],[data-backup],[data-pick],[data-art],[data-song],[data-back],[data-findc],[data-stopc],[data-exportu],[data-lookup],[data-lock],[data-syncnow],[data-logout],[data-hv],[data-list],[data-newlist],[data-editlist],[data-dellist],[data-cancelist],[data-unlist],[data-bnrm],[data-bnopen],[data-bnk],[data-mo],[data-lk]');if(!t)return;
+  const t=e.target.closest('[data-tab],[data-alb],[data-more],[data-backup],[data-pick],[data-art],[data-song],[data-back],[data-findc],[data-stopc],[data-exportu],[data-lookup],[data-lock],[data-syncnow],[data-logout],[data-list],[data-newlist],[data-editlist],[data-dellist],[data-cancelist],[data-unlist],[data-bnrm],[data-bnopen],[data-bnk],[data-lk]');if(!t)return;
   const d=t.dataset;
-  if('hv' in d){homeView=d.hv;listId=listEdit='';bannerDraft=pendingAdd=null;msg('');return render()}
   if(d.list){listQuery='';listId=d.list;render();scrollTo(0,0);return}
   if('newlist' in d){listEdit='new';bannerDraft=null;bposDraft=null;pendingAdd=null;return render()}
   if('editlist' in d){listEdit=listId;bannerDraft=null;bposDraft=null;return render()}
   if('cancelist' in d){listEdit='';bannerDraft=null;bposDraft=null;pendingAdd=null;return render()}
   if(d.lk){return addToList(listId,{kind:d.lkind,k:d.lk})}
-  if(d.mo){moView=d.mo;
-    document.querySelectorAll('[data-mo]').forEach(b=>b.classList.toggle('on',b.dataset.mo===moView));
-    $('#molist').innerHTML=moHTML(ALL);return}
   if('bnrm' in d){bannerDraft='';bposDraft=null;return updBnPrev()}
   if('bnopen' in d){const g=$('#bnsearch');g.hidden=!g.hidden;if(!g.hidden)$('#bnq').focus();return}
   if(d.bnk){let u=S.covers[d.bnk]==='none'?'':S.covers[d.bnk];
@@ -2591,9 +2542,7 @@ document.addEventListener('click',async e=>{
   if('logout' in d){
     if(!confirm('Sair deste aparelho? Seus dados continuam na nuvem, e o código abre tudo de novo.'))return;
     setSess(null);shadow=null;sSet('');try{localStorage.removeItem('mbx-lock')}catch(x){}showLock();return}
-  if('search' in d){const i=$('#find-all');
-    if(i.hidden){i.hidden=false;i.focus()}else{i.hidden=true;i.value='';term='';album=artist=song='';render()}}
-  else if('exportu' in d){
+  if('exportu' in d){
     const names=allNames().filter(noCountry);
     saveFile('paises-para-importar.txt',new Blob([names.map(n=>n+'|').join('\n')],{type:'text/plain'}));msg(`${num(names.length)} artistas exportados.`)}
   else if('findc' in d){cPaused=false;cStop=false;findCountries();drawMap()}
@@ -2636,9 +2585,7 @@ document.addEventListener('change',async e=>{
    }catch(err){console.error(err);msg('Erro ao importar países: '+err.message)}
    return}
   if(t.dataset.setc&&t.value){S.countries[t.dataset.setc]=t.value;await save('countries');drawMap();return}
-  if(t.id==='xlsx'&&t.files[0]){await importArtists(t.files[0]);t.value=''}
   if(t.id==='files'){await importFiles([...t.files]);t.value=''}
-  if(t.id==='year'){year=t.value;limit=60;render()}
   if(t.id==='restore'){
     try{const j=JSON.parse(await t.files[0].text());
       if(!j.plays)throw new Error('não é um backup deste app');
