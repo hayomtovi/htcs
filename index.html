@@ -359,6 +359,14 @@ a{color:var(--ac)}
 .sx dt{font:10px var(--mono);color:var(--mu);text-transform:uppercase}
 .sx dd{margin:2px 0 0;font:700 22px/1.15 var(--disp);color:var(--tx);white-space:nowrap}
 .sx+p.mu{margin:10px 0 0;font-size:13px}
+@media (max-width:600px){
+.sx{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:2px}
+.sx>div.wide{grid-column:1/-1}
+.sx>div:not(.full)+div:not(.full){padding-left:0}
+.sx>div:not(.full)+div:not(.full)::before{display:none}
+.sx>div.rc{padding-left:14px!important}
+.sx>div.rc::before{display:block!important}
+}
 .nums b,.card>b,.nums .dur b,.dur b,.facts b,.gbig b,#peek .pn b,.pos{font-family:var(--disp)!important;font-weight:700!important;color:var(--tx)}
 .dur b{font-size:22px}.dur .un{font-family:var(--mono);font-size:10px;color:var(--mu)}
 .rhero .dur b{font-size:22px}
@@ -1036,7 +1044,9 @@ function durTxt(min){
   return parts.length?parts.map(([n,u])=>num(n)+u).join(' '):'&lt;1H';
 }
 // bloco de números: uma linha cheia opcional (tempo) e as células lado a lado
-const statBlock=(full,cells)=>`<dl class="sx" style="--n:${cells.length}">${full.map(([l,v])=>`<div class="full"><dt>${l}</dt><dd>${v}</dd></div>`).join('')}${cells.map(([l,v])=>`<div><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+// no celular vira 2 colunas: com número ímpar de itens, o primeiro ocupa a linha toda; "rc" marca os da coluna da direita (levam o tracinho)
+const statBlock=(full,cells)=>{const odd=cells.length%2;
+  return `<dl class="sx" style="--n:${cells.length}">${full.map(([l,v])=>`<div class="full"><dt>${l}</dt><dd>${v}</dd></div>`).join('')}${cells.map(([l,v],i)=>`<div class="${odd&&!i?'wide':(i-odd)%2?'rc':''}"><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>`};
 const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
 const date=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
 
@@ -1430,38 +1440,14 @@ async function spotifyTitle(link){
   if(!j.title)throw new Error('Não consegui ler esse link do Spotify.');
   return j.title;
 }
-// playlist do Spotify ou da Apple pelo link: o navegador não pode ler essas páginas,
-// então quem lê é a função "playlist" no seu Supabase (supabase-playlist.ts), que devolve as faixas
-async function streamingPlaylist(url,isSpotify){
-  if(!sbOn()||!sess?.access_token)throw new Error('Para ler playlist pelo link, entre com seu código primeiro.');
-  if(sess.expires_at*1000<Date.now()+60000)await refresh();
-  const box=$('#found');box.textContent='Lendo a playlist…';
-  const call=()=>fetch(SB_URL+'/functions/v1/playlist?url='+encodeURIComponent(url),{headers:{apikey:SB_KEY,Authorization:'Bearer '+sess.access_token}});
-  let r;
-  try{r=await call();if(r.status===401){await refresh();r=await call()}}
-  catch(e){throw new Error('Não consegui falar com o Supabase. Confira se a função “playlist” está instalada e tente de novo.')}
-  if(r.status===404)throw new Error('Falta instalar a função “playlist” no Supabase (é uma vez só).');
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok||!j.tracks?.length)throw new Error(j.error||'Não consegui ler essa playlist. Confira se ela é pública.');
-  const okArt=u=>/^https:\/\/[^'"()\s]+$/.test(u||'')?u:'';
-  const tracks=j.tracks.filter(y=>y&&y.title&&y.artist).map(y=>({title:String(y.title).trim(),artist:String(y.artist).trim(),album:String(y.album||'').trim(),duration:+y.duration||0,art:okArt(y.art)}));
-  return {artistName:isSpotify?'Spotify':'Apple Music',collectionName:j.name||'Playlist',artworkUrl60:okArt(j.art),artworkUrl100:okArt(j.art),
-    scTracks:tracks,missing:0,missingPos:[],trackTimeMillis:tracks.reduce((t,x)=>t+x.duration,0)};
-}
 async function search(form){
   const box=$('#found');box.textContent='Procurando…';
   try{
     const q=form.q.value.trim();
     const link=q.match(/music\.apple\.com\/([a-z]{2})\/(album|song)\/(?:[^/?]+\/)?(\d+)(?:\?(?:.*&)?i=(\d+))?/i);
     const sc=q.match(/https?:\/\/(?:www\.|m\.|on\.)?soundcloud\.com\/\S+/i);
-    const spPl=q.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?playlist\/([A-Za-z0-9]+)/i);
-    const amPl=q.match(/https?:\/\/(?:embed\.)?music\.apple\.com\/[a-z]{2}\/playlist\/[^\s#]+/i);
     let fromSpotify=false;
-    if(spPl){
-      found=[await streamingPlaylist('https://open.spotify.com/playlist/'+spPl[1],true)];
-    }else if(amPl){
-      found=[await streamingPlaylist(amPl[0].replace('//embed.','//'),false)];
-    }else if(sc){
+    if(sc){
       found=[await soundcloud(sc[0])];
     }else if(link){
       found=(await itunes('lookup',{id:link[4]||link[3],country:link[1]})).filter(x=>x.collectionName);
@@ -2484,10 +2470,10 @@ async function addScTracks(x,t){
   let n=0;
   x.scTracks.forEach((y,i)=>{
     const tt=t+i*1000;
-    n+=addPlay(`m|${tt}|${norm(y.artist)}|${norm(y.title)}`,tt,y.artist,y.title,y.album||'',y.duration,'m');
+    n+=addPlay(`m|${tt}|${norm(y.artist)}|${norm(y.title)}`,tt,y.artist,y.title,'',y.duration,'m');
     const k=norm(songKey([0,y.artist,y.title]));
-    if(!y.album&&!S.covers[k]&&/^https:\/\/[^'"()\s]+$/.test(y.art))S.covers[k]=y.art;
-    if(x.sc)S.countries[norm(y.artist)]='BR'; // veio do SoundCloud: Brasil (Spotify/Apple: o país é descoberto como sempre)
+    if(!S.covers[k]&&/^https:\/\/[^'"()\s]+$/.test(y.art))S.covers[k]=y.art;
+    S.countries[norm(y.artist)]='BR'; // veio do SoundCloud: Brasil
   });
   rebuild();await save('plays','covers','countries');autoCountries();
   msg(n?`Playlist adicionada: ${num(n)} ${n>1?'músicas':'música'}${x.missing?` (ficou de fora: posição ${x.missingPos.join(', ')} da playlist)`:''}.`:'Essas músicas já estão registradas nesse horário.');
