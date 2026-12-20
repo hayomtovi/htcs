@@ -442,6 +442,10 @@ summary h2{margin:20px 0 10px}
 ::-webkit-scrollbar-corner{background:transparent}
 /* capinha pequena nos cartões da aba Músicas */
 .cd>.cv{width:34px;flex:none;font-size:13px;border-radius:5px;margin-left:6px}
+/* aviso sempre visível, embaixo da tela (antes ficava no topo e sumia ao rolar) */
+#msg:not(:empty){position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;
+  max-width:min(92vw,640px);margin:0;padding:12px 18px;border-radius:12px;background:#2a2a2a;color:#f2f2f2;font-size:14px;line-height:1.35;
+  box-shadow:0 6px 24px #000a;pointer-events:none;text-align:center}
 </style>
 </head>
 <body>
@@ -457,7 +461,7 @@ summary h2{margin:20px 0 10px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().trim();
-const msg=t=>{$('#msg').textContent=t};
+let msgTimer;const msg=t=>{const m=$('#msg');m.textContent=t;clearTimeout(msgTimer);if(t)msgTimer=setTimeout(()=>{m.textContent=''},9000)};
 // salvar arquivo: no iPhone/iPad abre o menu de compartilhar (Salvar em Arquivos, AirDrop…),
 // porque o download comum trava quando o app está aberto pela tela de início
 function saveFile(name,blob){
@@ -470,7 +474,7 @@ function saveFile(name,blob){
 
 /* ---------- armazenamento (IndexedDB, só neste navegador) ---------- */
 let db=null;
-const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},lists:{},lib:{},tid:{},cvx:{},genre:{},agen:{},car:{},scm:{},len:{}};
+const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},lists:{},lib:{},tid:{},cvx:{},genre:{},agen:{},car:{},scm:{},len:{},lest:{}};
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('diario-musical',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 const dbGet=k=>new Promise(res=>{if(!db)return res();const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res()});
@@ -483,7 +487,7 @@ function save(...keys){keys.forEach(k=>SYNC.includes(k)&&dirty.add(k));const p=s
 // Cole aqui os dados do seu projeto no Supabase (Project Settings → API):
 const SB_URL='https://jcxdfqreokagtnviqoxp.supabase.co';   // ex.: 'https://abcdxyz.supabase.co'
 const SB_KEY='sb_publishable_K8dPcBKllPHYrYoZsjS4hQ_u-lVPSWi';   // a chave "anon public" ou "publishable"
-const SYNC=['plays','ratings','covers','cfg','artists','deleted','lists','lib','genre','agen','car','tid','cvx','len'];
+const SYNC=['plays','ratings','covers','cfg','artists','deleted','lists','lib','genre','agen','car','tid','cvx','len','lest'];
 const sbOn=()=>!!(SB_URL&&SB_KEY);
 let sess=null;try{sess=JSON.parse(localStorage.getItem('mbx-sess'))}catch(e){}
 // shadow = como cada item estava na última vez que bateu com a nuvem (para saber o que mudou)
@@ -942,7 +946,7 @@ async function importFiles(list){
     rebuild();
     // capas achadas por busca de nome (podem estar erradas) dão lugar à capa exata pelo código da música
     for(const k of CVID.keys())if(S.covers[k]&&/mzstatic\.com/.test(S.covers[k])&&!S.cvx[k])delete S.covers[k];
-    await save('plays','lib','tid','covers','deleted');render();
+    await save('plays','lib','tid','covers','deleted');render();setTimeout(autoDurations,3000);
     // já busca todas as capas pelo código (150 por pedido), sem esperar aparecerem na tela; elas sincronizam com o celular
     for(const k of CVID.keys())if(!k.startsWith('@'))queueCover(k);
     msg(`${n.toLocaleString('pt-BR')} plays novos importados.`+scNote+(dup?` ${num(dup)} ${dup>1?'plays manuais já estavam':'play manual já estava'} no histórico e ${dup>1?'foram trocados':'foi trocado'} pelo importado.`:'')+(libCount?` Biblioteca: ${num(libCount)} músicas, ${num(group(LIB,albKey).length)} álbuns, ${num(group(LIB,p=>p[1]).length)} artistas.`:''));
@@ -2226,6 +2230,8 @@ const artistLink=a=>`<button class="lk" data-art="${esc(norm(a))}">${esc(a)}</bu
 function durMap(){if(DUR)return DUR;const m=new Map();
   for(const p of ALLX)if(p[5]==='l'?p[4]>0:p[4]>=30000){const k=skn(p);m.set(k,Math.max(p[4],m.get(k)||0))}
   for(const k in S.len)if(S.len[k]>0)m.set(k,S.len[k]);
+  // estimativa (duração média) só para as que não existem em lugar nenhum
+  for(const k in S.lest)if(S.lest[k]>0&&!m.has(k))m.set(k,S.lest[k]);
   return DUR=m}
 // tempo total em texto curto (1a 4m 6d 12h), igual ao resto do app
 function totalDur(list){const dm=durMap(),t=list.reduce((s,o)=>s+(dm.get(o.k)||0),0);return t?' · '+durHTML(t/6e4).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().replace(/(\d) (\w)/g,'$1$2'):''}
@@ -2272,11 +2278,10 @@ function statsHTML(plays,all=plays){
 function noDurHTML(plays,dur){
   const list=group(plays.filter(p=>!dur.get(skn(p))),songKey);
   return det('nodur',`Músicas sem duração (${num(list.length)})`,
-    `<p><button class="go" data-autodur>${durBusy?'Buscando…':'Buscar durações automaticamente'}</button></p><p class="mu">O app procura cada música no Deezer, no catálogo da Apple e no SoundCloud e preenche sozinho.</p>
-    <div class="two"><button data-exportdur>⬇ Baixar lista</button><label class="btn">Importar durações<input type="file" id="impdur" accept=".txt,.csv,text/plain" class="vh"></label></div>
-    <p class="mu">A lista vem como “Artista|Música|”. Com a duração depois da última barra (ex.: Anitta|Funk Rave|2:58), é só importar de volta. Ou digite aqui embaixo e toque em Salvar.</p>`+
-    list.map(o=>`<form class="row durform" data-k="${esc(o.k)}"><span style="flex:1;min-width:0">${esc(baseTitle(o.p[2]))} <span class="mu">${esc(o.p[1])} · ${num(o.n)}×</span></span>
-      <input type="text" name="d" inputmode="numeric" placeholder="3:45" style="width:84px" autocomplete="off"><button class="go">Salvar</button></form>`).join(''),true);
+    `<p class="mu">${durBusy?'Buscando as durações sozinho, pode continuar usando o app…':'O app busca essas durações sozinho no Deezer, na Apple e no SoundCloud. As que não existem em lugar nenhum ficam com a duração média.'}</p>
+    <p><button data-autodur>${durBusy?'Buscando…':'Buscar agora'}</button></p>`+
+    list.slice(0,60).map(o=>`<div class="row"><span style="flex:1;min-width:0">${esc(baseTitle(o.p[2]))} <span class="mu">${esc(o.p[1])} · ${num(o.n)}×</span></span></div>`).join('')
+    +(list.length>60?`<p class="mu">e mais ${num(list.length-60)}.</p>`:''),false);
 }
 // duração de uma música pelo Deezer: só aceita mesmo nome e mesmo artista
 async function dzDuration(ar,tr){
@@ -2314,19 +2319,25 @@ async function scDuration(k){
 }
 // preenche sozinho as músicas sem duração (pela ordem de mais ouvidas)
 let durBusy=false;
+// roda sozinho: ao abrir o app e depois de importar. Nada para fazer à mão.
 async function autoDurations(){
-  if(durBusy)return;durBusy=true;
+  if(durBusy)return;
   const dm=durMap(),list=group(ALL.filter(p=>!dm.get(skn(p))),songKey).sort((a,b)=>b.n-a.n);
-  let ok=0,i=0;render();
+  if(!list.length)return;
+  durBusy=true;let ok=0,i=0;if(tab==='Gráficos')render();
   try{
     for(const o of list){i++;msg(`Buscando durações… ${num(i)} de ${num(list.length)} (${num(ok)} encontradas). Pode deixar a página aberta.`);
+      const bt=$('[data-autodur]');if(bt)bt.textContent=`Buscando… ${num(i)} de ${num(list.length)}`;
       const ms=await dzDuration(o.p[1],o.p[2])||await itDuration(o.p[1],o.p[2])||await scDuration(o.k);if(!ms)continue;
       S.len[o.k]=ms;ok++;
       if(ok%25===0)await save('len');
     }
+    // as que não existem em lugar nenhum: duração média das suas músicas
+    const vals=[...durMap().values()].sort((a,b)=>a-b),med=vals.length?vals[vals.length>>1]:210000;
+    let est=0;for(const o of list)if(!S.len[o.k]){S.lest[o.k]=med;est++}
+    rebuild();await save('len','lest');softRender();
+    msg(`Durações completas: ${num(ok)} achadas${est?` e ${num(est)} com a duração média (${fmtTime(med)}), porque não existem em nenhum catálogo`:''}.`);
   }finally{durBusy=false}
-  rebuild();await save('len');render();
-  msg(`${num(ok)} de ${num(list.length)} músicas ganharam duração.${list.length-ok?` ${num(list.length-ok)} não foram encontradas: baixe a lista e mande para o Claude, ou digite na lista.`:''}`);
 }
 async function setDuration(k,v){
   const ms=parseTime(v);
@@ -2492,6 +2503,7 @@ document.addEventListener('input',e=>{
   if(!S.cfg.ap1){for(const k in S.covers)if(k.startsWith('@')&&/mzstatic\.com/.test(S.covers[k]))delete S.covers[k];S.cfg.ap1=1;await save('covers','cfg')}
   rebuild();if(!ALL.length)tab='Importar';
   render();
+  setTimeout(autoDurations,6000);
   // sincroniza ao abrir, ao voltar para o app, quando a internet volta e a cada 30 s com o app aberto
   // abre sempre na tela de código; a sincronização começa depois de desbloquear
   if(sbOn())showLock();
