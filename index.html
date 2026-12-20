@@ -743,7 +743,8 @@ function parseSpotify(list){
     const ext='ts' in x;
     const tr=ext?x.master_metadata_track_name:x.trackName, ar=ext?x.master_metadata_album_artist_name:x.artistName;
     const ms=ext?x.ms_played:x.msPlayed;
-    if(ms<30000)continue;
+    // conta tudo que tocou, mesmo menos de 30 s (só não entra o que nem chegou a tocar)
+    if(!(ms>0))continue;
     const t=Date.parse(ext?x.ts:x.endTime.replace(' ','T')+'Z');
     n+=addPlay(`s|${Math.floor(t/60000)}|${norm(ar)}|${norm(tr)}`,t,ar,tr,ext?x.master_metadata_album_album_name:'',ms,'s');
   }
@@ -798,7 +799,8 @@ async function parseApple(files){
       learn(desc);
       if(/^\d+$/.test(r['Track Identifier']||''))S.tid[norm(desc.slice(0,i)+'|'+desc.slice(i+3))]=r['Track Identifier'];
       const ms=+r['Play Duration Milliseconds']||0;
-      const c=+r['Play Count']||(ms>=30000?1:0);if(!c)continue;
+      // plays e pulos contam (o Apple só chama de play o que passou de uns 30 s); sem nenhum dos dois, conta 1 se tocou algo
+      const c=(+r['Play Count']||0)+(+r['Skip Count']||0)||(ms>0?1:0);if(!c)continue;
       const k=d+'|'+norm(desc);
       const o=days[k]||(days[k]={d,ar:desc.slice(0,i),tr:desc.slice(i+3),c:0,ms:0,h:parseInt(r['Hours'])});
       o.c+=c;o.ms+=ms;
@@ -818,7 +820,7 @@ async function parseApple(files){
   // sem arquivo diário: usa todo o Play Activity; com ele, só o período que o diário não cobre (antes do primeiro dia e depois do último)
   for(const r of activity){
     if(r['Event Type']&&r['Event Type']!=='PLAY_END')continue;
-    const ms=+r['Play Duration Milliseconds']||0;if(ms<30000)continue;
+    const ms=+r['Play Duration Milliseconds']||0;if(!(ms>0))continue;
     const t=Date.parse(r['Event End Timestamp']||r['Event Start Timestamp']);
     if(!(t<from||t>=to))continue;
     const tr=r['Song Name']||r['Content Name'],al=r['Album Name']||r['Container Album Name']||'';
@@ -829,7 +831,7 @@ async function parseApple(files){
 }
 // ---------- SoundCloud (pedido de dados pela LGPD: play-history.csv) ----------
 // o arquivo só traz data e hora (UTC), título e link: o artista vem do oEmbed do SoundCloud (guardado em S.scm)
-// e o tempo ouvido é o intervalo até a próxima música (no máximo 15 min). Começou outra em menos de 30 s: pulou, não conta.
+// e o tempo ouvido é o intervalo até a próxima música (no máximo 15 min). Toda faixa conta, mesmo as que tocaram menos de 30 s.
 // às vezes o SoundCloud registra várias faixas no mesmo segundo; todas contam, mas sem tempo estimado (para não somar duas vezes)
 let scNote='';
 const scSlug=u=>decodeURIComponent(String(u).split('/')[3]||'');
@@ -865,19 +867,18 @@ async function parseSoundCloud(files){
   // "momentos": cada horário diferente; quantas faixas tem e quando começa o próximo
   const times=[...new Set(rows.map(x=>x.t))].sort((a,b)=>a-b),next=new Map(times.map((t,i)=>[t,times[i+1]]));
   const many=new Map();for(const x of rows)many.set(x.t,(many.get(x.t)||0)+1);
-  let n=0,skip=0;const arts=new Set();
+  let n=0;
   for(const x of rows){
     const nx=next.get(x.t),gap=nx?nx-x.t:Infinity;
-    if(gap<30000){skip++;continue}
     const ms=many.get(x.t)===1&&gap<=15*60000?gap:0;
     const ar=artistOf(x.url),key=`c|${x.t}|${norm(x.url)}`,old=S.plays[key];
     // importado antes, quando o nome ainda não tinha sido achado: atualiza
     if(old&&old[5]==='c'&&old[1]!==ar&&S.scm[x.url]?.a)old[1]=ar;
-    n+=addPlay(key,x.t,ar,x.title,'',ms,'c');arts.add(ar);
+    n+=addPlay(key,x.t,ar,x.title,'',ms,'c');
     const ck=norm(songKey([0,ar,x.title])),cv=S.scm[x.url]?.c;
     if(cv&&!S.covers[ck])S.covers[ck]=cv;
   }
-  scNote=` SoundCloud: ${num(rows.length-skip)} plays no arquivo${skip?` (${num(skip)} ${skip>1?'pulados':'pulado'} em menos de 30 s não ${skip>1?'contam':'conta'})`:''}.`;
+  scNote=` SoundCloud: ${num(rows.length)} plays no arquivo.`;
   return n;
 }
 // as suas próprias faixas (tracks.csv): você já ouviu todas, então cada uma vira 1 play na data em que foi publicada,
