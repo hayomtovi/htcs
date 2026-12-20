@@ -208,6 +208,9 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .kpi>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi>div:not(.mu){margin-top:2px;font-size:13px;color:var(--tx)}
 .kpi .mu{margin-top:2px;font-size:12px}
+/* celulares estreitos: um pouco menor, para nada ser cortado */
+@media (max-width:360px){#nav .tabs{gap:6px}#nav .tabs button{font-size:12px!important;padding:11px 1px!important;letter-spacing:-.2px}}
+@media (max-width:400px){.kpi{padding:12px!important}.kpi b{font-size:18px!important}.kpi>div:not(.mu){font-size:12px}.kpi .mu{font-size:11px}.nums.k4{gap:8px}}
 .chart .hd h2{font-size:16px}
 .chart .hd .mu{font-size:12px;text-align:right}
 .ctip{min-height:20px;font-size:13px;color:var(--ac);margin:6px 0 12px;font-variant-numeric:tabular-nums}
@@ -289,10 +292,11 @@ a{color:var(--ac)}
 .sx dt{font:10px var(--mono);letter-spacing:1px;color:var(--mu);text-transform:uppercase}
 .sx dd{margin:6px 0 0;font:700 24px/1.1 var(--disp);color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sx+p.mu{margin:10px 0 0;font-size:13px}
+.sx>div.wide{grid-column:1/-1}
+.sx>div.wide dd,.sx>div.full dd{font-size:30px}
 @media (max-width:600px){
 .sx{grid-template-columns:repeat(2,minmax(0,1fr))}
-.sx>div.wide{grid-column:1/-1}
-.sx>div.wide dd{font-size:30px}
+.sx>div.mwide{grid-column:1/-1}
 }
 .nums b,.card>b,.nums .dur b,.dur b,.facts b,.gbig b,.pos{font-family:var(--disp)!important;font-weight:700!important;color:var(--tx)}
 .dur b{font-size:22px}.dur .un{font-family:var(--mono);font-size:10px;color:var(--mu)}
@@ -966,8 +970,10 @@ function durTxt(min){
 }
 // bloco de números: uma linha cheia opcional (tempo) e as células lado a lado
 // no celular vira 2 colunas: com número ímpar de itens, o primeiro ocupa a linha toda; "rc" marca os da coluna da direita (levam o tracinho)
-const statBlock=(full,cells)=>{const odd=cells.length%2;
-  return `<dl class="sx" style="--n:${cells.length}">${full.map(([l,v])=>`<div class="full"><dt>${l}</dt><dd>${v}</dd></div>`).join('')}${cells.map(([l,v],i)=>`<div class="${odd&&!i?'wide':''}"><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>`};
+// números em quadros. full: quadros de linha inteira em cima (o Tempo). Sem full e com quantidade ímpar, o 1º quadro ocupa a linha;
+// com full e quantidade ímpar, no celular o último ocupa a linha (para não sobrar meia linha vazia)
+const statBlock=(full,cells)=>{const odd=cells.length%2,f=full.length>0;
+  return `<dl class="sx" style="--n:${f?cells.length:Math.max(1,cells.length-odd)}">${full.map(([l,v])=>`<div class="full"><dt>${l}</dt><dd>${v}</dd></div>`).join('')}${cells.map(([l,v],i)=>`<div class="${!f&&odd&&!i?'wide':f&&odd&&i===cells.length-1?'mwide':''}"><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>`};
 const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
 const date=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
 
@@ -1009,7 +1015,7 @@ function render(){
     // números no mesmo padrão (rótulo em cima, número embaixo)
     m.innerHTML=statBlock([],[['Tempo',durTxt(mins)],['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,artKey).length)]]);
   }else if(tab==='Dados'){
-    m.innerHTML=`<div class="seg seg2 toolseg">${TOOL_TABS.map(t=>`<button type="button" data-tab="${t}">${t}</button>`).join('')}</div><p class="mu">Escolha o que você quer ver.</p>`;
+    m.innerHTML=`<div class="seg seg2 toolseg">${TOOL_TABS.map(t=>`<button type="button" data-tab="${t}">${t}</button>`).join('')}</div>`;
   }else if(TOOL_TABS.includes(tab)){
     m.innerHTML=`<div class="seg seg2 toolseg">${TOOL_TABS.map(t=>`<button type="button" data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')}</div><div id="toolbody"></div>`;
     const tb=$('#toolbody');if(tab==='Gráficos')renderCharts(tb);else renderReport(tb);
@@ -1099,7 +1105,6 @@ function renderAlbums(plays){
 }
 // importar e backup: ficam dentro das Opções
 const importHTML=()=>`<div class="card"><h2 style="margin-top:0">Importar histórico</h2>
-  <p class="mu">O ZIP que o Spotify, a Apple ou o SoundCloud te mandou, ou os arquivos JSON/CSV de dentro. Importar de novo não duplica.</p>
   <label class="drop"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Escolher arquivo</span><span class="mu">ZIP, JSON ou CSV</span><input type="file" id="files" class="vh" multiple accept=".zip,.json,.csv"></label></div>
   <div class="card"><h2 style="margin-top:0">Backup</h2>
   <p class="mu">Com o código, seus dados já ficam na nuvem. O backup é uma cópia extra.</p>
@@ -1586,8 +1591,8 @@ function barsHTML(vals,labels,tips,{h=160,timeline=false}={}){
 }
 const chartCard=(title,sub,body,tip,cls='')=>`<div class="card chart ${cls}"><div class="hd"><h2 style="margin:0">${title}</h2>${sub?`<span class="mu">${sub}</span>`:''}</div><div class="ctip">${esc(tip||'Toque numa barra para ver o valor.')}</div>${body}</div>`;
 const kpi=(v,label,sub='')=>`<div class="card kpi"><b>${v}</b><div>${label}</div><div class="mu">${sub||'&nbsp;'}</div></div>`;
-// período curto: "28 abr – 14 jul 2017" (mesmo ano) ou "28 abr 2017 – 2 jan 2018"
-const drange=(a,b)=>a.getFullYear()===b.getFullYear()?`${a.getDate()} ${MO[a.getMonth()]} – ${dshort(b)}`:`${dshort(a)} – ${dshort(b)}`;
+// período curto: "28 abr – 14 jul 2017" (mesmo ano) ou "dez 2017 – jan 2018" (anos diferentes)
+const drange=(a,b)=>a.getFullYear()===b.getFullYear()?`${a.getDate()} ${MO[a.getMonth()]} – ${dshort(b)}`:`${MO[a.getMonth()]} ${a.getFullYear()} – ${MO[b.getMonth()]} ${b.getFullYear()}`;
 const metricSeg=()=>`<div class="seg seg2">${[['t','Tempo'],['p','Plays']].map(([k,l])=>`<button type="button" data-gm="${k}" class="${gMetric===k?'on':''}">${l}</button>`).join('')}</div>`;
 
 // junta tudo o que os gráficos precisam numa passada só
@@ -1604,12 +1609,11 @@ function aggregate(list){
 }
 function dayStats(day,first,last){
   const keys=[...day.keys()].sort();
-  let best=0,cur=0,prev=null,bestEnd='',rec=null;
-  for(const k of keys){const d=pday(k);cur=prev&&Math.round((d-prev)/864e5)===1?cur+1:1;if(cur>best){best=cur;bestEnd=k}prev=d;
-    const o=day.get(k);if(!rec||o.m>rec.m)rec={k,...o}}
+  let best=0,cur=0,prev=null,bestEnd='';
+  for(const k of keys){const d=pday(k);cur=prev&&Math.round((d-prev)/864e5)===1?cur+1:1;if(cur>best){best=cur;bestEnd=k}prev=d}
   const span=Math.max(1,Math.round((pday(dkey(last))-pday(dkey(first)))/864e5)+1);
   const endD=bestEnd?pday(bestEnd):null,startD=endD?new Date(endD.getFullYear(),endD.getMonth(),endD.getDate()-best+1):null;
-  return {days:keys.length,span,streak:best,streakFrom:startD,streakTo:endD,rec};
+  return {days:keys.length,span,streak:best,streakFrom:startD,streakTo:endD};
 }
 
 function renderCharts(m){
@@ -1628,7 +1632,7 @@ function renderCharts(m){
   const favPart=part.reduce((a,b)=>b[1]>a[1]?b:a);
   const kpis=`<div class="nums k4">
     ${kpi(hm(A.min/S.span),'média por dia',`${num(Math.round(A.n/S.span*10)/10)} plays por dia`)}
-    ${kpi(`${num(S.days)}`,'dias com música',`${pct(S.days,S.span)}% dos ${num(S.span)} dias`)}
+    ${kpi(`${num(S.days)}`,'dias com música',`${pct(S.days,S.span)}% do período`)}
     ${kpi(`${num(S.streak)} ${S.streak===1?'dia':'dias'}`,'maior sequência',S.streakFrom?drange(S.streakFrom,S.streakTo):'')}
     ${kpi(durTxt(Math.round(A.min)),'ouvindo música',gYear?`em ${gYear}`:`desde ${MO[new Date(src.at(-1)[0]).getMonth()]} ${new Date(src.at(-1)[0]).getFullYear()}`)}
     ${kpi(`${pkH}h`,'horário de pico',`${pct(A.H[pkH],tot)}% do total`)}
@@ -1689,13 +1693,13 @@ const hhmm=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).
 function rBounds(){
   if(rMode==='mes'){const y=+rMonth.slice(0,4),mo=+rMonth.slice(5)-1;
     return {a:new Date(y,mo,1).getTime(),b:new Date(y,mo+1,0,23,59,59,999).getTime(),pa:new Date(y,mo-1,1).getTime(),pb:new Date(y,mo,0,23,59,59,999).getTime(),
-      title:`Retrospectiva de ${MOL[mo]} de ${y}`,prev:`${MOL[(mo+11)%12]}`,days:new Date(y,mo+1,0).getDate(),unit:'dia',y,mo}}
+      title:`Retrospectiva de ${MOL[mo]} de ${y}`,prev:`${MO[(mo+11)%12]}`,days:new Date(y,mo+1,0).getDate(),unit:'dia',y,mo}}
   if(rMode==='ano'){const y=+rYear;
     return {a:new Date(y,0,1).getTime(),b:new Date(y,11,31,23,59,59,999).getTime(),pa:new Date(y-1,0,1).getTime(),pb:new Date(y-1,11,31,23,59,59,999).getTime(),
       title:`Retrospectiva de ${y}`,prev:String(y-1),days:Math.round((new Date(y+1,0,1)-new Date(y,0,1))/864e5),unit:'mes',y}}
   const A=pday(rFrom),B=pday(rTo),span=Math.round((B-A)/864e5)+1;
   const a=new Date(A.getFullYear(),A.getMonth(),A.getDate()).getTime(),b=new Date(B.getFullYear(),B.getMonth(),B.getDate(),23,59,59,999).getTime();
-  return {a,b,pa:a-span*864e5,pb:a-1,title:`${dlong(A)} – ${dlong(B)}`,prev:`os ${num(span)} dias anteriores`,days:span,unit:'livre'};
+  return {a,b,pa:a-span*864e5,pb:a-1,title:`${dlong(A)} – ${dlong(B)}`,prev:'antes',days:span,unit:'livre'};
 }
 function renderReport(m){
   const months=monthsWithData(),years=[...new Set(months.map(x=>x.slice(0,4)))];
@@ -1799,7 +1803,7 @@ function reportBody(){
       <div><b>${part[0][0]}</b><span>parte do dia</span><small>${pct(part[0][1],tot)}% do total</small></div>
       <div><b>${WDL[pkW]}</b><span>dia favorito</span><small>${pct(A.W[pkW],tot)}% do total</small></div>
       <div><b>${pct(wkEnd,tot)}%</b><span>fim de semana</span><small>${pct(tot-wkEnd,tot)}% nos dias úteis</small></div>
-      <div><b>${hm(S2.rec.m)}</b><span>dia mais intenso</span><small>${dshort(pday(S2.rec.k))}</small></div>
+      <div><b>${durTxt(Math.round(A.min))}</b><span>ouvindo música</span><small>em ${num(R.days)} ${R.days===1?'dia':'dias'}</small></div>
       <div><b>${num(S2.streak)} ${S2.streak===1?'dia':'dias'}</b><span>maior sequência</span><small>dias seguidos</small></div></div>`);
 
   return head+
@@ -1942,7 +1946,7 @@ const parseTime=s=>{const a=String(s||'').trim().replace(/[,.]/g,':').split(':')
 const songRows=list=>{const dm=durMap();return list.map(o=>`<div class="row"><span><button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${artistLink(o.p[1])}${dm.get(o.k)?' · '+fmtTime(dm.get(o.k)):''}</span></span>${rt(num(o.n)+'×','song',o.k)}</div>`).join('')};
 const albumCards=list=>`<div class="grid">${list.map(o=>albumCard(o.k,albArt(o.p),o.p[3],o.n+'×')).join('')}</div>`;
 function renderFind(m){
-  if(!term){m.innerHTML='<div class="mu">Digite para procurar no seu diário.</div>';return}
+  if(!term){m.innerHTML='';return}
   const q=norm(term),has=i=>o=>norm(o.p[i]).includes(q);
   const ar=group(ALLX,artKey).filter(has(1)),so=group(ALLX,songKey).filter(has(2)),al=group(ALLX,albKey).filter(has(3));
   if(!ar.length&&!so.length&&!al.length){
@@ -2050,7 +2054,7 @@ function artistStats(plays,songs,albums){
   const dm=durMap();let ms=0,unknown=0;
   for(const p of plays){const d=dm.get(skn(p));if(d)ms+=d;else unknown++}
   const min=Math.round(ms/6e4);
-  return statBlock([],[['Plays',num(plays.length)],['Tempo',durTxt(min)],['Músicas',num(songs.length)],['Álbuns',num(albums.length)]])
+  return statBlock([['Tempo',durTxt(min)]],[['Plays',num(plays.length)],['Músicas',num(songs.length)],['Álbuns',num(albums.length)]])
   +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Dá para corrigir na aba Gráficos.</p>`:'')+`
   <div class="mu">Primeira vez em ${date(plays.at(-1)[0])} · última em ${date(plays[0][0])}</div>`;
 }
