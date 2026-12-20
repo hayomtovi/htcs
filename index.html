@@ -2272,7 +2272,9 @@ function statsHTML(plays,all=plays){
 function noDurHTML(plays,dur){
   const list=group(plays.filter(p=>!dur.get(skn(p))),songKey);
   return det('nodur',`Músicas sem duração (${num(list.length)})`,
-    `<p><button class="go" data-autodur>${durBusy?'Buscando…':'Buscar durações automaticamente'}</button></p><p class="mu">O app procura cada música no Deezer e preenche sozinho. As que ele não achar, digite a duração (ex.: 3:45) e toque em Salvar.</p>`+
+    `<p><button class="go" data-autodur>${durBusy?'Buscando…':'Buscar durações automaticamente'}</button></p><p class="mu">O app procura cada música no Deezer, no catálogo da Apple e no SoundCloud e preenche sozinho.</p>
+    <div class="two"><button data-exportdur>⬇ Baixar lista</button><label class="btn">Importar durações<input type="file" id="impdur" accept=".txt,.csv,text/plain" class="vh"></label></div>
+    <p class="mu">A lista vem como “Artista|Música|”. Com a duração depois da última barra (ex.: Anitta|Funk Rave|2:58), é só importar de volta. Ou digite aqui embaixo e toque em Salvar.</p>`+
     list.map(o=>`<form class="row durform" data-k="${esc(o.k)}"><span style="flex:1;min-width:0">${esc(baseTitle(o.p[2]))} <span class="mu">${esc(o.p[1])} · ${num(o.n)}×</span></span>
       <input type="text" name="d" inputmode="numeric" placeholder="3:45" style="width:84px" autocomplete="off"><button class="go">Salvar</button></form>`).join(''),true);
 }
@@ -2289,6 +2291,27 @@ async function dzDuration(ar,tr){
   }
   return 0;
 }
+// duração pelo catálogo da Apple (Brasil e EUA); sem artista conhecido, aceita o primeiro com o mesmo nome
+async function itDuration(ar,tr){
+  const want=lzName(baseTitle(tr)),noArt=!ar||/^artista desconhecido$/i.test(ar),all=lzName(ar);
+  if(!want)return 0;
+  for(const country of ['BR','US']){
+    let r;try{r=await itunes('search',{term:(noArt?'':ar+' ')+baseTitle(tr),entity:'song',media:'music',country,limit:15})}catch(e){return 0}
+    const hit=r.find(x=>{const t=lzName(baseTitle(x.trackName||'')),a=lzName(x.artistName);
+      return x.trackTimeMillis>0&&t&&(t===want||t.startsWith(want)||want.startsWith(t))&&(noArt||(a&&(all.includes(a)||a.includes(all))))});
+    if(hit)return hit.trackTimeMillis;
+  }
+  return 0;
+}
+// faixa do SoundCloud: pega a duração pelo player (o link está no próprio registro do play)
+async function scDuration(k){
+  for(const [key,p] of Object.entries(S.plays)){
+    if(skn(p)!==k)continue;
+    const m=key.match(/^(?:c\|\d+\||u\|)(https:\/\/(?:www\.)?soundcloud\.com\/[^|]+)$/);if(!m)continue;
+    try{const d=(await scLoad(m[1])).duration;if(d>0)return d}catch(e){}
+  }
+  return 0;
+}
 // preenche sozinho as músicas sem duração (pela ordem de mais ouvidas)
 let durBusy=false;
 async function autoDurations(){
@@ -2297,13 +2320,13 @@ async function autoDurations(){
   let ok=0,i=0;render();
   try{
     for(const o of list){i++;msg(`Buscando durações… ${num(i)} de ${num(list.length)} (${num(ok)} encontradas). Pode deixar a página aberta.`);
-      const ms=await dzDuration(o.p[1],o.p[2]);if(!ms)continue;
+      const ms=await dzDuration(o.p[1],o.p[2])||await itDuration(o.p[1],o.p[2])||await scDuration(o.k);if(!ms)continue;
       S.len[o.k]=ms;ok++;
       if(ok%25===0)await save('len');
     }
   }finally{durBusy=false}
   rebuild();await save('len');render();
-  msg(`${num(ok)} de ${num(list.length)} músicas ganharam duração.${list.length-ok?` ${num(list.length-ok)} não foram encontradas no Deezer: dá para digitar na lista.`:''}`);
+  msg(`${num(ok)} de ${num(list.length)} músicas ganharam duração.${list.length-ok?` ${num(list.length-ok)} não foram encontradas: baixe a lista e mande para o Claude, ou digite na lista.`:''}`);
 }
 async function setDuration(k,v){
   const ms=parseTime(v);
@@ -2388,7 +2411,7 @@ document.addEventListener('click',async e=>{
   const mb=e.target.closest('[data-menu]'),again=mb&&mb===menuOwner&&$('#pop');
   closeMenu();
   if(mb){if(!again)openMenu(mb);return}
-  const t=e.target.closest('[data-tab],[data-alb],[data-more],[data-backup],[data-pick],[data-art],[data-song],[data-back],[data-lookup],[data-autodur],[data-lock],[data-syncnow],[data-logout],[data-list],[data-newlist],[data-editlist],[data-dellist],[data-cancelist],[data-unlist],[data-bnrm],[data-bnopen],[data-bnk],[data-lk]');if(!t)return;
+  const t=e.target.closest('[data-tab],[data-alb],[data-more],[data-backup],[data-pick],[data-art],[data-song],[data-back],[data-lookup],[data-autodur],[data-exportdur],[data-lock],[data-syncnow],[data-logout],[data-list],[data-newlist],[data-editlist],[data-dellist],[data-cancelist],[data-unlist],[data-bnrm],[data-bnopen],[data-bnk],[data-lk]');if(!t)return;
   const d=t.dataset;
   if(d.list){listQuery='';listId=d.list;render();scrollTo(0,0);return}
   if('newlist' in d){listEdit='new';bannerDraft=null;bposDraft=null;pendingAdd=null;return render()}
@@ -2410,6 +2433,8 @@ document.addEventListener('click',async e=>{
     if(!confirm('Sair deste aparelho? Seus dados continuam na nuvem, e o código abre tudo de novo.'))return;
     setSess(null);shadow=null;sSet('');try{localStorage.removeItem('mbx-lock')}catch(x){}showLock();return}
   if('autodur' in d)return autoDurations();
+  if('exportdur' in d){const dm=durMap(),list=group(ALL.filter(p=>!dm.get(skn(p))),songKey).sort((a,b)=>b.n-a.n);
+    saveFile('musicas-sem-duracao.txt',new Blob([list.map(o=>o.p[1]+'|'+baseTitle(o.p[2])+'|').join('\n')],{type:'text/plain'}));return msg(`${num(list.length)} músicas na lista.`)}
   if(d.art){album=song='';artist=d.art;limit=60;render();scrollTo(0,0)}
   else if('back' in d){if(song)song='';else if(album)album='';else if(artist)artist='';else listId='';render()}
   else if(d.lookup){album=artist=song=term='';tab='Adicionar';render();
@@ -2425,6 +2450,14 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{
   const t=e.target;
+  if(t.id==='impdur'&&t.files[0]){
+    const text=(await t.files[0].text()).replace(/^\ufeff/,'');t.value='';let n=0,bad=0;
+    for(const line of text.split(/\r?\n/)){const a=line.split('|');if(a.length<3)continue;
+      const ms=parseTime(a.at(-1)),tr=a.at(-2).trim(),ar=a.slice(0,-2).join('|').trim();
+      if(!ms||!tr||!ar){if(a.at(-1).trim())bad++;continue}
+      S.len[norm(songKey([0,ar,tr]))]=ms;n++}
+    rebuild();await save('len');render();
+    return msg(n?`${num(n)} durações importadas.${bad?` ${num(bad)} linhas com duração inválida.`:''}`:'Nenhuma duração no arquivo. Use o formato Artista|Música|3:45.')}
   if(t.id==='files'){await importFiles([...t.files]);t.value=''}
   if(t.id==='restore'){
     try{const j=JSON.parse(await t.files[0].text());
