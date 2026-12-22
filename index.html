@@ -52,11 +52,12 @@ nav button:not(.on){color:var(--mu)}
 nav button.on{font-weight:400;background:var(--card2)}
 .card button.go{background:var(--card2)}
 input[type=text],input[type=search],textarea{width:100%}
-/* nomes tocáveis sem pontilhado; a setinha › no fim da linha mostra que abre */
+/* nomes tocáveis sem pontilhado; a linha inteira (.op) abre a página do item */
 .lk{background:none;border:0;padding:0;color:inherit;text-align:left;text-decoration:none}
-.chev{color:var(--mu);font-size:20px;line-height:1;margin-left:4px;font-family:-apple-system,system-ui,sans-serif}
-.row:has(.chev),.r2:has(.chev){cursor:pointer}
-.row:has(.chev):active,.r2:has(.chev):active{background:#1c1c1c}
+.row.op{cursor:pointer}
+.row.op:active{background:#1c1c1c}
+/* ⋮ no mesmo lugar, com área de toque maior */
+.row.op>.dots{flex:none;padding:10px 14px;margin:-4px -6px -4px 0}
 .card{background:var(--card);border-radius:10px;padding:14px;margin-bottom:12px}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .nums b{display:block;font-size:24px}
@@ -135,7 +136,6 @@ a{color:var(--ac)}
 [hidden]{display:none!important}
 .dots{background:none;border:0;padding:2px 8px;color:var(--mu);font-size:20px;line-height:1;border-radius:6px}
 .dots:hover{background:var(--ln);color:var(--tx)}
-.rt{display:flex;align-items:center;gap:2px;color:var(--mu);font-size:13px;white-space:nowrap}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hero{display:flex;gap:16px;align-items:center;margin:14px 0}
 .hero .cv{width:84px;flex:none;font-size:30px}
@@ -143,14 +143,15 @@ a{color:var(--ac)}
 summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
 summary::-webkit-details-marker{display:none}
 summary h2{margin:16px 0 8px}
-summary::after{content:'';width:9px;height:9px;border:solid var(--mu);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px;transition:transform .15s}
-details[open]>summary::after{transform:rotate(-135deg)}
+summary::after{content:'';width:9px;height:9px;border:solid var(--mu);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);margin:0 6px;transition:transform .15s}
+details[open]>summary::after{transform:translateY(3px) rotate(-135deg)}
 #pop{position:fixed;z-index:10;background:var(--card);border:1px solid var(--ln);border-radius:8px;box-shadow:0 6px 20px #0009;padding:4px;min-width:140px}
 /* menu ⋮: tudo no mesmo cinza, sem cores */
 #pop button{display:block;width:100%;border:0;background:none;text-align:left;color:var(--tx)}
 #pop button:hover{background:var(--ln)}
 #pop .info{padding:8px 12px;color:var(--mu);font-size:13px;white-space:nowrap;border-bottom:1px solid var(--ln);margin-bottom:4px}
-#pop .info b{color:var(--tx)}
+#pop .info b,.pi b{color:var(--tx)}
+.pi{margin-top:4px}
 /* tela de código (estilo desbloqueio do iPhone) */
 #lock{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;padding-top:max(24px,env(safe-area-inset-top));-webkit-user-select:none;user-select:none}
 #lock .lt{font-size:30px;font-weight:700;letter-spacing:-.6px;margin-bottom:8px}
@@ -200,14 +201,6 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .gtop select{flex:1;min-width:150px}
 .seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card);border-radius:10px;padding:3px;flex:1;min-width:180px}
 .seg.seg2 button{padding:8px 0}
-.kpi b{font-size:20px!important;text-transform:none}
-/* cartões de número: valor, nome curto e detalhe, uma linha cada (nunca quebra; todos da mesma altura) */
-.kpi{min-width:0}
-.kpi>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi>div:not(.mu){margin-top:2px;font-size:13px;color:var(--tx)}
-.kpi .mu{margin-top:2px;font-size:12px}
-/* celulares estreitos: um pouco menor, para nada ser cortado */
-@media (max-width:400px){.kpi{padding:12px!important}.kpi b{font-size:18px!important}.kpi>div:not(.mu){font-size:12px}.kpi .mu{font-size:11px}.nums.k4{gap:8px}}
 .chart .hd h2{font-size:16px}
 .chart .hd .mu{font-size:12px;text-align:right}
 .ctip{min-height:20px;font-size:13px;color:var(--ac);margin:6px 0 12px;font-variant-numeric:tabular-nums}
@@ -222,17 +215,25 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .blab.tl{gap:1px}
 .blab.tl>span{text-align:left}
 .scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.nums.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* quadros de número: nome, valor e detalhe, uma linha cada, todos da mesma altura e no mesmo padrão do Início */
+.nums.k4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{min-width:0;padding:10px 14px;background:var(--card);border:1px solid var(--ln);border-radius:12px}
+.kpi>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi span{font-size:10px;letter-spacing:1px;line-height:1.3;color:var(--mu);text-transform:uppercase}
+.kpi b{margin:3px 0 2px;font-size:20px!important;line-height:1.15}
+.kpi b::first-letter{text-transform:uppercase}
+.kpi small{font-size:12px;line-height:1.3;color:var(--mu)}
 @media (min-width:760px){.nums.k4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .card .chips button{border-radius:999px;padding:7px 14px;font-size:14px;background:var(--card2)}
 .card .chips button.on{background:#3a3a3a;color:var(--ac);border-color:#3a3a3a}
+/* título e período: sempre uma linha cada, alinhados com os quadros */
+.rhd{margin:20px 0 14px}
+.rhd h2{margin:0;font-size:min(16.5px,4.2vw);white-space:nowrap}
+.rhd p{margin:5px 0 0;font-size:13px;white-space:nowrap}
 .rdates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .rdates label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}
 .rdates input{width:100%;background:var(--card2);min-height:42px}
-.rtitle{font-size:18px;margin:18px 2px 10px;color:var(--tx)}
-.rsub{margin:-4px 2px 12px;font-size:13px}
-.r2 .rv{white-space:nowrap;font-size:12px;flex:none}
 
 /* Retrospectiva */
 .seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card2);border-radius:10px;padding:3px}
@@ -268,6 +269,11 @@ main{padding-top:14px}
 a{color:var(--ac)}
 .mu{color:var(--mu)}
 #msg{color:var(--ac);font-size:13px}
+/* listas de escolha: mesma altura em qualquer navegador e uma setinha só */
+select{-webkit-appearance:none;appearance:none;height:44px;padding-right:34px!important;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6e6e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:16px!important}
+.rnav select{padding-left:34px!important}
 /* botões de escolha lado a lado */
 .seg,.seg.seg2,.seg.seg3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;background:none!important;border-radius:0;padding:0}
 .seg button,.card .seg button{width:100%;border:1px solid var(--ln)!important;border-radius:10px;padding:11px 4px;background:var(--card)!important;color:var(--mu);font-weight:400;font-size:14px;white-space:nowrap}
@@ -288,6 +294,12 @@ a{color:var(--ac)}
 .sx{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sx>div.mwide{grid-column:1/-1}
 }
+/* estatísticas do artista */
+.sx.fx{grid-template-columns:repeat(6,minmax(0,1fr));margin:12px 0 4px}
+.sx.fx>div{grid-column:span 2;padding:9px 14px}
+.sx.fx>.h{grid-column:span 3}
+.sx.fx dd{margin-top:3px;font-size:19px}
+.sb>.ol:first-child{margin-top:14px}
 .nums b,.card>b,.nums .dur b,.dur b,.facts b,.gbig b,.pos{font-family:var(--disp)!important;font-weight:700!important;color:var(--tx)}
 .dur b{font-size:22px}.dur .un{font-family:var(--mono);font-size:10px;color:var(--mu)}
 .nums .card{border-radius:4px}
@@ -351,14 +363,9 @@ summary h2{margin:20px 0 10px}
 .alb .tl{align-items:flex-start}
 .cd{height:auto;min-height:74px}
 .cd .nm{-webkit-line-clamp:3}
-/* barras de rolagem: finas e escondidas até a pessoa rolar ou passar o mouse */
-*{scrollbar-width:thin;scrollbar-color:transparent transparent}
-*:hover,*:active,*:focus-within{scrollbar-color:#ffffff40 transparent}
-::-webkit-scrollbar{width:4px;height:4px;background:transparent}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
-:hover::-webkit-scrollbar-thumb,:active::-webkit-scrollbar-thumb{background:#ffffff40}
-::-webkit-scrollbar-corner{background:transparent}
+/* barras de rolagem invisíveis: a página e as listas rolam normalmente, só não aparece a barrinha */
+*{scrollbar-width:none}
+::-webkit-scrollbar{display:none}
 /* capinha pequena nos cartões da aba Músicas */
 .cd>.cv{width:34px;flex:none;font-size:13px;border-radius:5px;margin-left:6px}
 /* aviso sempre visível, embaixo da tela (antes ficava no topo e sumia ao rolar) */
@@ -374,24 +381,35 @@ summary h2{margin:20px 0 10px}
 .r2>span:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px;white-space:normal;overflow:visible}
 .r2>span:first-child>*{white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .r2>span:first-child>.mu{grid-column:2}
+/* plays e tempo em duas colunas fixas, alinhadas à direita; números com a mesma largura */
+.r2 .c1,.r2 .c2{flex:none;text-align:right;white-space:nowrap;font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
+.r2 .pos{min-width:18px!important;font-variant-numeric:tabular-nums}
+.r2 .c1{width:42px}.r2 .c2{width:82px}
+.r2:not(.rh){min-height:48px;border-top:1px solid var(--ln)}
+.r2.rh{padding:0 0 6px}
+.r2.rh .c1,.r2.rh .c2{font-size:10px;letter-spacing:1px;text-transform:uppercase}
 .lr .tx>span:first-child{white-space:normal;overflow:visible;overflow-wrap:anywhere}
 /* ===================== barra flutuante embaixo da tela ===================== */
-:root{--barh:62px;--barb:max(12px,env(safe-area-inset-bottom))}
-#bar{position:fixed;z-index:9;left:0;right:0;bottom:var(--barb);display:flex;justify-content:center;gap:10px;pointer-events:none;
+:root{--barh:40px;--barb:max(10px,calc(env(safe-area-inset-bottom) - 10px))}
+#bar{position:fixed;z-index:9;left:0;right:0;bottom:var(--barb);display:flex;justify-content:center;gap:6px;pointer-events:none;
   padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+/* o conteúdo vai sumindo no preto antes de chegar na barra, em vez de aparecer cortado atrás dela */
+#bar::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:-30px;bottom:calc(0px - var(--barb));background:linear-gradient(#0000,#000 34px)}
 #bar .bp{pointer-events:auto;height:var(--barh);border-radius:999px;border:1px solid #ffffff1a;background:#161616b8;
-  -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 8px 28px #000a;padding:4px}
-#bar .bm{flex:1 1 auto;max-width:380px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 4px 16px #0008;padding:3px}
+#bar .bm{flex:none;display:grid;grid-template-columns:repeat(4,46px)}
 #bar .bs{flex:none;width:var(--barh)}
-#bar button{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:0;background:none;color:#8a8a8a;transition:background .18s,color .18s}
+#bar button{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:0;background:none;color:#8a8a8a;transition:background .18s,color .18s}
 #bar button.on{background:#ffffff24;color:#dedede}
 #bar button:active{opacity:.6}
 #bar button:focus-visible{outline:2px solid #979797;outline-offset:-3px}
-#bar svg{width:27px;height:27px;stroke-width:1.8}
+#bar svg{width:19px;height:19px;stroke-width:1.9}
+/* a barra é pequena, mas a área que aceita o toque é maior que o desenho */
+#bar button::after{content:'';position:absolute;inset:-8px 0}
 /* espaço no fim da página, para a barra não cobrir o último item, e avisos acima dela */
-.end{padding-bottom:calc(var(--barh) + var(--barb) + 50px)}
-#msg:not(:empty){bottom:calc(var(--barh) + var(--barb) + 42px)}
-/* ===================== telas, arraste pro lado e painel de atalhos ===================== */
+.end{padding-bottom:calc(var(--barh) + var(--barb) + 24px)}
+#msg:not(:empty){bottom:calc(var(--barh) + var(--barb) + 12px)}
+/* ===================== telas e arraste pro lado ===================== */
 #view{flex:1 0 auto;display:flex;flex-direction:column;width:100%}
 /* topo de cada tela: htcs com + e engrenagem no Início; "‹ Início" e o título nas outras */
 .top .th{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
@@ -400,32 +418,21 @@ summary h2{margin:20px 0 10px}
 .top .rb{width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
 .top .rb svg{width:22px;height:22px;stroke-width:1.8}
 .top .bk{display:flex;align-items:center;gap:6px;min-height:44px;margin-bottom:6px;padding:0 12px 0 0;border:0;background:none;font-size:15px}
-.top .bk svg{width:20px;height:20px;stroke-width:1.8}
+.top .bk svg{width:20px;height:20px;margin-left:-6px;stroke-width:1.8}
 .hbtn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:-12px}
 .hbtn button{min-height:48px;border-radius:12px;font-weight:600}
 /* enquanto troca de tela: a que sai fica por cima, parada na mesma rolagem */
-html.swiping,html.swiping body{overflow-x:hidden}
+html,body{overflow-x:clip}
+/* o navegador cuida só da rolagem pra cima e pra baixo; o lado é do arraste entre telas */
+#view,#view .sb{touch-action:pan-y pinch-zoom}
 html.swiping{-webkit-user-select:none;user-select:none}
+html.swiping #view,#ghost{will-change:transform}
 #ghost{position:fixed;left:0;right:0;pointer-events:none}
-#view.mv,#ghost.mv{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
-/* bolinhas: em qual tela você está */
-#dots{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(var(--barh) + var(--barb) + 6px);display:flex;padding:0 6px;border-radius:999px;background:#000d;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-#dots button{width:24px;height:26px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
-#dots i{width:7px;height:7px;border-radius:50%;background:#4a4a4a}
-#dots .on i{background:#dedede}
-#shade{position:fixed;inset:0;z-index:29;background:#000;opacity:0;pointer-events:none;touch-action:none}
-#sheet{position:fixed;z-index:30;top:0;left:0;right:0;max-width:560px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 20px 0;background:var(--card);border:1px solid #303030;border-top:0;border-radius:0 0 32px 32px;transform:translateY(-102%);visibility:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
-#sheet.mv{transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s}
-#shade.mv{transition:opacity .28s}
-#sheet .sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#sheet .sg button{height:92px;border:1px solid #303030;border-radius:20px;background:var(--card2);color:#b4b4b4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-#sheet .sg svg{width:26px;height:26px;stroke-width:1.8}
-#sheet .sh{width:100%;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center}
-#sheet .sh i{width:40px;height:5px;border-radius:999px;background:var(--mu)}
-@media (prefers-reduced-motion:reduce){#view.mv,#ghost.mv,#sheet.mv,#shade.mv{transition:none}}
+.end{transition:opacity .2s}
+html.swiping .end{opacity:0}
 /* a linha do ano e Tempo/Plays alinhada; botões no alto de um quadro sem sobra em cima */
 .gtop .seg.seg2,.card>.seg:first-child{margin-top:0}
-.gtop{margin-bottom:12px}.gtop select{padding:0 8px 0 16px}
+.gtop{margin-bottom:12px;gap:8px}.gtop select{padding:0 0 0 14px;border-radius:10px}.gtop .seg button{height:44px;padding:0}
 main>.sx:first-child{margin-top:4px}
 /* Opções: cada linha abre o que tem dentro */
 .opx{border-bottom:1px solid var(--ln)}
@@ -447,11 +454,8 @@ main>.sx:first-child{margin-top:4px}
 <main id="main"></main>
 </div>
 <footer class="end" aria-label="htcs">htcs</footer>
-<div id="dots" role="group" aria-label="Telas" hidden></div>
 <nav id="bar" aria-label="Principal"></nav>
 <div id="msg" role="status"></div>
-<div id="shade"></div>
-<section id="sheet" aria-label="Atalhos"></section>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
@@ -470,7 +474,7 @@ function saveFile(name,blob){
 
 /* ---------- armazenamento (IndexedDB, só neste navegador) ---------- */
 let db=null;
-const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},lib:{},tid:{},cvx:{},genre:{},agen:{},car:{},scm:{},len:{},lest:{}};
+const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},lib:{},tid:{},cvx:{},genre:{},agen:{},car:{},scm:{},len:{},lest:{},alt:{}};
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('diario-musical',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 const dbGet=k=>new Promise(res=>{if(!db)return res();const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res()});
@@ -622,7 +626,7 @@ function showLock(t=''){
       <div class="kp">${[1,2,3,4,5,6,7,8,9].map(k).join('')}<span></span>${k(0)}<button type="button" class="nb" data-pk="del">Apagar</button></div>`;
     document.body.append(l);
   }
-  closeMenu();swStop();sheetTo(false);pin='';pinFirst='';updDots();lockMsg(t||'Digite seu código');document.body.style.overflow='hidden';
+  closeMenu();swStop();pin='';pinFirst='';updDots();lockMsg(t||'Digite seu código');document.body.style.overflow='hidden';
 }
 function hideLock(){$('#lock')?.remove();document.body.style.overflow=''}
 function lockMsg(t){const e=$('#lock .lm');if(e)e.textContent=t}
@@ -974,10 +978,16 @@ const ART_KEEP=new Set(['tyler, the creator','earth, wind & fire','emerson, lake
   'joão bosco & vinícius','césar menotti & fabiano','fernando & sorocaba','edson & hudson','rionegro & solimões','gian & giovani','marcos & belutti','jads & jadson','munhoz & mariano','guilherme & benuto','israel & rodolffo','hugo & guilherme','diego & victor hugo','george henrique & rodrigo',
   'claudinho & buchecha','antônio carlos & jocafi','kleiton & kledir','cidinho & doca']);
 let ARTC=new Map(),artEv=null;
+// nome da lista escrito sem a pontuação ("Tyler The Creator") vira o nome certo ("Tyler, The Creator")
+let keepLz=null;
+function canon(x){
+  keepLz||=new Map([...ART_KEEP].map(n=>[lzName(n),n]));
+  const n=keepLz.get(lzName(x));return n&&n!==norm(x)?titleCase(n):x;
+}
 function artTokens(name){
   const t=[],sep=[];let i=0;
   for(const m of name.matchAll(/\s*,\s+|\s+&\s+|\s+(?:feat\.?|ft\.?|featuring)\s+/gi)){t.push(name.slice(i,m.index).trim());sep.push(m[0]);i=m.index+m[0].length}
-  t.push(name.slice(i).trim());return {t,sep};
+  t.push(name.slice(i).trim());return {t:t.map(canon),sep};
 }
 const isFeat=x=>/f/i.test(x);
 // olha todos os nomes do diário para saber quem aparece sozinho ou com gente diferente (= é um artista à parte)
@@ -989,7 +999,8 @@ function artEvidence(){
     for(const x of new Set(k))tok.set(x,(tok.get(x)||0)+1);
     for(let i=0;i+1<k.length;i++){const q=k[i]+'\u0001'+k[i+1];pair.set(q,(pair.get(q)||0)+1)}}
   const apart=(x,a,b)=>(tok.get(x)||0)-(pair.get(a+'\u0001'+b)||0);
-  const duo=(a,b)=>!solo.has(a)&&!solo.has(b)&&apart(a,a,b)<2&&apart(b,a,b)<2;
+  // quem está na lista já é um artista completo: "Tyler The Creator & Nigo" são dois
+  const duo=(a,b)=>!ART_KEEP.has(a)&&!ART_KEEP.has(b)&&!solo.has(a)&&!solo.has(b)&&apart(a,a,b)<2&&apart(b,a,b)<2;
   const duos=new Set();
   for(const n of names){const {t,sep}=artTokens(n);if(t.length===2&&!isFeat(sep[0])&&duo(norm(t[0]),norm(t[1])))duos.add(norm(t[0])+'\u0001'+norm(t[1]))}
   return {solo,duos};
@@ -997,7 +1008,7 @@ function artEvidence(){
 function splitArtists(name){
   let out=ARTC.get(name);if(out)return out;
   const {t,sep}=artTokens(name);out=[];
-  if(t.length===1||t.some(x=>!x))out=[name];
+  if(t.length===1)out=[t[0]||name];else if(t.some(x=>!x))out=[name];
   else{
     artEv||=artEvidence();
     const raw=(i,n)=>{let x=t[i];for(let j=1;j<n;j++)x+=sep[i+j-1]+t[i+j];return x};
@@ -1059,7 +1070,7 @@ let tab='Início',query='',limit=60;
 const PAGES=['Início','Gráficos','Relatório','Adicionar','Opções'];
 const onPage=()=>PAGES.includes(tab)&&!song&&!album&&!artist;
 const svg=d=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const IC={'Gráficos':'<path d="M5 20v-7M12 20V5M19 20v-10"/>','Relatório':'<rect x="5" y="3.5" width="14" height="17" rx="2.4"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>','Adicionar':'<path d="M12 5v14M5 12h14"/>',
+const IC={'Adicionar':'<path d="M12 5v14M5 12h14"/>',
   'Opções':'<path d="M10.3 3.5h3.4l.6 2.5 1.7 1 2.5-.7 1.7 2.9-1.9 1.8v2l1.9 1.8-1.7 2.9-2.5-.7-1.7 1-.6 2.5h-3.4l-.6-2.5-1.7-1-2.5.7-1.7-2.9L5.7 13v-2L3.8 9.2l1.7-2.9 2.5.7 1.7-1z"/><circle cx="12" cy="12" r="2.8"/>',back:'<path d="M15 5l-7 7 7 7"/>'};
 // topo da tela
 function topHTML(){
@@ -1080,9 +1091,6 @@ function updBar(){
     b.innerHTML=`<div class="bp bm">${BAR.slice(0,4).map(bt).join('')}</div><div class="bp bs">${bt(BAR[4])}</div>`;
   }
   b.querySelectorAll('button').forEach(x=>{const on=x.dataset.tab===tab||(x.dataset.tab==='Início'&&PAGES.includes(tab));x.classList.toggle('on',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
-  const d=$('#dots');d.hidden=!onPage();
-  if(!d.firstChild)d.innerHTML=PAGES.map(t=>`<button type="button" data-tab="${t}" aria-label="${t}" title="${t}"><i></i></button>`).join('');
-  [...d.children].forEach((x,i)=>x.classList.toggle('on',PAGES[i]===tab));
 }
 // busca no diário inteiro: tela própria, aberta pela lupa
 function renderSearch(m){
@@ -1120,7 +1128,6 @@ function durTxt(min){
 const statBlock=(full,cells)=>{const odd=cells.length%2,f=full.length>0;
   return `<dl class="sx" style="--n:${f?cells.length:Math.max(1,cells.length-odd)}">${full.map(([l,v])=>`<div class="full"><dt>${l}</dt><dd>${v}</dd></div>`).join('')}${cells.map(([l,v],i)=>`<div class="${!f&&odd&&!i?'wide':f&&odd&&i===cells.length-1?'mwide':''}"><dt>${l}</dt><dd>${v}</dd></div>`).join('')}</dl>`};
 const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
-const date=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});
 
 const okImg=u=>/^https:\/\/[^'"()\s<>]+$/.test(u||'');
 const imgTag=u=>`<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`;
@@ -1241,7 +1248,9 @@ function fitBoxes(){
     const top=Math.round(first.getBoundingClientRect().top-br.top+b.scrollTop);
     const rows=Math.max(1,Math.floor((LIM-top)/rowH));
     // lista: as linhas podem ter alturas diferentes (nome comprido quebra), então soma uma por uma
-    let hs=0;if(!g){for(const x of b.querySelectorAll(':scope>.row,:scope>.r2')){if(hs&&top+hs+x.offsetHeight>LIM)break;hs+=x.offsetHeight}}
+    // músicas do artista e do álbum: 5 por vez, para caber inteiro na tela (e no print) sem ficar atrás da barra
+    let hs=0,nr=0;const MAXR=b.closest('[data-sec="sg"]')?5:Infinity;
+    if(!g){for(const x of b.querySelectorAll(':scope>.row,:scope>.r2')){if(hs&&(nr>=MAXR||top+hs+x.offsetHeight>LIM))break;hs+=x.offsetHeight;nr++}}
     b.style.scrollPaddingTop=top+'px';
     const h=Math.floor(top+(hs||rows*rowH))-3; // -3: folga para arredondamentos de pixel
     if(b.scrollHeight>h+2)b.style.maxHeight=h+'px';
@@ -1726,11 +1735,12 @@ const MO=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez
 const MOL=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const pday=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
-const dlong=d=>`${d.getDate()} de ${MOL[d.getMonth()]} de ${d.getFullYear()}`;
 const dshort=d=>`${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()}`;
-const pct=(v,t)=>t?Math.round(v/t*1000)/10:0;
+const pct=(v,t)=>num(t?Math.round(v/t*1000)/10:0);
 // minutos em texto: 45 min · 3 h 20 min · 1.234 h
 function hm(min){min=Math.round(min);if(min<60)return num(min)+' min';const h=Math.floor(min/60),m=min%60;return h>=100?num(h)+' h':`${h} h${m?' '+m+' min':''}`}
+// tempo em coluna: sempre horas e minutos com dois números (13h 28min, 8h 00min), para um ficar embaixo do outro
+const hmCol=min=>{min=Math.round(min);return `${num(Math.floor(min/60))}h ${String(min%60).padStart(2,'0')}min`};
 // cada play com a duração (os sem duração usam a da mesma música vinda de outro registro)
 function withDur(list){const dm=durMap();return list.map(p=>({t:p[0],p,min:(dm.get(skn(p))||0)/6e4}))}
 const mval=(x,metric=gMetric)=>metric==='t'?x.min:1;
@@ -1744,9 +1754,12 @@ function barsHTML(vals,labels,tips,{h=160,timeline=false}={}){
     <div class="blab${timeline?' tl':''}" style="${timeline?`min-width:${vals.length*5}px`:''}">${labels.map(l=>`<span>${esc(l)}</span>`).join('')}</div></div>`;
 }
 const chartCard=(title,sub,body,tip,cls='')=>`<div class="card chart ${cls}"><div class="hd"><h2 style="margin:0">${title}</h2>${sub?`<span class="mu">${sub}</span>`:''}</div><div class="ctip">${esc(tip||'Toque numa barra para ver o valor.')}</div>${body}</div>`;
-const kpi=(v,label,sub='')=>`<div class="card kpi"><b>${v}</b><div>${label}</div><div class="mu">${sub||'&nbsp;'}</div></div>`;
+const kpi=(v,label,sub='')=>`<div class="kpi"><span>${label}</span><b>${v}</b><small>${sub||'&nbsp;'}</small></div>`;
 // período curto: "28 abr – 14 jul 2017" (mesmo ano) ou "dez 2017 – jan 2018" (anos diferentes)
 const drange=(a,b)=>a.getFullYear()===b.getFullYear()?`${a.getDate()} ${MO[a.getMonth()]} – ${dshort(b)}`:`${MO[a.getMonth()]} ${a.getFullYear()} – ${MO[b.getMonth()]} ${b.getFullYear()}`;
+// período do relatório: "1 – 31 dez 2026", "1 jan – 31 dez 2026" ou "20 dez 2025 – 5 jan 2026"
+const rspan=(a,b)=>{const y=a.getFullYear()===b.getFullYear(),m=y&&a.getMonth()===b.getMonth();
+  return m&&a.getDate()===b.getDate()?dshort(a):`${a.getDate()}${m?'':' '+MO[a.getMonth()]}${y?'':' '+a.getFullYear()} – ${dshort(b)}`};
 const metricSeg=()=>`<div class="seg seg2">${[['t','Tempo'],['p','Plays']].map(([k,l])=>`<button type="button" data-gm="${k}" class="${gMetric===k?'on':''}">${l}</button>`).join('')}</div>`;
 
 // junta tudo o que os gráficos precisam numa passada só
@@ -1842,8 +1855,8 @@ function rangeOf(preset){
   return [dkey(a),dkey(b)];
 }
 const PRESETS=[['7d','7 dias'],['30d','30 dias'],['90d','90 dias'],['tudo','Tudo']];
-function monthsWithData(){const s=new Set();for(const p of ALL){const d=new Date(p[0]);s.add(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}return [...s].sort().reverse()}
-const hhmm=d=>`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+let mwC=null;
+function monthsWithData(){if(mwC?.all===ALL)return mwC.v;const s=new Set();for(const p of ALL){const d=new Date(p[0]);s.add(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}mwC={all:ALL,v:[...s].sort().reverse()};return mwC.v}
 function rBounds(){
   if(rMode==='mes'){const y=+rMonth.slice(0,4),mo=+rMonth.slice(5)-1;
     return {a:new Date(y,mo,1).getTime(),b:new Date(y,mo+1,0,23,59,59,999).getTime(),pa:new Date(y,mo-1,1).getTime(),pb:new Date(y,mo,0,23,59,59,999).getTime(),
@@ -1853,7 +1866,7 @@ function rBounds(){
       title:`Retrospectiva de ${y}`,prev:String(y-1),days:Math.round((new Date(y+1,0,1)-new Date(y,0,1))/864e5),unit:'mes',y}}
   const A=pday(rFrom),B=pday(rTo),span=Math.round((B-A)/864e5)+1;
   const a=new Date(A.getFullYear(),A.getMonth(),A.getDate()).getTime(),b=new Date(B.getFullYear(),B.getMonth(),B.getDate(),23,59,59,999).getTime();
-  return {a,b,pa:a-span*864e5,pb:a-1,title:`${dlong(A)} – ${dlong(B)}`,prev:'antes',days:span,unit:'livre'};
+  return {a,b,pa:a-span*864e5,pb:a-1,title:'Retrospectiva do período',prev:'antes',days:span,unit:'livre'};
 }
 function renderReport(m){
   const months=monthsWithData(),years=[...new Set(months.map(x=>x.slice(0,4)))];
@@ -1909,8 +1922,7 @@ const hbars=(rows,tot)=>{const max=Math.max(1,...rows.map(r=>r[1]));return rows.
 function reportBody(){
   const R=rBounds();
   if(!(R.b>R.a))return '<div class="card">A data final vem antes da inicial.</div>';
-  const fmtDT=t=>{const d=new Date(t);return `${dlong(d)}, ${hhmm(d)}`};
-  const head=`<h2 class="rtitle">${R.title}</h2><p class="mu rsub">${fmtDT(R.a)} – ${fmtDT(R.b)} · ${num(R.days)} ${R.days===1?'dia':'dias'}</p>`;
+  const head=`<div class="rhd"><h2>${R.title}</h2><p class="mu">${rspan(new Date(R.a),new Date(R.b))} · ${num(R.days)} ${R.days===1?'dia':'dias'}</p></div>`;
   const ps=ALL.filter(p=>p[0]>=R.a&&p[0]<=R.b);
   if(!ps.length)return head+'<div class="card">Nenhum play nesse período.</div>';
   const list=withDur(ps),A=aggregate(list),tot=gMetric==='t'?A.min:A.n;
@@ -1925,7 +1937,8 @@ function reportBody(){
   const byT=(l,pre)=>[...l].sort((a,b)=>(time.get(pre+b.k)||0)-(time.get(pre+a.k)||0)||b.n-a.n);
   const fs=firstSeen(),isNew=(m,k)=>{const f=m.get(k);return f>=R.a&&f<=R.b};
   const newSongs=songs.filter(o=>isNew(fs.so,o.k)),newArts=arts.filter(o=>isNew(fs.art,o.k)),newAlbs=albs.filter(o=>isNew(fs.al,o.k));
-  const row=(i,main,sub,n,t)=>`<div class="r2"><span><b class="pos">${i+1}</b>${main}${sub?` <span class="mu">${sub}</span>`:''}</span><span class="mu rv">${num(n)}× · ${hm(t)}</span></div>`;
+  const row=(i,main,sub,n,t)=>`<div class="r2"><span><b class="pos">${i+1}</b>${main}${sub?` <span class="mu">${sub}</span>`:''}</span><span class="c1">${num(n)}</span><span class="c2">${hmCol(t)}</span></div>`;
+  const cols='<div class="r2 rh"><span></span><span class="c1">Plays</span><span class="c2">Tempo</span></div>';
   const songRow=(o,i)=>row(i,`<button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button>`,esc(o.p[1]),o.n,time.get('s'+o.k)||0);
   const artRow=(o,i,sub='')=>row(i,artistLink(o.name),sub,o.n,time.get('a'+o.k)||0);
   const card=(t,body,extra='')=>`<div class="card"><h2 style="margin-top:0">${t}${extra?` <span class="mu" style="font-weight:400;font-size:13px">${extra}</span>`:''}</h2>${body}</div>`;
@@ -1967,11 +1980,9 @@ function reportBody(){
       ${kpi(num(arts.length),'artistas',newArts.length?`${num(newArts.length)} novos`:'')}
       ${kpi(num(albs.length),'álbuns',newAlbs.length?`${num(newAlbs.length)} novos`:'')}
       ${kpi(hm(A.min/R.days),'média por dia')}
-      ${kpi(`${num(S2.days)} de ${num(R.days)}`,'dias com música',`${pct(S2.days,R.days)}%`)}
-      ${kpi(durTxt(Math.round(A.min)),'ouvindo música',`em ${num(R.days)} ${R.days===1?'dia':'dias'}`)}
-      ${kpi(`${num(S2.streak)} ${S2.streak===1?'dia':'dias'}`,'maior sequência')}</div>
-    ${card('Artistas mais ouvidos',byT(arts,'a').slice(0,3).map((o,i)=>artRow(o,i)).join(''),'por tempo')}
-    ${card('Músicas mais ouvidas',byT(songs,'s').slice(0,3).map(songRow).join(''),'por tempo')}
+      ${kpi(`${num(S2.days)} de ${num(R.days)}`,'dias com música',`${pct(S2.days,R.days)}%`)}</div>
+    ${card('Artistas mais ouvidos',cols+byT(arts,'a').slice(0,3).map((o,i)=>artRow(o,i)).join(''))}
+    ${card('Músicas mais ouvidas',cols+byT(songs,'s').slice(0,3).map(songRow).join(''))}
     ${albs.length?card('Álbuns mais ouvidos',items(byT(albs,'l').slice(0,3),o=>albumCard(o.k,albArt(o.p),o.p[3],o.n+'×'),albLine,albCd)):''}
     ${genreCard}
     ${ritmo}`;
@@ -2003,16 +2014,18 @@ document.addEventListener('change',e=>{
 
 /* ---------- menu ⋮ e exclusão ---------- */
 const menuBtn=(kind,k)=>`<button class="dots" data-menu="${kind}" data-k="${esc(k)}" aria-label="Mais opções" title="Mais opções">⋮</button>`;
-const rt=(txt,kind,k)=>`<span class="rt">${menuBtn(kind,k)}<span class="chev" aria-hidden="true">›</span></span>`;
 let menuTarget=null,menuOwner=null;
 function closeMenu(){$('#pop')?.remove()}
+// quantas vezes você ouviu e por quanto tempo (todas as datas)
+function playInfo(kind,k){
+  const {n=0,ms=0}=statIdx(kind).get(k)||{},mins=Math.round(ms/6e4),tempo=!ms?'':mins<60?` · ${num(mins)} min`:` · ${num(Math.floor(mins/60))} h ${mins%60} min`;
+  return n?`<b>${num(n)}</b> ${n>1?'plays':'play'}${tempo}`:'Nenhum play';
+}
 function openMenu(btn){
   menuTarget={kind:btn.dataset.menu,k:btn.dataset.k};menuOwner=btn;
   const m=document.createElement('div');m.id='pop';
-  // no topo do menu: quantas vezes você ouviu e por quanto tempo (todas as datas)
-  const {n=0,ms=0}=statIdx(menuTarget.kind).get(menuTarget.k)||{};
-  const mins=Math.round(ms/6e4),tempo=!ms?'':mins<60?` · ${num(mins)} min`:` · ${num(Math.floor(mins/60))} h ${mins%60} min`;
-  m.innerHTML=`<div class="info">${n?`<b>${num(n)}</b> ${n>1?'plays':'play'}${tempo}`:'Nenhum play'}</div>${menuTarget.kind==='artist'?'':'<button type="button" data-act="now">✓ Acabei de escutar</button>'}<button type="button" data-act="cover" class="ls">▣ Trocar capa</button><button type="button" data-act="del">✕ Excluir</button>`;
+  // no topo do menu: plays e tempo. Na página da música isso já aparece embaixo do nome, então não repete
+  m.innerHTML=`${menuTarget.kind==='song'&&menuTarget.k===song?'':`<div class="info">${playInfo(menuTarget.kind,menuTarget.k)}</div>`}${menuTarget.kind==='artist'?'':'<button type="button" data-act="now">✓ Acabei de escutar</button>'}<button type="button" data-act="cover" class="ls">▣ Trocar capa</button><button type="button" data-act="del">✕ Excluir</button>`;
   document.body.append(m);
   placePop(m,btn);
 }
@@ -2023,7 +2036,7 @@ function placePop(m,btn){
 }
 addEventListener('keydown',e=>{
   if($('#lock')){if(/^[0-9]$/.test(e.key)){e.preventDefault();pinKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();pinKey('del')}return}
-  if(e.key==='Escape'){closeMenu();sheetTo(false)}});
+  if(e.key==='Escape')closeMenu()});
 addEventListener('scroll',closeMenu,{passive:true});
 addEventListener('resize',closeMenu);
 // exclui música, álbum ou artista e lembra disso, para a importação não trazer de volta
@@ -2131,7 +2144,7 @@ function totalDur(list){const dm=durMap(),t=list.reduce((s,o)=>s+(dm.get(o.k)||0
 // vários artistas: um link para cada um
 const artistLinks=a=>{const l=splitArtists(a).map(x=>artistLink(x.n));return l.length>1?l.slice(0,-1).join(', ')+' &amp; '+l.at(-1):l.join('')};
 const parseTime=s=>{const a=String(s||'').trim().replace(/[,.]/g,':').split(':').map(Number);return a.some(n=>!(n>=0))?0:a.reduce((t,n)=>t*60+n,0)*1000};
-const songRows=list=>{const dm=durMap();return list.map(o=>`<div class="row"><span class="st"><button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${artistLinks(o.p[1])}${dm.get(o.k)?' · '+fmtTime(dm.get(o.k)):''}</span></span>${rt(num(o.n)+'×','song',o.k)}</div>`).join('')};
+const songRows=list=>{const dm=durMap();return list.map(o=>`<div class="row op"><span class="st"><button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${artistLinks(o.p[1])}${dm.get(o.k)?' · '+fmtTime(dm.get(o.k)):''}</span></span>${menuBtn('song',o.k)}</div>`).join('')};
 const albumCards=list=>`<div class="grid">${list.map(o=>albumCard(o.k,albArt(o.p),o.p[3],o.n+'×')).join('')}</div>`;
 function renderFind(m){
   if(!term){m.innerHTML='';return}
@@ -2139,10 +2152,49 @@ function renderFind(m){
   const ar=group(ALLX,artKey).filter(o=>o.k.includes(q)),so=group(ALLX,songKey).filter(has(2)),al=group(ALLX,albKey).filter(has(3));
   if(!ar.length&&!so.length&&!al.length){
     m.innerHTML=`<div class="card">Nada com “${esc(term)}” no seu diário.${Object.keys(S.artists).some(k=>k.includes(q))?'<div class="mu">Mas há um nome parecido na sua planilha de artistas.</div>':''}</div>`;return}
-  m.innerHTML=(ar.length?`<h2>Artistas (${num(ar.length)})</h2>${ar.slice(0,10).map(o=>`<div class="row">${artistLink(o.name)}${rt(num(o.n)+'×','artist',o.k)}</div>`).join('')}`:'')
+  m.innerHTML=(ar.length?`<h2>Artistas (${num(ar.length)})</h2>${ar.slice(0,10).map(o=>`<div class="row op">${artistLink(o.name)}${menuBtn('artist',o.k)}</div>`).join('')}`:'')
     +(so.length?`<h2>Músicas (${num(so.length)})</h2>${songRows(so.slice(0,20))}`:'')
     +(al.length?`<h2>Álbuns (${num(al.length)})</h2>${albumCards(al.slice(0,12))}`:'');
 }
+// ---------- álbum, single ou participação ----------
+// single = até 3 faixas. S.alt guarda quantas faixas o disco tem no catálogo da Apple; sem essa informação, decide pelo nome e pelas músicas
+const discName=t=>lzName(String(t||'').replace(/\s+-\s+(single|ep)$/i,'').replace(/\s*[([](explicit|clean)[^)\]]*[)\]]/i,''));
+function discKind(o,songs){
+  const al=o.p[3];
+  if(/\s-\s+single$/i.test(al))return 'single';
+  if(/\s-\s+ep$/i.test(al)||songs.size>3)return 'album';
+  if(S.alt[o.k])return S.alt[o.k]<=3?'single':'album';
+  const names=new Set([...songs].map(lzName));
+  return songs.size<3&&[al,...al.split('/')].some(x=>names.has(lzName(baseTitle(x))))?'single':'album';
+}
+// separa os discos do artista; os que são de outra pessoa (ele só aparece numa faixa) ficam à parte
+function discs(k,albums){
+  const songs=new Map(),out={album:[],single:[],guest:[],ask:false};
+  for(const p of ALLX){if(!p[3])continue;const a=akn(p);let x=songs.get(a);if(!x)songs.set(a,x=new Set());x.add(baseTitle(p[2]))}
+  for(const o of albums){
+    if(!splitArtists(albArt(o.p)).some(a=>a.k===k)){out.guest.push(o);continue}
+    const so=songs.get(o.k);out[discKind(o,so)].push(o);
+    if(!S.alt[o.k]&&so.size<=3&&!/\s-\s+(single|ep)$/i.test(o.p[3]))out.ask=true;
+  }
+  return out;
+}
+// confere no catálogo da Apple quantas faixas cada disco tem (um pedido por artista, só quando falta)
+const altTried=new Set();
+async function askDiscs(k,name,list){
+  if(altTried.has(k))return;altTried.add(k);
+  let r;try{r=await itunes('search',{term:name,entity:'album',attribute:'artistTerm',media:'music',country:'BR',limit:200})}catch(e){altTried.delete(k);return}
+  const cat=new Map();
+  for(const x of r){if(!x.trackCount||!splitArtists(x.artistName||'').some(a=>a.k===k))continue;
+    const n=discName(x.collectionName);if(!cat.has(n))cat.set(n,[]);cat.get(n).push(x.trackCount)}
+  let ch=false;
+  for(const o of list){const c=cat.get(discName(o.p[3]));
+    // existe álbum e single com o mesmo nome: não dá para saber qual é, fica a regra do nome
+    if(c&&c.every(n=>n<=3===c[0]<=3)&&S.alt[o.k]!==c[0]){S.alt[o.k]=c[0];ch=true}}
+  if(!ch)return;await saveLocal('alt');
+  if(artist===k&&!album&&!song&&!$('#pop')){const pos=[...document.querySelectorAll('.sb')].map(b=>b.scrollTop),y=scrollY;
+    render();document.querySelectorAll('.sb').forEach((b,i)=>{b.scrollTop=pos[i]||0});scrollTo(0,y)}
+}
+const nOf=(n,um,mais)=>`${num(n)} ${n===1?um:mais}`;
 function renderArtist(m){
   const allp=ALLX.filter(p=>hasArtist(p,artist)),plays=allp.filter(p=>p[5]!=='l');
   if(!allp.length){
@@ -2152,12 +2204,15 @@ function renderArtist(m){
     ensureCover('@'+artist,name);
     return}
   const songs=group(allp,songKey),albums=group(allp,albKey);
-  const ck='@'+artist,nome=artName(artist)||artist;
-  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,nome),nome,'artist',artist,`<div class="mu">${num(songs.length)} ${songs.length===1?'música':'músicas'} · ${num(albums.length)} ${albums.length===1?'álbum':'álbuns'}</div>`)}
-  ${albums.length?det('ag','Álbuns',albumCards(albums)):''}
+  const ck='@'+artist,nome=artName(artist)||artist,D=discs(artist,albums);
+  const counts=[nOf(songs.length,'música','músicas'),D.album.length&&nOf(D.album.length,'álbum','álbuns'),D.single.length&&nOf(D.single.length,'single','singles')].filter(Boolean).join(' · ');
+  const part=(t,l)=>l.length?`<div class="ol">${t} · ${num(l.length)}</div>${albumCards(l)}`:'';
+  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,nome),nome,'artist',artist,`<div class="mu">${counts}</div>`)}
+  ${albums.length?det('ag',D.single.length?'Álbuns e singles':'Álbuns',part('Álbuns',D.album)+part('Singles',D.single)+part('Participações',D.guest)):''}
   ${det('sg','Músicas',songRows(songs.slice(0,limit*2))+(songs.length>limit*2?'<p><button data-more>Ver mais</button></p>':''))}
-  ${plays.length?det('st','Estatísticas',artistStats(plays,group(plays,songKey),group(plays,albKey))):'<div class="card" style="margin-top:12px">Está na sua biblioteca, mas você ainda não ouviu.</div>'}`;
+  ${plays.length?det('st','Estatísticas',artistStats(plays,songs.length,D)):'<div class="card" style="margin-top:12px">Está na sua biblioteca, mas você ainda não ouviu.</div>'}`;
   ensureCover(ck,nome);
+  if(D.ask)askDiscs(artist,nome,[...D.album,...D.single]);
 }
 function statsHTML(plays,all=plays,nums=true){
   // sem duração (registro manual): usa a da mesma música vinda de outro registro
@@ -2238,13 +2293,14 @@ let album='',song='';
 const OPEN={};
 const det=(id,title,body,def=false)=>`<details data-sec="${id}" ${(OPEN[id]??def)?'open':''}><summary><h2>${title}</h2></summary><div class="sb">${body}</div></details>`;
 // estatísticas só do artista
-function artistStats(plays,songs,albums){
+// quadros baixos, para caber tudo na tela: 2 em cima, 3 no meio e as datas embaixo
+function artistStats(plays,nSongs,D){
   const dm=durMap();let ms=0,unknown=0;
   for(const p of plays){const d=dm.get(skn(p));if(d)ms+=d;else unknown++}
   const min=Math.round(ms/6e4);
-  return statBlock([['Tempo',durTxt(min)]],[['Plays',num(plays.length)],['Músicas',num(songs.length)],['Álbuns',num(albums.length)]])
-  +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Dá para corrigir na aba Gráficos.</p>`:'')+`
-  <div class="mu">Primeira vez em ${date(plays.at(-1)[0])} · última em ${date(plays[0][0])}</div>`;
+  const box=(l,v,c='')=>`<div class="${c}"><dt>${l}</dt><dd>${v}</dd></div>`;
+  return `<dl class="sx fx">${box('Tempo',durTxt(min),'h')}${box('Plays',num(plays.length),'h')}${box('Músicas',num(nSongs))}${box('Álbuns',num(D.album.length))}${box('Singles',num(D.single.length))}${box('Primeira vez',dshort(new Date(plays.at(-1)[0])),'h')}${box('Última vez',dshort(new Date(plays[0][0])),'h')}</dl>`
+  +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Dá para corrigir na aba Gráficos.</p>`:'');
 }
 // playlist (SoundCloud, Apple Music ou Spotify): cada faixa entra como música, com o álbum quando vier, e com a capa dela
 async function addScTracks(x,t){
@@ -2288,16 +2344,16 @@ function renderSong(m){
   if(!al&&!S.covers[ck])ck=plays.map(p=>norm(p[1]+'|'+p[2])).find(k=>S.covers[k])||ck;
   const vers=group(plays,p=>p[2]);
   const dur=durMap().get(song)||0;
-  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,name),name,'song',song,`<div class="mu">${artistLinks(p0[1])}${al?' · <button class="lk" data-alb="'+esc(ck)+'">'+esc(al)+'</button>':''}${dur?' · '+fmtTime(dur):''}</div>${vers.length>1?`<div class="mu">Versões: ${vers.map(o=>esc(o.p[2])+' ('+num(o.n)+'×)').join(' · ')}</div>`:''}`)}`;
+  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,name),name,'song',song,`<div class="mu">${artistLinks(p0[1])}${al?' · <button class="lk" data-alb="'+esc(ck)+'">'+esc(al)+'</button>':''}${dur?' · '+fmtTime(dur):''}</div><div class="mu pi">${playInfo('song',song)}</div>${vers.length>1?`<div class="mu">Versões: ${vers.map(o=>esc(o.p[2])+' ('+num(o.n)+'×)').join(' · ')}</div>`:''}`)}`;
   ensureCover(ck,al?albArt(pa)+' '+al:p0[1]+' '+name,al?'album':'song');
 }
 document.addEventListener('toggle',e=>{if(e.target.dataset?.sec)OPEN[e.target.dataset.sec]=e.target.open},true);
 document.addEventListener('click',async e=>{
   const pk=e.target.closest('#lock [data-pk]');if(pk)return pinKey(pk.dataset.pk);
   if(e.target.closest('#lock'))return;
-  // tocar em qualquer lugar da linha (fora do ⋮ e de outros botões) abre a página do item, igual à setinha
-  {const row=e.target.closest('.row,.r2');
-   if(row&&row.querySelector('.chev')&&!e.target.closest('button,a,input,select,textarea,form,[data-menu]')){
+  // tocar em qualquer lugar da linha (fora do ⋮ e de outros botões) abre a página do item, sem precisar acertar o nome
+  {const row=e.target.closest('.row.op');
+   if(row&&!e.target.closest('button,a,input,select,textarea,form,[data-menu]')){
      const l=row.querySelector('[data-song],[data-art],[data-alb]');if(l){l.click();return}}}
   if(e.target.closest('[data-art],[data-alb],[data-song],[data-back],[data-tab],[data-lookup]'))for(const k in OPEN)delete OPEN[k];
   const act=e.target.closest('#pop [data-act]');
@@ -2322,8 +2378,8 @@ document.addEventListener('click',async e=>{
   else if(d.lookup){album=artist=song=term='';tab='Adicionar';render();
     const f=$('#find');f.q.value=d.lookup;search(f)}
   else if(d.pick)pick(+d.pick);
-  else if(d.tab&&d.tab!==tab&&onPage()&&PAGES.includes(d.tab)){sheetTo(false);msg('');goPage(d.tab)}
-  else if(d.tab){sheetTo(false);swStop();album=artist=song=term='';tab=d.tab;limit=60;msg('');render();scrollTo(0,0);if(tab==='Buscar')$('#find-all')?.focus()}
+  else if(d.tab&&d.tab!==tab&&onPage()&&PAGES.includes(d.tab)){msg('');goPage(d.tab)}
+  else if(d.tab){swStop();album=artist=song=term='';tab=d.tab;limit=60;msg('');render();scrollTo(0,0);if(tab==='Buscar')$('#find-all')?.focus()}
   else if(d.song){song=d.song;render();scrollTo(0,0)}
   else if(d.alb){song='';album=d.alb;render();scrollTo(0,0)}
   else if('more' in d){limit+=120;render()}
@@ -2352,11 +2408,13 @@ document.addEventListener('input',e=>{
   if(e.target.id==='q'){query=e.target.value;limit=60;
     renderAlbums(ALLX)}
 });
-/* ---------- arrastar: pro lado troca de tela, pra baixo desce os atalhos ---------- */
+/* ---------- arrastar pro lado troca de tela ---------- */
 // sw = troca em andamento. A tela que sai vai inteira (com o que você digitou) para #ghost; a que entra é desenhada em #main.
-// se você desistir no meio, a antiga volta do jeito que estava
-let sw=null,swTm,shOpen=false;
-const shiftX=(el,x)=>{el.style.transform=x?`translateX(${x}px)`:''};
+// se você desistir no meio, a antiga volta do jeito que estava.
+// posição x: onde está a tela que sai (0 = no lugar); a que entra fica sempre colada nela, uma largura para o lado
+let sw=null,mv=null;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const tx=x=>`translate3d(${x}px,0,0)`;
 function swBegin(to){
   swStop();document.activeElement?.blur?.();
   const y=scrollY,g=document.createElement('div'),h=document.createElement('header'),t=document.createElement('div'),m=document.createElement('main');
@@ -2364,68 +2422,83 @@ function swBegin(to){
   t.append(...$('#top').childNodes);m.append(...$('#main').childNodes);
   sw={from:tab,y,g,t,m,dir:PAGES.indexOf(to)>PAGES.indexOf(tab)?1:-1,ok:false};
   document.documentElement.classList.add('swiping');document.body.append(g);
-  tab=to;limit=60;render();scrollTo(0,0);swMove(0);
+  tab=to;limit=60;render();scrollTo(0,0);place(0);
 }
-function swMove(dx){shiftX(sw.g,dx);shiftX($('#view'),dx+sw.dir*innerWidth)}
+// quem se mexe e a partir de onde
+const layers=()=>sw?[[sw.g,0],[$('#view'),sw.dir*innerWidth]]:[[$('#view'),0]];
+function place(x){for(const [el,o] of layers())el.style.transform=tx(x+o)}
+// solta com mola: continua na velocidade do dedo e vai freando até o destino, sem passar do ponto. v em px por segundo
+const SPRING=16;
+function glide(from,to,v){
+  const d=from-to;
+  if(!d||calm.matches)return swStop();
+  if(v*d<0)v=-Math.sign(d)*Math.min(Math.abs(v),SPRING*Math.abs(d));else v=0;
+  const pos=s=>to+(d+(v+SPRING*d)*s)*Math.exp(-SPRING*s);
+  let end=.1;while(end<.9&&Math.abs(pos(end)-to)>.4)end+=1/60;
+  const n=Math.ceil(end*60),xs=Array.from({length:n+1},(_,i)=>i===n?to:pos(i*end/n));
+  const as=layers().map(([el,o])=>el.animate(xs.map(x=>({transform:tx(x+o)})),{duration:end*1000,easing:'linear',fill:'forwards'}));
+  mv={as,at:()=>pos(Math.min(end,(as[0].currentTime||0)/1000))};
+  as[0].onfinish=swStop;
+}
 // termina: ok = fica na tela nova; senão volta para a antiga
-function swEnd(ok){
-  if(!sw)return;sw.ok=ok;const v=$('#view');void v.offsetWidth;
-  v.classList.add('mv');sw.g.classList.add('mv');swMove(ok?-sw.dir*innerWidth:0);
-  clearTimeout(swTm);swTm=setTimeout(swStop,290);
-}
+function swEnd(ok,x=0,v=0){sw.ok=ok;glide(x,ok?-sw.dir*innerWidth:0,v)}
+// segura a animação no ponto em que ela está
+function grab(){if(!mv)return 0;const x=mv.at();mv.as.forEach(a=>{a.onfinish=null;a.cancel()});mv=null;place(x);return x}
 function swStop(){
-  clearTimeout(swTm);const v=$('#view');v.classList.remove('mv');shiftX(v,0);
-  if(!sw)return;const o=sw;sw=null;
-  if(!o.ok){tab=o.from;$('#top').replaceChildren(...o.t.childNodes);$('#main').replaceChildren(...o.m.childNodes);updBar()}
-  o.g.remove();document.documentElement.classList.remove('swiping');if(!o.ok)scrollTo(0,o.y);
+  if(mv){mv.as.forEach(a=>{a.onfinish=null;a.cancel()});mv=null}
+  $('#view').style.transform='';
+  const o=sw;sw=null;
+  if(o){
+    if(!o.ok){tab=o.from;$('#top').replaceChildren(...o.t.childNodes);$('#main').replaceChildren(...o.m.childNodes);updBar()}
+    o.g.remove();
+  }
+  if(!gs?.on)document.documentElement.classList.remove('swiping');
+  if(o&&!o.ok)scrollTo(0,o.y);
 }
 function goPage(t){swBegin(t);swEnd(true)}
-// painel de atalhos: p vai de 0 (fechado) a 1 (aberto)
-{const s=$('#sheet');s.innerHTML=`<div class="sg">${PAGES.slice(1).map(t=>`<button type="button" data-tab="${t}">${svg(IC[t])}${t}</button>`).join('')}</div><button type="button" class="sh" aria-label="Fechar atalhos"><i></i></button>`;
- s.querySelector('.sh').onclick=$('#shade').onclick=()=>sheetTo(false)}
-function sheetPos(p,anim){
-  const s=$('#sheet'),h=$('#shade');s.classList.toggle('mv',anim);h.classList.toggle('mv',anim);
-  s.style.transform=`translateY(${(p-1)*102}%)`;s.style.visibility=p>0?'visible':'hidden';h.style.opacity=p*.6;h.style.pointerEvents=p===1?'auto':'none';
-}
-function sheetTo(open){if(!open&&!shOpen&&$('#sheet').style.visibility!=='visible')return;shOpen=open;sheetPos(open?1:0,true)}
 let gs=null; // gesto atual
 function gStart(x,y,el,mouse){
-  gs=null;if($('#lock')||$('#pop')||!el?.closest)return;
+  gs=null;if($('#lock')||$('#pop')||!el?.closest||!onPage())return;
   if(mouse&&el.closest('input,select,textarea'))return;
   if(el===document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))return;
-  gs={x,y,el,ax:'',t:Date.now()};
+  // gráfico comprido: o dedo rola o gráfico, não a tela
+  const c=el.closest('.scrollx');if(c&&c.scrollWidth>c.clientWidth+1)return;
+  gs={x,y,on:false,base:0,lag:0,pts:[]};
 }
-// a lista (ou gráfico) onde o dedo está ainda tem para onde rolar?
-const inScroll=(el,f)=>{for(;el&&el!==document.body;el=el.parentElement)if(f(el))return true;return false};
 function gMove(x,y,min){
-  if(!gs)return false;const dx=x-gs.x,dy=y-gs.y;
-  if(!gs.ax){
-    if(Math.abs(dx)<min&&Math.abs(dy)<min)return false;
-    if(shOpen)gs.ax='s';
-    else if(Math.abs(dx)>Math.abs(dy)){
-      if(!onPage()||inScroll(gs.el,e=>e.classList.contains('scrollx')&&e.scrollWidth>e.clientWidth+1)){gs=null;return false}
-      gs.ax='x';swStop();
-    }else if(dy>0&&scrollY<=0&&!inScroll(gs.el,e=>e.scrollTop>0))gs.ax='s';
-    else{gs=null;return false}
-    gs.h=$('#sheet').offsetHeight;gs.was=shOpen;document.documentElement.classList.add('swiping');
+  if(!gs)return false;
+  if(!gs.on){
+    const dx=x-gs.x,ax=Math.abs(dx),ay=Math.abs(y-gs.y);
+    if(ax<min&&ay<min)return false;
+    if(ay>=ax){gs=null;return false} // é rolagem normal da página
+    gs.on=true;gs.x=x; // conta a partir daqui, para a tela não dar um pulinho no começo
+    document.documentElement.classList.add('swiping');
+    // pegou no meio de uma troca: segue de onde a tela está. Se ela já ia ficar e o dedo pede a próxima, passa adiante
+    const at=grab();
+    if(sw?.ok&&dx*sw.dir<0){gs.lag=at+sw.dir*innerWidth;swStop()}
+    else{gs.base=at;if(sw)sw.ok=false}
   }
-  if(gs.ax==='s'){gs.d=dy;sheetPos(Math.max(0,Math.min(1,(gs.was?1:0)+dy/gs.h)),false);return true}
-  gs.d=dx;
-  if(!sw&&Math.abs(dx)>6){const to=PAGES[PAGES.indexOf(tab)+(dx<0?1:-1)];if(to)swBegin(to)}
-  if(sw)swMove(sw.dir>0?Math.min(0,dx):Math.max(0,dx));
-  else shiftX($('#view'),dx*.25); // não tem mais tela para esse lado: só estica um pouco
-  return true;
+  gs.pts.push([performance.now(),x]);if(gs.pts.length>12)gs.pts.shift();
+  let p=gs.base+x-gs.x;const W=innerWidth;
+  if(sw&&-p*sw.dir>=W){const d=sw.dir*W;sw.ok=true;swStop();gs.base+=d;p+=d} // atravessou a tela toda: emenda na próxima
+  else if(sw&&p*sw.dir>12){swStop();gs.base-=p;p=0} // voltou e passou para o outro lado
+  if(!sw&&p){const to=PAGES[PAGES.indexOf(tab)+(p<0?1:-1)];if(to)swBegin(to)}
+  const lag=gs.lag*Math.max(0,1-Math.abs(x-gs.x)/120);
+  // sem mais tela para esse lado: estica cada vez menos, como elástico
+  gs.p=(sw?(sw.dir>0?Math.min(0,p):Math.max(0,p)):p*.5/(1+Math.abs(p)/W))+lag;
+  place(gs.p);return true;
 }
 function gEnd(){
-  const g=gs;gs=null;if(!g||!g.ax)return false;
-  const d=g.d||0,fast=Date.now()-g.t<250;
-  if(g.ax==='s'){document.documentElement.classList.remove('swiping');shOpen=g.was?d>-50&&!(fast&&d<-20):d>60||(fast&&d>30);sheetPos(shOpen?1:0,true)}
-  else if(sw){const go=-d*sw.dir;swEnd(go>60||(fast&&go>25))}
-  else{document.documentElement.classList.remove('swiping');const v=$('#view');v.classList.add('mv');shiftX(v,0);clearTimeout(swTm);swTm=setTimeout(swStop,290)}
+  const g=gs;gs=null;if(!g?.on)return false;
+  // velocidade do dedo no último décimo de segundo (parou antes de soltar = zero)
+  const now=performance.now(),l=g.pts.filter(q=>now-q[0]<100),a=l[0],b=l.at(-1);
+  const v=l.length>1&&b[0]>a[0]?(b[1]-a[1])/Math.max(8,b[0]-a[0])*1000:0;
+  if(sw){const go=-g.p*sw.dir,vg=-v*sw.dir;swEnd(vg>200||(go>innerWidth*.3&&vg>-150),g.p,v)}
+  else glide(g.p,0,v);
   return true;
 }
 addEventListener('touchstart',e=>{if(e.touches.length>1){gEnd();gs=null;return}const t=e.touches[0];gStart(t.clientX,t.clientY,e.target,false)},{passive:true});
-addEventListener('touchmove',e=>{const t=e.touches[0];if(gs&&!gs.ax&&!e.cancelable){gs=null;return}if(gMove(t.clientX,t.clientY,3)&&e.cancelable)e.preventDefault()},{passive:false});
+addEventListener('touchmove',e=>{const t=e.touches[0];if(gs&&!gs.ax&&!e.cancelable){gs=null;return}if(gMove(t.clientX,t.clientY,6)&&e.cancelable)e.preventDefault()},{passive:false});
 addEventListener('touchend',gEnd);addEventListener('touchcancel',gEnd);
 // no Mac: arrastar com o mouse faz o mesmo; o clique que vem junto com o arraste é ignorado
 let noClick=false;
