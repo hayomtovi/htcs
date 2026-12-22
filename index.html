@@ -172,7 +172,7 @@ details[open]>summary::after{transform:translateY(3px) rotate(-135deg)}
 .sb>.row:last-child,.sb>form.row:last-child{border-bottom:0}
 .sb .grid{padding:10px 0}
 input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14px}
-.cnt{margin:14px 2px 0}.cnt+.sb{margin-top:8px}
+.cnt{margin:14px 0 0}.cnt+.sb{margin-top:8px}
 .sb>p:only-child,.sb>.mu:only-child{padding:12px 0}
 /* cada linha numa linha só (nome cortado com …): altura igual, a janelinha nunca corta um item no meio */
 .sb .row>span:first-child,.r2>span:first-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -299,7 +299,8 @@ select{-webkit-appearance:none;appearance:none;height:44px;padding-right:34px!im
 .sx.fx>div{grid-column:span 2;padding:9px 14px}
 .sx.fx>.h{grid-column:span 3}
 .sx.fx dd{margin-top:3px;font-size:19px}
-.sb>.ol:first-child{margin-top:14px}
+.sb>.ol:first-child{margin-top:10px}
+.sb .ol+.grid{padding-top:2px}
 .nums b,.card>b,.nums .dur b,.dur b,.facts b,.gbig b,.pos{font-family:var(--disp)!important;font-weight:700!important;color:var(--tx)}
 .dur b{font-size:22px}.dur .un{font-family:var(--mono);font-size:10px;color:var(--mu)}
 .nums .card{border-radius:4px}
@@ -317,9 +318,11 @@ button.go,.card button.go{background:var(--pine)!important;border-color:var(--pi
 .chips button,.card .chips button{border-radius:999px}
 .card .chips button.on{background:var(--pine);border-color:var(--pine);color:var(--tx)}
 .vt button.on{background:var(--pine);color:var(--tx)}
-.srt{border-radius:999px;min-height:44px;background:var(--card)}
+.srt{border-radius:999px;min-height:44px;padding-left:18px;background:var(--card)}
 h2{font:700 20px/1.1 var(--disp);color:var(--tx);text-transform:uppercase;letter-spacing:-.3px}
-summary h2{margin:20px 0 10px}
+summary h2{margin:16px 0 10px}
+/* páginas de artista, álbum e música: sem sobra em cima, para caber mais na tela */
+header:has(.top:empty){padding-top:env(safe-area-inset-top)}
 .cnt,.cnt .mu{font:11px var(--mono);color:var(--mu);text-transform:uppercase}
 /* músicas, álbuns e artistas em linhas, sem caixa em volta */
 .sb{background:none;border-radius:0;padding:0;border-top:1px solid var(--ln)}
@@ -331,7 +334,7 @@ summary h2{margin:20px 0 10px}
 .cv{border-radius:2px}
 /* páginas de álbum, artista e música */
 #main>button[data-back]{background:none;border:0;padding:12px 0;font:12px var(--mono);color:var(--ac);text-transform:uppercase}
-.hero{margin:8px 0 14px}
+.hero{margin:4px 0 8px}
 .hero h2{font:700 26px/1.05 var(--disp)!important;text-transform:uppercase}
 /* capas e fotos só quando ligadas em Opções */
 .nocv .cv:not([data-cv^="@"]),.noart .cv[data-cv^="@"]{display:none!important}
@@ -353,14 +356,20 @@ summary h2{margin:20px 0 10px}
 #lock .kp button{background:var(--card);color:var(--tx);font-family:var(--disp)}
 #lock .kp .nb{background:none;font-family:inherit}
 .end{font:11px var(--mono);letter-spacing:2px;color:var(--mu);text-transform:uppercase}
-.cnt select,.opt select{font:500 16px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:none}
+.cnt select,.opt select{font:400 16px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:none}
 .opt .srt{width:auto!important;flex:0 1 auto;order:0!important;min-width:0}
 .opt .ot{white-space:nowrap}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
-@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px}
+.grid:not(.cards){grid-auto-rows:1fr} /* fileiras todas da mesma altura */
+@media (min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
 .grid.cards{gap:8px}
-.alb div.t{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
-.alb .tl{align-items:flex-start}
+/* capa pequena: nome em até 2 linhas, artista em 1, ⋮ no canto direito do nome */
+.alb .cv{font-size:20px;border-radius:5px}
+.alb .tl{align-items:flex-start;margin-top:6px;position:relative;padding-right:12px}
+.alb .tl .t{font-size:11.5px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.alb>div.t.mu{font-size:11px;line-height:1.3;margin-top:1px}
+.alb .tl .dots{position:absolute;top:-7px;right:-7px;padding:7px 8px;font-size:15px}
+.alb.art .tl{padding:0 12px;text-align:center}
 .cd{height:auto;min-height:74px}
 .cd .nm{-webkit-line-clamp:3}
 /* barras de rolagem invisíveis: a página e as listas rolam normalmente, só não aparece a barrinha */
@@ -394,7 +403,7 @@ summary h2{margin:20px 0 10px}
 #bar{position:fixed;z-index:9;left:0;right:0;bottom:var(--barb);display:flex;justify-content:center;gap:6px;pointer-events:none;
   padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 /* o conteúdo vai sumindo no preto antes de chegar na barra, em vez de aparecer cortado atrás dela */
-#bar::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:-30px;bottom:calc(0px - var(--barb));background:linear-gradient(#0000,#000 34px)}
+#bar::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:-18px;bottom:calc(0px - var(--barb));background:linear-gradient(#0000,#000 20px)}
 #bar .bp{pointer-events:auto;height:var(--barh);border-radius:999px;border:1px solid #ffffff1a;background:#161616b8;
   -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 4px 16px #0008;padding:3px}
 #bar .bm{flex:none;display:grid;grid-template-columns:repeat(4,46px)}
@@ -407,7 +416,7 @@ summary h2{margin:20px 0 10px}
 /* a barra é pequena, mas a área que aceita o toque é maior que o desenho */
 #bar button::after{content:'';position:absolute;inset:-8px 0}
 /* espaço no fim da página, para a barra não cobrir o último item, e avisos acima dela */
-.end{padding-bottom:calc(var(--barh) + var(--barb) + 24px)}
+.end{padding-bottom:calc(var(--barh) + var(--barb) + 44px)}
 #msg:not(:empty){bottom:calc(var(--barh) + var(--barb) + 12px)}
 /* ===================== telas e arraste pro lado ===================== */
 #view{flex:1 0 auto;display:flex;flex-direction:column;width:100%}
@@ -1135,8 +1144,8 @@ function cover(k,name){
   const u=S.covers[k]==='none'?'':S.covers[k],ok=okImg(u);
   return `<div class="cv${ok?' has':''}" data-cv="${esc(k)}" style="background-color:hsl(${hue(k)} 35% 32%)"><span>${esc(String(name||'?')[0]||'?')}</span>${ok?imgTag(u):''}</div>`;
 }
-function albumCard(k,ar,al,sub){
-  return `<div class="alb" data-alb="${esc(k)}">${cover(k,al)}<div class="tl"><div class="t" title="${esc(al)}">${esc(al)}</div>${menuBtn('album',k)}</div><div class="t mu">${esc(ar)}</div></div>`;
+function albumCard(k,ar,al){
+  return `<div class="alb" data-alb="${esc(k)}">${cover(k,al)}<div class="tl"><div class="t" title="${esc(al)}">${esc(al)}</div>${menuBtn('album',k)}</div>${ar?`<div class="t mu">${esc(ar)}</div>`:''}</div>`;
 }
 // cartões no mesmo formato dos álbuns: capa, nome com ⋮ e linha de baixo
 function songCard(o){
@@ -1236,25 +1245,31 @@ function renderSongs(plays){
   $('#scnt').textContent=`${num(list.length)} ${list.length===1?'música':'músicas'}`;
   $('#sres').innerHTML=items(list.slice(0,limit),songCard,songLine,o=>crd('data-song','song',o.k,baseTitle(o.p[2]),o.p[1],cover(o.p[3]?akn(o.p):o.k,baseTitle(o.p[2]))))+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
+// as listas terminam sempre num item inteiro e, junto com o que vem embaixo delas, longe da sombra da barra: nada sai cortado no print
+const SHADE=18,CLEAR=18; // altura da sombra acima da barra e respiro até ela
 function fitBoxes(){
+  if(!$('#bar .bp'))return; // a tela ainda não foi desenhada
+  const end=$('.end'),main=$('#main'),free=$('#bar .bp').getBoundingClientRect().top-SHADE;
+  end.style.display='';
+  const bottom=()=>main.lastElementChild?main.lastElementChild.getBoundingClientRect().bottom+scrollY:0;
   document.querySelectorAll('.sb').forEach(b=>{
     b.style.maxHeight='';
     if(!b.offsetParent)return; // escondida (seção fechada)
-    const br=b.getBoundingClientRect(),LIM=b.querySelector('.grid')?470:440;
-    const g=b.querySelector('.grid');let first,rowH;
-    if(g&&g.children.length){first=g.children[0];rowH=first.offsetHeight+(parseFloat(getComputedStyle(g).rowGap)||0)}
-    else{first=b.querySelector(':scope>.row,:scope>.r2');if(!first)return;rowH=first.offsetHeight}
-    // altura = espaço de cima + N linhas inteiras; ao rolar, cada parada encaixa no começo de uma linha
-    const top=Math.round(first.getBoundingClientRect().top-br.top+b.scrollTop);
-    const rows=Math.max(1,Math.floor((LIM-top)/rowH));
-    // lista: as linhas podem ter alturas diferentes (nome comprido quebra), então soma uma por uma
-    // músicas do artista e do álbum: 5 por vez, para caber inteiro na tela (e no print) sem ficar atrás da barra
-    let hs=0,nr=0;const MAXR=b.closest('[data-sec="sg"]')?5:Infinity;
-    if(!g){for(const x of b.querySelectorAll(':scope>.row,:scope>.r2')){if(hs&&(nr>=MAXR||top+hs+x.offsetHeight>LIM))break;hs+=x.offsetHeight;nr++}}
-    b.style.scrollPaddingTop=top+'px';
-    const h=Math.floor(top+(hs||rows*rowH))-3; // -3: folga para arredondamentos de pixel
+    const its=b.querySelectorAll(':scope>.row,:scope>.r2,:scope .grid>*');if(!its.length)return;
+    const br=b.getBoundingClientRect(),y0=br.top-b.scrollTop,top=Math.round(its[0].getBoundingClientRect().top-y0);
+    const sg=!!b.closest('[data-sec="sg"]'); // músicas do artista e do álbum: 5 por vez
+    // espaço que sobra na tela, já contando os títulos que vêm depois da lista
+    const room=free-CLEAR-(br.top+scrollY)-(main.contains(b)?bottom()-(br.bottom+scrollY):0);
+    const lim=room>120?Math.min(470,room):470,min=sg?4:1;
+    let h=0,n=0;
+    for(const x of its){const e=x.getBoundingClientRect().bottom-y0;
+      if(e>h+1){if(n>=min&&(e>lim||(sg&&n>=5)))break;h=e;n++}} // n conta fileiras
+    b.style.scrollPaddingTop=top+'px';h=Math.floor(h)-(b.querySelector('.grid')?0:3);
     if(b.scrollHeight>h+2)b.style.maxHeight=h+'px';
   });
+  // o htcs do fim da página: se o resto coube e só ele ficaria atrás da barra, não aparece
+  const eb=end.getBoundingClientRect().bottom+scrollY-parseFloat(getComputedStyle(end).paddingBottom);
+  if(bottom()<=free&&eb>free)end.style.display='none';
 }
 {let fq=0;const go=()=>{cancelAnimationFrame(fq);fq=requestAnimationFrame(()=>{fitBoxes();scanCovers()})};
  new MutationObserver(go).observe(document.body,{childList:true,subtree:true});
@@ -1263,7 +1278,7 @@ function renderAlbums(plays){
   const q=norm(query);
   const list=sortItems(group(plays,albKey).filter(o=>o.k.includes(q)),{key:o=>o.k,name:o=>o.p[3],n:o=>o.n,keyFn:albKey,id:'a'});
   const c=$('#alcnt');if(c)c.textContent=`${num(list.length)} ${list.length===1?'álbum':'álbuns'}`;
-  $('#res').innerHTML=items(list.slice(0,limit),o=>albumCard(o.k,albArt(o.p),o.p[3],o.n+'×'),albLine,albCd)+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
+  $('#res').innerHTML=items(list.slice(0,limit),o=>albumCard(o.k,albArt(o.p),o.p[3]),albLine,albCd)+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
 // importar e backup: ficam dentro das Opções
 const importHTML=()=>`<div class="card"><h2 style="margin-top:0">Importar histórico</h2>
@@ -1983,7 +1998,7 @@ function reportBody(){
       ${kpi(`${num(S2.days)} de ${num(R.days)}`,'dias com música',`${pct(S2.days,R.days)}%`)}</div>
     ${card('Artistas mais ouvidos',cols+byT(arts,'a').slice(0,3).map((o,i)=>artRow(o,i)).join(''))}
     ${card('Músicas mais ouvidas',cols+byT(songs,'s').slice(0,3).map(songRow).join(''))}
-    ${albs.length?card('Álbuns mais ouvidos',items(byT(albs,'l').slice(0,3),o=>albumCard(o.k,albArt(o.p),o.p[3],o.n+'×'),albLine,albCd)):''}
+    ${albs.length?card('Álbuns mais ouvidos',items(byT(albs,'l').slice(0,3),o=>albumCard(o.k,albArt(o.p),o.p[3]),albLine,albCd)):''}
     ${genreCard}
     ${ritmo}`;
 }
@@ -2145,7 +2160,8 @@ function totalDur(list){const dm=durMap(),t=list.reduce((s,o)=>s+(dm.get(o.k)||0
 const artistLinks=a=>{const l=splitArtists(a).map(x=>artistLink(x.n));return l.length>1?l.slice(0,-1).join(', ')+' &amp; '+l.at(-1):l.join('')};
 const parseTime=s=>{const a=String(s||'').trim().replace(/[,.]/g,':').split(':').map(Number);return a.some(n=>!(n>=0))?0:a.reduce((t,n)=>t*60+n,0)*1000};
 const songRows=list=>{const dm=durMap();return list.map(o=>`<div class="row op"><span class="st"><button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${artistLinks(o.p[1])}${dm.get(o.k)?' · '+fmtTime(dm.get(o.k)):''}</span></span>${menuBtn('song',o.k)}</div>`).join('')};
-const albumCards=list=>`<div class="grid">${list.map(o=>albumCard(o.k,albArt(o.p),o.p[3],o.n+'×')).join('')}</div>`;
+// own: página do próprio artista, não precisa repetir o nome dele em cada disco
+const albumCards=(list,own=false)=>`<div class="grid">${list.map(o=>albumCard(o.k,own?'':albArt(o.p),o.p[3])).join('')}</div>`;
 function renderFind(m){
   if(!term){m.innerHTML='';return}
   const q=norm(term),has=i=>o=>norm(o.p[i]).includes(q);
@@ -2206,9 +2222,9 @@ function renderArtist(m){
   const songs=group(allp,songKey),albums=group(allp,albKey);
   const ck='@'+artist,nome=artName(artist)||artist,D=discs(artist,albums);
   const counts=[nOf(songs.length,'música','músicas'),D.album.length&&nOf(D.album.length,'álbum','álbuns'),D.single.length&&nOf(D.single.length,'single','singles')].filter(Boolean).join(' · ');
-  const part=(t,l)=>l.length?`<div class="ol">${t} · ${num(l.length)}</div>${albumCards(l)}`:'';
+  const part=(t,l,own)=>l.length?`<div class="ol">${t} · ${num(l.length)}</div>${albumCards(l,own)}`:'';
   m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,nome),nome,'artist',artist,`<div class="mu">${counts}</div>`)}
-  ${albums.length?det('ag',D.single.length?'Álbuns e singles':'Álbuns',part('Álbuns',D.album)+part('Singles',D.single)+part('Participações',D.guest)):''}
+  ${albums.length?det('ag',D.single.length?'Álbuns e singles':'Álbuns',part('Álbuns',D.album,true)+part('Singles',D.single,true)+part('Participações',D.guest)):''}
   ${det('sg','Músicas',songRows(songs.slice(0,limit*2))+(songs.length>limit*2?'<p><button data-more>Ver mais</button></p>':''))}
   ${plays.length?det('st','Estatísticas',artistStats(plays,songs.length,D)):'<div class="card" style="margin-top:12px">Está na sua biblioteca, mas você ainda não ouviu.</div>'}`;
   ensureCover(ck,nome);
