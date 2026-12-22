@@ -33,8 +33,6 @@ nav.sub{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
 nav.sub button{padding:9px 6px;font-weight:400}
 nav.sub.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 /* número ímpar de abas: a última ocupa a linha toda, para fechar o retângulo */
-/* tela grande (Mac): todas numa linha só, mesma largura */
-@media (min-width:1025px){#nav{grid-template-columns:repeat(6,minmax(0,1fr))}#nav button{padding:10px 4px;font-size:14px}}
 button,select,input,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:8px 12px}
 /* com menos de 16px o Safari do iPhone dá zoom sozinho ao tocar no campo */
 input,select,textarea{font-size:16px}
@@ -209,7 +207,6 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .kpi>div:not(.mu){margin-top:2px;font-size:13px;color:var(--tx)}
 .kpi .mu{margin-top:2px;font-size:12px}
 /* celulares estreitos: um pouco menor, para nada ser cortado */
-@media (max-width:360px){#nav .tabs{gap:6px}#nav .tabs button{font-size:12px!important;padding:11px 1px!important;letter-spacing:-.2px}}
 @media (max-width:400px){.kpi{padding:12px!important}.kpi b{font-size:18px!important}.kpi>div:not(.mu){font-size:12px}.kpi .mu{font-size:11px}.nums.k4{gap:8px}}
 .chart .hd h2{font-size:16px}
 .chart .hd .mu{font-size:12px;text-align:right}
@@ -271,16 +268,10 @@ main{padding-top:14px}
 a{color:var(--ac)}
 .mu{color:var(--mu)}
 #msg{color:var(--ac);font-size:13px}
-/* cabeçalho: as abas principais */
-#nav{display:block}
-#nav .nt{display:flex;align-items:center;justify-content:space-between;height:44px}
-/* em cima: Início, Dados e Opções (3 iguais); embaixo: Adicionar, Músicas, Álbuns e Artistas (4 iguais) */
-#nav .tabs{grid-template-columns:repeat(12,minmax(0,1fr))!important;margin-top:0!important}
-#nav .tabs button{grid-column:span 3}
-#nav .tabs button:nth-child(-n+3){grid-column:span 4}
-#nav .tabs,.seg,.seg.seg2,.seg.seg3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;background:none!important;border-radius:0;padding:0}
-#nav .tabs button,.seg button,.card .seg button{width:100%;border:1px solid var(--ln)!important;border-radius:10px;padding:11px 4px;background:var(--card)!important;color:var(--mu);font-weight:400;font-size:14px;white-space:nowrap}
-#nav .tabs button.on,.seg button.on,.card .seg button.on{background:var(--card2)!important;color:var(--tx);font-weight:700}
+/* botões de escolha lado a lado */
+.seg,.seg.seg2,.seg.seg3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;background:none!important;border-radius:0;padding:0}
+.seg button,.card .seg button{width:100%;border:1px solid var(--ln)!important;border-radius:10px;padding:11px 4px;background:var(--card)!important;color:var(--mu);font-weight:400;font-size:14px;white-space:nowrap}
+.seg button.on,.card .seg button.on{background:var(--card2)!important;color:var(--tx);font-weight:700}
 .seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card)}
 .pt{margin:22px 0 0;font:700 26px/1 var(--disp);color:var(--tx);text-transform:uppercase;letter-spacing:-.5px}
@@ -370,7 +361,6 @@ summary h2{margin:20px 0 10px}
 ::-webkit-scrollbar-corner{background:transparent}
 /* capinha pequena nos cartões da aba Músicas */
 .cd>.cv{width:34px;flex:none;font-size:13px;border-radius:5px;margin-left:6px}
-.seg.toolseg{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:4px 0 16px!important}
 /* aviso sempre visível, embaixo da tela (antes ficava no topo e sumia ao rolar) */
 #msg:not(:empty){position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;
   max-width:min(92vw,640px);margin:0;padding:12px 18px;border-radius:12px;background:#2a2a2a;color:#f2f2f2;font-size:14px;line-height:1.35;
@@ -385,16 +375,83 @@ summary h2{margin:20px 0 10px}
 .r2>span:first-child>*{white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .r2>span:first-child>.mu{grid-column:2}
 .lr .tx>span:first-child{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+/* ===================== barra flutuante embaixo da tela ===================== */
+:root{--barh:62px;--barb:max(12px,env(safe-area-inset-bottom))}
+#bar{position:fixed;z-index:9;left:0;right:0;bottom:var(--barb);display:flex;justify-content:center;gap:10px;pointer-events:none;
+  padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+#bar .bp{pointer-events:auto;height:var(--barh);border-radius:999px;border:1px solid #ffffff1a;background:#161616b8;
+  -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 8px 28px #000a;padding:4px}
+#bar .bm{flex:1 1 auto;max-width:380px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#bar .bs{flex:none;width:var(--barh)}
+#bar button{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:0;background:none;color:#8a8a8a;transition:background .18s,color .18s}
+#bar button.on{background:#ffffff24;color:#dedede}
+#bar button:active{opacity:.6}
+#bar button:focus-visible{outline:2px solid #979797;outline-offset:-3px}
+#bar svg{width:27px;height:27px;stroke-width:1.8}
+/* espaço no fim da página, para a barra não cobrir o último item, e avisos acima dela */
+.end{padding-bottom:calc(var(--barh) + var(--barb) + 50px)}
+#msg:not(:empty){bottom:calc(var(--barh) + var(--barb) + 42px)}
+/* ===================== telas, arraste pro lado e painel de atalhos ===================== */
+#view{flex:1 0 auto;display:flex;flex-direction:column;width:100%}
+/* topo de cada tela: htcs com + e engrenagem no Início; "‹ Início" e o título nas outras */
+.top .th{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.top .tt{margin:0;font:700 26px/1.1 var(--disp);letter-spacing:-.5px;color:var(--tx)}
+.top .tb{display:flex;gap:8px}
+.top .rb{width:44px;height:44px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
+.top .rb svg{width:22px;height:22px;stroke-width:1.8}
+.top .bk{display:flex;align-items:center;gap:6px;min-height:44px;margin-bottom:6px;padding:0 12px 0 0;border:0;background:none;font-size:15px}
+.top .bk svg{width:20px;height:20px;stroke-width:1.8}
+.hbtn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:-12px}
+.hbtn button{min-height:48px;border-radius:12px;font-weight:600}
+/* enquanto troca de tela: a que sai fica por cima, parada na mesma rolagem */
+html.swiping,html.swiping body{overflow-x:hidden}
+html.swiping{-webkit-user-select:none;user-select:none}
+#ghost{position:fixed;left:0;right:0;pointer-events:none}
+#view.mv,#ghost.mv{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+/* bolinhas: em qual tela você está */
+#dots{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(var(--barh) + var(--barb) + 6px);display:flex;padding:0 6px;border-radius:999px;background:#000d;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#dots button{width:24px;height:26px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
+#dots i{width:7px;height:7px;border-radius:50%;background:#4a4a4a}
+#dots .on i{background:#dedede}
+#shade{position:fixed;inset:0;z-index:29;background:#000;opacity:0;pointer-events:none;touch-action:none}
+#sheet{position:fixed;z-index:30;top:0;left:0;right:0;max-width:560px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 20px 0;background:var(--card);border:1px solid #303030;border-top:0;border-radius:0 0 32px 32px;transform:translateY(-102%);visibility:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#sheet.mv{transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s}
+#shade.mv{transition:opacity .28s}
+#sheet .sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#sheet .sg button{height:92px;border:1px solid #303030;border-radius:20px;background:var(--card2);color:#b4b4b4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#sheet .sg svg{width:26px;height:26px;stroke-width:1.8}
+#sheet .sh{width:100%;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center}
+#sheet .sh i{width:40px;height:5px;border-radius:999px;background:var(--mu)}
+@media (prefers-reduced-motion:reduce){#view.mv,#ghost.mv,#sheet.mv,#shade.mv{transition:none}}
+/* a linha do ano e Tempo/Plays alinhada; botões no alto de um quadro sem sobra em cima */
+.gtop .seg.seg2,.card>.seg:first-child{margin-top:0}
+.gtop{margin-bottom:12px}.gtop select{padding:0 8px 0 16px}
+main>.sx:first-child{margin-top:4px}
+/* Opções: cada linha abre o que tem dentro */
+.opx{border-bottom:1px solid var(--ln)}
+.opx summary{min-height:52px;font-weight:600;font-size:16px;color:var(--tx)}
+.opx summary .mu{margin-left:auto;margin-right:8px;font-weight:400}
+.opx h2{display:none}
+.opx .card{margin:2px 0 14px}
+/* Adicionar: campo com o nome em cima */
+.fm{display:flex;flex-direction:column;gap:14px}
+.fm label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#8a8a8a;min-width:0}
+.fm input,.fm select{width:100%;min-height:46px}
+.fm button.go{min-height:48px;width:100%}
+.fm input[type=datetime-local]{padding:0 18px;font-size:16px;-webkit-appearance:none;appearance:none}
 </style>
 </head>
 <body>
-<header>
-<nav id="nav" aria-label="Seções"></nav>
-<h1 id="ptitle" class="pt" hidden></h1>
-<div id="msg" role="status"></div>
-</header>
+<div id="view">
+<header><div id="top" class="top"></div></header>
 <main id="main"></main>
+</div>
 <footer class="end" aria-label="htcs">htcs</footer>
+<div id="dots" role="group" aria-label="Telas" hidden></div>
+<nav id="bar" aria-label="Principal"></nav>
+<div id="msg" role="status"></div>
+<div id="shade"></div>
+<section id="sheet" aria-label="Atalhos"></section>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
@@ -537,6 +594,7 @@ function softRender(){
 }
 function updSyncBox(){
   const box=$('#syncbox');if(!box)return;
+  const st0=$('#synct');if(st0)st0.textContent=!sess?'':sBad?'não sincronizou':lastSync?new Date(lastSync).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
   const head='<h2 style="margin-top:0">Sincronizar entre aparelhos</h2>';
   if(!sbOn()){box.innerHTML=head+'<p class="mu">Falta colocar o endereço e a chave do Supabase no começo do código (SB_URL e SB_KEY).</p>';return}
   if(!sess){box.innerHTML=head+`<p class="mu">Digite seu código para sincronizar.</p><div class="two"><button data-lock>Digitar código</button></div>
@@ -564,7 +622,7 @@ function showLock(t=''){
       <div class="kp">${[1,2,3,4,5,6,7,8,9].map(k).join('')}<span></span>${k(0)}<button type="button" class="nb" data-pk="del">Apagar</button></div>`;
     document.body.append(l);
   }
-  closeMenu();pin='';pinFirst='';updDots();lockMsg(t||'Digite seu código');document.body.style.overflow='hidden';
+  closeMenu();swStop();sheetTo(false);pin='';pinFirst='';updDots();lockMsg(t||'Digite seu código');document.body.style.overflow='hidden';
 }
 function hideLock(){$('#lock')?.remove();document.body.style.overflow=''}
 function lockMsg(t){const e=$('#lock .lm');if(e)e.textContent=t}
@@ -997,15 +1055,42 @@ const albKey=p=>p[3]?albArt(p)+'|'+p[3]:'';
 
 /* ---------- telas ---------- */
 let tab='Início',query='',limit=60;
-// cabeçalho: todas as abas, em grade de 4 colunas
-const MAIN_TABS=['Início','Dados','Opções','Adicionar','Músicas','Álbuns','Artistas'];
+// telas que passam arrastando pro lado, nesta ordem
+const PAGES=['Início','Gráficos','Relatório','Adicionar','Opções'];
+const onPage=()=>PAGES.includes(tab)&&!song&&!album&&!artist;
+const svg=d=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC={'Gráficos':'<path d="M5 20v-7M12 20V5M19 20v-10"/>','Relatório':'<rect x="5" y="3.5" width="14" height="17" rx="2.4"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>','Adicionar':'<path d="M12 5v14M5 12h14"/>',
+  'Opções':'<path d="M10.3 3.5h3.4l.6 2.5 1.7 1 2.5-.7 1.7 2.9-1.9 1.8v2l1.9 1.8-1.7 2.9-2.5-.7-1.7 1-.6 2.5h-3.4l-.6-2.5-1.7-1-2.5.7-1.7-2.9L5.7 13v-2L3.8 9.2l1.7-2.9 2.5.7 1.7-1z"/><circle cx="12" cy="12" r="2.8"/>',back:'<path d="M15 5l-7 7 7 7"/>'};
+// topo da tela
+function topHTML(){
+  if(song||album||artist)return '';
+  if(tab==='Início')return `<div class="th"><h1 class="tt">htcs</h1><div class="tb">${['Adicionar','Opções'].map(t=>`<button type="button" class="rb" data-tab="${t}" aria-label="${t}" title="${t}">${svg(IC[t])}</button>`).join('')}</div></div>`;
+  return (PAGES.includes(tab)?`<button type="button" class="bk" data-tab="Início">${svg(IC.back)}Início</button>`:'')+`<h1 class="tt">${tab}</h1>`;
+}
+// barra de baixo: quatro ícones na pílula e a busca no círculo separado
+const BAR=[['Início','<path d="M3.5 11.2 12 3.8l8.5 7.4"/><path d="M5.5 9.6V18.5a1.7 1.7 0 0 0 1.7 1.7h9.6a1.7 1.7 0 0 0 1.7-1.7V9.6"/><path d="M9.7 20.2v-5.2a1 1 0 0 1 1-1h2.6a1 1 0 0 1 1 1v5.2"/>'],
+  ['Artistas','<circle cx="10" cy="7" r="4.2"/><path d="M10.2 20.8H4.2a1.2 1.2 0 0 1-1.2-1.2v-1.4a7 7 0 0 1 9.6-6.5"/><path d="M17.1 12.2L18.4 15.1L21.6 15.4L19.2 17.6L19.9 20.7L17.1 19.1L14.3 20.7L15.0 17.6L12.6 15.4L15.8 15.1z" stroke-width="1.6"/>'],
+  ['Álbuns','<rect x="4.5" y="8.8" width="15" height="12" rx="2.6"/><path d="M6.7 5.8h10.6M8.9 3h6.2"/>'],
+  ['Músicas','<ellipse cx="8.3" cy="18" rx="3" ry="2.4" fill="currentColor"/><path d="M11.3 18V5.2l6.2-1.7v4.2l-6.2 1.7"/>'],
+  ['Buscar','<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 20.5 20.5"/>']];
+function updBar(){
+  const b=$('#bar');
+  if(!b.firstChild){
+    const bt=([t,svg])=>`<button type="button" data-tab="${t}" aria-label="${t}" title="${t}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></button>`;
+    b.innerHTML=`<div class="bp bm">${BAR.slice(0,4).map(bt).join('')}</div><div class="bp bs">${bt(BAR[4])}</div>`;
+  }
+  b.querySelectorAll('button').forEach(x=>{const on=x.dataset.tab===tab||(x.dataset.tab==='Início'&&PAGES.includes(tab));x.classList.toggle('on',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
+  const d=$('#dots');d.hidden=!onPage();
+  if(!d.firstChild)d.innerHTML=PAGES.map(t=>`<button type="button" data-tab="${t}" aria-label="${t}" title="${t}"><i></i></button>`).join('');
+  [...d.children].forEach((x,i)=>x.classList.toggle('on',PAGES[i]===tab));
+}
+// busca no diário inteiro: tela própria, aberta pela lupa
+function renderSearch(m){
+  m.innerHTML=`<input type="search" id="find-all" class="pill" placeholder="Artista, música ou álbum" aria-label="Buscar no diário" value="${esc(term)}"><div id="findres"></div>`;
+  renderFind($('#findres'));
+}
 // o app abre nas Opções (onde fica o Importar) quando ainda não tem nada; depois do primeiro download da nuvem vai para o Início
 let autoImp=false;
-// Dados: uma aba só, com as mini abas Gráficos e Relatório dentro; abre sem nenhuma escolhida
-const TOOL_TABS=['Gráficos','Relatório'];
-const isOn=t=>t===tab||(t==='Dados'&&TOOL_TABS.includes(tab));
-const navHTML=()=>`<div class="tabs">${MAIN_TABS.map(t=>`<button type="button" data-tab="${t}" class="${isOn(t)?'on':''}">${t}</button>`).join('')}`
-+'</div>';
 document.addEventListener('click',e=>{
   const o=e.target.closest('[data-opt]');
   if(o){const k='o_'+o.dataset.opt;S.cfg[k]=!optOn(o.dataset.opt);save('cfg');render()}
@@ -1016,14 +1101,11 @@ const optOn=k=>S.cfg['o_'+k]??OPT_DEF[k];
 function applyOpts(){const b=document.body.classList;b.toggle('nocv',!optOn('capas'));b.toggle('noart',!optOn('fotos'))}
 function renderOpts(m){
   const T=[['capas','Mostrar capas','Desligado: só nome, artista e plays.'],['fotos','Foto dos artistas','Desligado: só o nome.']];
-  // a busca (que era uma aba) fica no topo das Opções
-  const imp=`<div class="ol">Importar</div>${importHTML()}`;
-  m.innerHTML=`${ALL.length?'':imp}<div class="ol">Buscar</div><input type="search" id="find-all" class="pill" placeholder="Artista, música ou álbum" aria-label="Buscar no diário" value="${esc(term)}"><div id="findres"></div>
-  <div class="ol">Visual</div><div class="opts">${T.map(([k,l,d])=>`<div class="opt"><div><div class="ot" id="ol-${k}">${l}</div><div class="mu">${d}</div></div><button type="button" role="switch" aria-checked="${optOn(k)}" aria-labelledby="ol-${k}" data-opt="${k}" class="sw${optOn(k)?' on':''}"><i></i></button></div>`).join('')}</div>
+  const row=(id,l,body,extra='',def=false)=>`<details class="opx" data-sec="${id}" ${(OPEN[id]??def)?'open':''}><summary>${l}${extra}</summary>${body}</details>`;
+  m.innerHTML=`<div class="ol">Visual</div><div class="opts">${T.map(([k,l,d])=>`<div class="opt"><div><div class="ot" id="ol-${k}">${l}</div><div class="mu">${d}</div></div><button type="button" role="switch" aria-checked="${optOn(k)}" aria-labelledby="ol-${k}" data-opt="${k}" class="sw${optOn(k)?' on':''}"><i></i></button></div>`).join('')}</div>
   <div class="ol">Ordem</div><div class="opts"><div class="opt"><span class="ot">Ordenar por</span>${sortSel()}</div></div>
-  ${ALL.length?imp:''}
-  <div class="ol">Conta</div><div class="card" id="syncbox"></div>`;
-  renderFind($('#findres'));updSyncBox();
+  <div class="ol">Dados e conta</div><div class="opts">${row('oimp','Importar histórico',importHTML(),'',!ALL.length)}${row('obak','Backup',backupHTML())}${row('osyn','Sincronizar','<div class="card" id="syncbox"></div>','<span class="mu" id="synct"></span>')}</div>`;
+  updSyncBox();
 }
 // tempo em texto curto (3M 24D 5H), no mesmo tamanho dos outros números
 function durTxt(min){
@@ -1060,8 +1142,7 @@ function artistCard(a,n){
 }
 function render(){
   closeMenu();applyOpts();
-  $('#nav').innerHTML=navHTML();
-  $('#ptitle').hidden=true;
+  $('#top').innerHTML=topHTML();updBar();
   const m=$('#main');
   if(song){renderSong(m);return}
   if(album){renderAlbum(m);return}
@@ -1070,19 +1151,18 @@ function render(){
   if(tab==='Importar'){tab='Opções';return renderOpts(m)}
   if(tab==='Artistas')return renderArtists(m);
   if(tab==='Adicionar')return renderAdd(m);
-  if(tab==='Buscar'){tab='Opções';return renderOpts(m)}
+  if(tab==='Buscar')return renderSearch(m);
   if(!ALL.length){m.innerHTML=`<div class="card">Ainda não há nada aqui. <button class="go" data-tab="Opções">Importar histórico ou entrar na conta</button></div>`;return}
   const plays=ALL;
   if(tab==='Início'){
     const dmi=durMap(),mins=Math.round(plays.reduce((a,p)=>a+(dmi.get(skn(p))||0),0)/6e4);
     // números no mesmo padrão (rótulo em cima, número embaixo)
-    m.innerHTML=statBlock([],[['Tempo',durTxt(mins)],['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,artKey).length)]]);
-  }else if(tab==='Dados'){
-    m.innerHTML=`<div class="seg seg2 toolseg">${TOOL_TABS.map(t=>`<button type="button" data-tab="${t}">${t}</button>`).join('')}</div>`;
-  }else if(TOOL_TABS.includes(tab)){
-    m.innerHTML=`<div class="seg seg2 toolseg">${TOOL_TABS.map(t=>`<button type="button" data-tab="${t}" class="${t===tab?'on':''}">${t}</button>`).join('')}</div><div id="toolbody"></div>`;
-    const tb=$('#toolbody');if(tab==='Gráficos')renderCharts(tb);else renderReport(tb);
-  }else if(tab==='Músicas'){
+    m.innerHTML=statBlock([],[['Tempo',durTxt(mins)],['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,artKey).length)]])
+      +`<div class="hbtn"><button type="button" data-tab="Gráficos">Gráficos</button><button type="button" data-tab="Relatório">Relatório</button></div>`;
+    warm();
+  }else if(tab==='Gráficos')m.innerHTML=chartsHTML();
+  else if(tab==='Relatório')renderReport(m);
+  else if(tab==='Músicas'){
     m.innerHTML=`<input type="search" id="sq" placeholder="Buscar música ou artista" value="${esc(songQuery)}">${vbar('scnt')}<div id="sres" class="sb"></div>`;
     renderSongs(ALLX);
   }else if(tab==='Álbuns'){
@@ -1091,6 +1171,14 @@ function render(){
 
   }
 }
+// a tela de Gráficos faz muita conta: fica pronta de antemão, para o arraste não engasgar (refeita quando os plays mudam)
+let chC=null,warmTm;
+function chartsHTML(){
+  const key=[gYear,gMetric,durBusy,OPEN.nodur,Object.keys(S.car).length].join('|');
+  if(chC&&chC.gc===GC&&chC.key===key)return chC.html;
+  const d=document.createElement('div');renderCharts(d);chC={gc:GC,key,html:d.innerHTML};return chC.html;
+}
+function warm(){clearTimeout(warmTm);warmTm=setTimeout(()=>{if(ALL.length&&!sw&&!gs){chartsHTML();firstSeen()}},700)}
 let songQuery='';
 // quadradinhos ou lista: vale para Músicas, Álbuns e Artistas e fica guardado neste aparelho
 const VIEWS=['grid','cards','list'];
@@ -1170,24 +1258,25 @@ function renderAlbums(plays){
 }
 // importar e backup: ficam dentro das Opções
 const importHTML=()=>`<div class="card"><h2 style="margin-top:0">Importar histórico</h2>
-  <label class="drop"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Escolher arquivo</span><span class="mu">ZIP, JSON ou CSV</span><input type="file" id="files" class="vh" multiple accept=".zip,.json,.csv"></label></div>
-  <div class="card"><h2 style="margin-top:0">Backup</h2>
+  <label class="drop"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Escolher arquivo</span><span class="mu">ZIP, JSON ou CSV</span><input type="file" id="files" class="vh" multiple accept=".zip,.json,.csv"></label></div>`;
+const backupHTML=()=>`<div class="card"><h2 style="margin-top:0">Backup</h2>
   <p class="mu">Com o código, seus dados já ficam na nuvem. O backup é uma cópia extra.</p>
   <div class="two"><button data-backup><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Baixar</button><label class="btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Restaurar<input type="file" id="restore" class="vh" accept=".json"></label></div></div>
 `;
 function renderAdd(m){
   const now=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
-  m.innerHTML=`<form class="card" id="find">
-  <p><input type="search" name="q" placeholder="Nome, artista ou link de música, álbum ou playlist" required></p>
-  <p><select name="kind"><option value="song">Músicas</option><option value="album">Álbuns</option></select> <button class="go">Procurar</button></p>
-  <p><label><input type="datetime-local" aria-label="Quando ouvi" id="when" value="${now}"></label></p>
+  m.innerHTML=`<div class="ol">Procurar</div><form class="fm" id="find">
+  <label>Nome, artista ou link<input type="search" name="q" placeholder="Cole um link ou digite" required></label>
+  <label>O que procurar<select name="kind"><option value="song">Músicas</option><option value="album">Álbuns</option></select></label>
+  <label>Quando ouvi<input type="datetime-local" id="when" value="${now}"></label>
+  <button class="go">Procurar</button>
   <div id="found"></div></form>
-  <form class="card" id="add">
-  <p><input type="text" name="tr" placeholder="Música" required></p>
-  <p><input type="text" name="ar" placeholder="Artista" required></p>
-  <p><input type="text" name="al" placeholder="Álbum (opcional)"></p>
-  <p><input type="text" name="dur" inputmode="numeric" placeholder="Duração (opcional, ex.: 3:45)" autocomplete="off"></p>
-  <p><label>Quando ouvi <input type="datetime-local" name="t" value="${now}" required></label></p>
+  <div class="ol">À mão</div><form class="fm" id="add">
+  <label>Música<input type="text" name="tr" placeholder="Nome da música" required></label>
+  <label>Artista<input type="text" name="ar" placeholder="Nome do artista" required></label>
+  <label>Álbum (opcional)<input type="text" name="al" placeholder="Nome do álbum"></label>
+  <label>Duração (opcional)<input type="text" name="dur" inputmode="numeric" placeholder="3:45" autocomplete="off"></label>
+  <label>Quando ouvi<input type="datetime-local" name="t" value="${now}" required></label>
   <button class="go">Adicionar</button></form>`;
 }
 document.addEventListener('submit',async e=>{
@@ -1688,7 +1777,7 @@ function renderCharts(m){
   const sel=`<select id="gyear"><option value="">Todos os anos</option>${years.map(y=>`<option ${y==gYear?'selected':''}>${y}</option>`).join('')}</select>`;
   const head=`<div class="gtop">${sel}${metricSeg()}</div>`;
   if(!src.length){m.innerHTML=head+'<div class="card">Nenhum play nesse período.</div>';return}
-  const painel=statsHTML(src,gYear?src:ALLX);
+  const painel=statsHTML(src,gYear?src:ALLX,!!gYear);
   const list=withDur(src),A=aggregate(list),tot=gMetric==='t'?A.min:A.n;
   const S=dayStats(A.day,new Date(src.at(-1)[0]),new Date(src[0][0]));
   const pkH=A.H.indexOf(Math.max(...A.H)),pkW=A.W.indexOf(Math.max(...A.W)),pkM=A.MY.indexOf(Math.max(...A.MY));
@@ -1934,7 +2023,7 @@ function placePop(m,btn){
 }
 addEventListener('keydown',e=>{
   if($('#lock')){if(/^[0-9]$/.test(e.key)){e.preventDefault();pinKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();pinKey('del')}return}
-  if(e.key==='Escape')closeMenu()});
+  if(e.key==='Escape'){closeMenu();sheetTo(false)}});
 addEventListener('scroll',closeMenu,{passive:true});
 addEventListener('resize',closeMenu);
 // exclui música, álbum ou artista e lembra disso, para a importação não trazer de volta
@@ -2070,13 +2159,13 @@ function renderArtist(m){
   ${plays.length?det('st','Estatísticas',artistStats(plays,group(plays,songKey),group(plays,albKey))):'<div class="card" style="margin-top:12px">Está na sua biblioteca, mas você ainda não ouviu.</div>'}`;
   ensureCover(ck,nome);
 }
-function statsHTML(plays,all=plays){
+function statsHTML(plays,all=plays,nums=true){
   // sem duração (registro manual): usa a da mesma música vinda de outro registro
   const dur=durMap();
   let ms=0,unknown=0;
   for(const p of plays){const d=dur.get(skn(p));if(d)ms+=d;else unknown++}
   const min=Math.round(ms/6e4);
-  return statBlock([],[['Tempo',durTxt(min)],['Plays',num(plays.length)],['Músicas',num(group(all,songKey).length)],['Álbuns',num(group(all,albKey).length)],['Artistas',num(group(all,artKey).length)]])
+  return (nums?statBlock([],[['Tempo',durTxt(min)],['Plays',num(plays.length)],['Músicas',num(group(all,songKey).length)],['Álbuns',num(group(all,albKey).length)],['Artistas',num(group(all,artKey).length)]]):'')
   +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Corrija logo abaixo.</p>`:'')+`
   ${unknown?noDurHTML(plays,dur):''}`;
 }
@@ -2233,7 +2322,8 @@ document.addEventListener('click',async e=>{
   else if(d.lookup){album=artist=song=term='';tab='Adicionar';render();
     const f=$('#find');f.q.value=d.lookup;search(f)}
   else if(d.pick)pick(+d.pick);
-  else if(d.tab){album=artist=song=term='';tab=d.tab;limit=60;msg('');render()}
+  else if(d.tab&&d.tab!==tab&&onPage()&&PAGES.includes(d.tab)){sheetTo(false);msg('');goPage(d.tab)}
+  else if(d.tab){sheetTo(false);swStop();album=artist=song=term='';tab=d.tab;limit=60;msg('');render();scrollTo(0,0);if(tab==='Buscar')$('#find-all')?.focus()}
   else if(d.song){song=d.song;render();scrollTo(0,0)}
   else if(d.alb){song='';album=d.alb;render();scrollTo(0,0)}
   else if('more' in d){limit+=120;render()}
@@ -2262,6 +2352,88 @@ document.addEventListener('input',e=>{
   if(e.target.id==='q'){query=e.target.value;limit=60;
     renderAlbums(ALLX)}
 });
+/* ---------- arrastar: pro lado troca de tela, pra baixo desce os atalhos ---------- */
+// sw = troca em andamento. A tela que sai vai inteira (com o que você digitou) para #ghost; a que entra é desenhada em #main.
+// se você desistir no meio, a antiga volta do jeito que estava
+let sw=null,swTm,shOpen=false;
+const shiftX=(el,x)=>{el.style.transform=x?`translateX(${x}px)`:''};
+function swBegin(to){
+  swStop();document.activeElement?.blur?.();
+  const y=scrollY,g=document.createElement('div'),h=document.createElement('header'),t=document.createElement('div'),m=document.createElement('main');
+  g.id='ghost';g.style.top=-y+'px';t.className='top';h.append(t);g.append(h,m);
+  t.append(...$('#top').childNodes);m.append(...$('#main').childNodes);
+  sw={from:tab,y,g,t,m,dir:PAGES.indexOf(to)>PAGES.indexOf(tab)?1:-1,ok:false};
+  document.documentElement.classList.add('swiping');document.body.append(g);
+  tab=to;limit=60;render();scrollTo(0,0);swMove(0);
+}
+function swMove(dx){shiftX(sw.g,dx);shiftX($('#view'),dx+sw.dir*innerWidth)}
+// termina: ok = fica na tela nova; senão volta para a antiga
+function swEnd(ok){
+  if(!sw)return;sw.ok=ok;const v=$('#view');void v.offsetWidth;
+  v.classList.add('mv');sw.g.classList.add('mv');swMove(ok?-sw.dir*innerWidth:0);
+  clearTimeout(swTm);swTm=setTimeout(swStop,290);
+}
+function swStop(){
+  clearTimeout(swTm);const v=$('#view');v.classList.remove('mv');shiftX(v,0);
+  if(!sw)return;const o=sw;sw=null;
+  if(!o.ok){tab=o.from;$('#top').replaceChildren(...o.t.childNodes);$('#main').replaceChildren(...o.m.childNodes);updBar()}
+  o.g.remove();document.documentElement.classList.remove('swiping');if(!o.ok)scrollTo(0,o.y);
+}
+function goPage(t){swBegin(t);swEnd(true)}
+// painel de atalhos: p vai de 0 (fechado) a 1 (aberto)
+{const s=$('#sheet');s.innerHTML=`<div class="sg">${PAGES.slice(1).map(t=>`<button type="button" data-tab="${t}">${svg(IC[t])}${t}</button>`).join('')}</div><button type="button" class="sh" aria-label="Fechar atalhos"><i></i></button>`;
+ s.querySelector('.sh').onclick=$('#shade').onclick=()=>sheetTo(false)}
+function sheetPos(p,anim){
+  const s=$('#sheet'),h=$('#shade');s.classList.toggle('mv',anim);h.classList.toggle('mv',anim);
+  s.style.transform=`translateY(${(p-1)*102}%)`;s.style.visibility=p>0?'visible':'hidden';h.style.opacity=p*.6;h.style.pointerEvents=p===1?'auto':'none';
+}
+function sheetTo(open){if(!open&&!shOpen&&$('#sheet').style.visibility!=='visible')return;shOpen=open;sheetPos(open?1:0,true)}
+let gs=null; // gesto atual
+function gStart(x,y,el,mouse){
+  gs=null;if($('#lock')||$('#pop')||!el?.closest)return;
+  if(mouse&&el.closest('input,select,textarea'))return;
+  if(el===document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))return;
+  gs={x,y,el,ax:'',t:Date.now()};
+}
+// a lista (ou gráfico) onde o dedo está ainda tem para onde rolar?
+const inScroll=(el,f)=>{for(;el&&el!==document.body;el=el.parentElement)if(f(el))return true;return false};
+function gMove(x,y,min){
+  if(!gs)return false;const dx=x-gs.x,dy=y-gs.y;
+  if(!gs.ax){
+    if(Math.abs(dx)<min&&Math.abs(dy)<min)return false;
+    if(shOpen)gs.ax='s';
+    else if(Math.abs(dx)>Math.abs(dy)){
+      if(!onPage()||inScroll(gs.el,e=>e.classList.contains('scrollx')&&e.scrollWidth>e.clientWidth+1)){gs=null;return false}
+      gs.ax='x';swStop();
+    }else if(dy>0&&scrollY<=0&&!inScroll(gs.el,e=>e.scrollTop>0))gs.ax='s';
+    else{gs=null;return false}
+    gs.h=$('#sheet').offsetHeight;gs.was=shOpen;document.documentElement.classList.add('swiping');
+  }
+  if(gs.ax==='s'){gs.d=dy;sheetPos(Math.max(0,Math.min(1,(gs.was?1:0)+dy/gs.h)),false);return true}
+  gs.d=dx;
+  if(!sw&&Math.abs(dx)>6){const to=PAGES[PAGES.indexOf(tab)+(dx<0?1:-1)];if(to)swBegin(to)}
+  if(sw)swMove(sw.dir>0?Math.min(0,dx):Math.max(0,dx));
+  else shiftX($('#view'),dx*.25); // não tem mais tela para esse lado: só estica um pouco
+  return true;
+}
+function gEnd(){
+  const g=gs;gs=null;if(!g||!g.ax)return false;
+  const d=g.d||0,fast=Date.now()-g.t<250;
+  if(g.ax==='s'){document.documentElement.classList.remove('swiping');shOpen=g.was?d>-50&&!(fast&&d<-20):d>60||(fast&&d>30);sheetPos(shOpen?1:0,true)}
+  else if(sw){const go=-d*sw.dir;swEnd(go>60||(fast&&go>25))}
+  else{document.documentElement.classList.remove('swiping');const v=$('#view');v.classList.add('mv');shiftX(v,0);clearTimeout(swTm);swTm=setTimeout(swStop,290)}
+  return true;
+}
+addEventListener('touchstart',e=>{if(e.touches.length>1){gEnd();gs=null;return}const t=e.touches[0];gStart(t.clientX,t.clientY,e.target,false)},{passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0];if(gs&&!gs.ax&&!e.cancelable){gs=null;return}if(gMove(t.clientX,t.clientY,3)&&e.cancelable)e.preventDefault()},{passive:false});
+addEventListener('touchend',gEnd);addEventListener('touchcancel',gEnd);
+// no Mac: arrastar com o mouse faz o mesmo; o clique que vem junto com o arraste é ignorado
+let noClick=false;
+addEventListener('mousedown',e=>{noClick=false;if(e.button===0)gStart(e.clientX,e.clientY,e.target,true)});
+addEventListener('mousemove',e=>{if(!gs)return;if(!e.buttons){gEnd();return}if(gMove(e.clientX,e.clientY,8)){e.preventDefault();getSelection()?.removeAllRanges()}});
+addEventListener('mouseup',()=>{noClick=gEnd();if(noClick)setTimeout(()=>{noClick=false},50)});
+addEventListener('click',e=>{if(noClick){noClick=false;e.stopPropagation();e.preventDefault()}},true);
+addEventListener('dragstart',e=>{if(gs)e.preventDefault()});
 (async()=>{
   // funciona offline e pode ser instalado (só em endereço https, não abrindo o arquivo direto)
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
