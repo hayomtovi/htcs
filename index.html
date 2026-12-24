@@ -477,21 +477,6 @@ button,.cd,.alb,.row.op,.lr{transition:transform .16s cubic-bezier(.2,.8,.2,1),b
 .cv:not(.has){background-image:var(--grip)}
 .cv.has>span{visibility:hidden}
 
-/* ---------- Início: parede de capas ---------- */
-.wall{position:absolute;inset:0;overflow:hidden;pointer-events:none;--sh:250px;--fa:330px;--fb:600px}
-.wg{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-flow:dense;gap:2px}
-.wg .cv{border-radius:0;aspect-ratio:1}
-.wg .cv.x2{grid-column:span 2;grid-row:span 2}
-.wall::before{content:'';position:absolute;inset:0;z-index:1;background:var(--grip);opacity:.5}
-.wall::after{content:'';position:absolute;inset:0;z-index:2;background:linear-gradient(to top,#000 var(--sh),#000c var(--fa),#0003 var(--fb),#0003)}
-#view:has(.wall),#ghost:has(.wall){flex:none;justify-content:flex-end;min-height:calc(100dvh - var(--barh) - var(--barb) - 37px)}
-#view:has(.wall) header,#view:has(.wall) main,#ghost:has(.wall) header,#ghost:has(.wall) main{position:relative;z-index:3;flex:none}
-/* a parede é medida pela tela, não pela coluna de texto */
-#view:has(.wall) header,#ghost:has(.wall) header{z-index:4}
-#view:has(.wall) main,#ghost:has(.wall) main{position:static;padding-top:14px;padding-bottom:0}
-.wall~.sx{position:relative;z-index:3;margin:0}
-@media (min-width:601px){.wall{--sh:170px;--fa:240px;--fb:440px}}
-
 /* ---------- páginas de artista, álbum e música ---------- */
 .bd{position:absolute;top:0;left:0;right:0;height:340px;overflow:hidden;pointer-events:none;z-index:0;
   -webkit-mask-image:linear-gradient(#000,#000a 45%,#0000);mask-image:linear-gradient(#000,#000a 45%,#0000)}
@@ -608,24 +593,6 @@ input[type=search]+.vbar{margin-top:var(--g)}
 @media (min-width:601px){.grid.cards.t3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .t3 .cd{background:var(--card2)}
 
-/* Opções: escolher a capa do Início */
-.wp{padding:0 0 16px;container-type:inline-size}
-.wp>p{margin:0 0 12px}
-.wp input[type=search]{margin:0}
-.wbox{--k:4;--t:calc((100cqw - (var(--k) - 1)*8px)/var(--k));max-height:calc(3*var(--t) + 16px);overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;margin-top:8px;border-radius:var(--rc)}
-.wgrid{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:8px}
-@media (min-width:601px){.wbox{--k:8}}
-.wgrid button{position:relative;display:block;padding:0;border:0;background:none;border-radius:var(--rc);scroll-snap-align:start;overflow:hidden}
-.wgrid .cv{width:100%;transition:opacity .16s}
-.wgrid.any button:not(.on) .cv{opacity:.35}
-.wgrid button.on::after{content:'✓';position:absolute;right:6px;top:6px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#000c;color:#f2f2f2;font:700 12px/22px var(--disp);text-align:center}
-.wgrid button.on{box-shadow:none;outline:2px solid var(--tx);outline-offset:-2px}
-.wgrid button.on .cv{opacity:1}
-.wp>button{width:100%;height:var(--ctl);margin-top:8px;padding:0;border-color:transparent}
-.wp>button:disabled{color:var(--mu);cursor:default}
-.wgrid button.on::after{box-sizing:border-box}
-.wp input[type=search]+.wbox{margin-top:8px}
-
 /* todas as abas começam na mesma altura */
 #main>.ol:first-child{margin-top:0}
 .ol+.fm{margin-top:12px}
@@ -643,18 +610,7 @@ html.swiping #fold{opacity:0;visibility:hidden;transition:none}
 /* Opções cabe inteira na janela do Mac */
 .opt{padding:12px 0}
 .opx summary{min-height:48px}
-/* capa escolhida para o Início: uma só, inteira, sem cortar nem escurecer */
-.wall.one::before{z-index:0}
-.wall.one::after{z-index:1;background:linear-gradient(to top,#000 var(--sh),#0000 100%)}
-.wbg{position:absolute;inset:0;opacity:.5}
-.wbg>img{position:absolute;left:-15%;top:-15%;width:130%;height:130%;object-fit:cover;filter:blur(60px)}
-.wall.one>.cv{position:absolute;z-index:2;left:50%;top:calc(env(safe-area-inset-top) + 20px);transform:translateX(-50%);aspect-ratio:1;
-  width:min(100% - 40px,100dvh - var(--barh) - var(--barb) - 37px - var(--st) - 40px - env(safe-area-inset-top));border-radius:var(--r);box-shadow:0 16px 48px #000a}
-.wall.one{--st:289px}
-@media (min-width:601px){.wall.one{--st:206px}}
-/* mesmo espaço em cima e embaixo da capa */
-.wall.one{--a:calc(100dvh - var(--barh) - var(--barb) - 37px - var(--st) - env(safe-area-inset-top) + 7px);--s:min(100vw - 40px,var(--a) - 47px)}
-.wall.one>.cv{width:var(--s);top:calc(env(safe-area-inset-top) + (var(--a) - var(--s))/2)}
+main>.sx:first-child{margin-top:0}
 </style>
 </head>
 <body>
@@ -1320,7 +1276,7 @@ function applyOpts(){const b=document.body.classList;b.toggle('nocv',!optOn('cap
 function renderOpts(m){
   const T=[['capas','Mostrar capas','Desligado: só nome, artista e plays.'],['fotos','Foto dos artistas','Desligado: só o nome.']];
   const row=(id,l,body,extra='',def=false)=>`<details class="opx" data-sec="${id}" ${(OPEN[id]??def)?'open':''}><summary>${l}${extra}</summary>${body}</details>`;
-  m.innerHTML=`<div class="ol">Visual</div><div class="opts">${T.map(([k,l,d])=>`<div class="opt"><div><div class="ot" id="ol-${k}">${l}</div><div class="mu">${d}</div></div><button type="button" role="switch" aria-checked="${optOn(k)}" aria-labelledby="ol-${k}" data-opt="${k}" class="sw${optOn(k)?' on':''}"><i></i></button></div>`).join('')}${optOn('capas')&&ALL.length?row('owal','Capa do Início',wallOpt(),`<span class="mu" id="walln">${wallLabel()}</span>`):''}</div>
+  m.innerHTML=`<div class="ol">Visual</div><div class="opts">${T.map(([k,l,d])=>`<div class="opt"><div><div class="ot" id="ol-${k}">${l}</div><div class="mu">${d}</div></div><button type="button" role="switch" aria-checked="${optOn(k)}" aria-labelledby="ol-${k}" data-opt="${k}" class="sw${optOn(k)?' on':''}"><i></i></button></div>`).join('')}</div>
   <div class="ol">Ordem</div><div class="opts"><div class="opt"><span class="ot">Ordenar por</span>${sortSel()}</div></div>
   <div class="ol">Dados e conta</div><div class="opts">${row('oimp','Importar histórico',importHTML(),'',!ALL.length)}${row('obak','Backup',backupHTML())}${row('osyn','Sincronizar','<div class="card" id="syncbox"></div>','<span class="mu" id="synct"></span>')}</div>`;
   updSyncBox();
@@ -1374,7 +1330,7 @@ function render(){
   if(tab==='Início'){
     const dmi=durMap(),mins=Math.round(plays.reduce((a,p)=>a+(dmi.get(skn(p))||0),0)/6e4);
     // números no mesmo padrão (rótulo em cima, número embaixo)
-    m.innerHTML=wallHTML()+statBlock([],[['Tempo',durTxt(mins)],['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,artKey).length)]]);
+    m.innerHTML=statBlock([],[['Tempo',durTxt(mins)],['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,artKey).length)]]);
     warm();
   }else if(tab==='Gráficos')m.innerHTML=chartsHTML();
   else if(tab==='Relatório')renderReport(m);
@@ -1473,7 +1429,7 @@ function fitBoxes(){
   if(bottom()<=free&&(eb>free||document.documentElement.scrollHeight>innerHeight+1))end.style.display='none';
 }
 // primeira tela inteira: acha o primeiro item que a barra cortaria e esconde dali para baixo até a pessoa rolar
-const ATOM='.kpi,.sx>div,.cd,.alb,.row,.r2,.opt,.opx>summary,.fm label,.fm button,.gtop,.rnav,.ol,.rhd,.chart,.hb,.gbig,.nchips,h2,.wp>p,.wp>input,.wp>button,[data-wk],.drop,.card .two,.card p,.sb>p,.cnt',HEAD='.ol,.rhd,h2,.rh,.wp>p';
+const ATOM='.kpi,.sx>div,.cd,.alb,.row,.r2,.opt,.opx>summary,.fm label,.fm button,.gtop,.rnav,.ol,.rhd,.chart,.hb,.gbig,.nchips,h2,.drop,.card .two,.card p,.sb>p,.cnt',HEAD='.ol,.rhd,h2,.rh';
 function fold(){
   let f=$('#fold');if(!f){f=document.createElement('div');f.id='fold';f.setAttribute('aria-hidden','true');document.body.append(f)}
   const bar=$('#bar .bp');if(!bar||sw)return;
@@ -1482,9 +1438,9 @@ function fold(){
   // o gráfico encolhe um pouco, se com isso couber inteiro
   document.querySelectorAll('.chart .bars').forEach(x=>{const h=+(x.dataset.h||=parseFloat(x.style.height));x.style.height=h+'px';
     const over=box(x.closest('.chart')).b-(lim-6);if(over>0&&h-over>=90)x.style.height=Math.floor(h-over)+'px'});
-  const L=[...document.querySelectorAll('#main '+ATOM.split(',').join(',#main '))].filter(e=>e.offsetParent&&(e.matches('summary')||!e.closest('details:not([open])'))&&!e.closest('.wall')&&!(e.matches('h2')&&e.closest('.rhd,.chart,.hero'))&&!e.parentElement.closest('.chart')).map(box)
+  const L=[...document.querySelectorAll('#main '+ATOM.split(',').join(',#main '))].filter(e=>e.offsetParent&&(e.matches('summary')||!e.closest('details:not([open])'))&&!(e.matches('h2')&&e.closest('.rhd,.chart,.hero'))&&!e.parentElement.closest('.chart')).map(box)
     // dentro de uma janelinha que rola, só conta o que está à vista
-    .filter(a=>{const s=a.e.closest('.sb,.wbox');if(!s||s===a.e)return a.b>a.t;const q=box(s);return a.t<q.b-2&&a.b>q.t+2}).sort((a,b)=>a.t-b.t||a.b-b.b);
+    .filter(a=>{const s=a.e.closest('.sb');if(!s||s===a.e)return a.b>a.t;const q=box(s);return a.t<q.b-2&&a.b>q.t+2}).sort((a,b)=>a.t-b.t||a.b-b.b);
   const i=L.findIndex(a=>a.b>lim);
   if(i<0||L[i].t>innerHeight){f.dataset.need='';f.classList.remove('on');return}
   let y=L[i].t,prev=L.slice(0,i).filter(a=>a.b<=y+1),card='';
@@ -1810,47 +1766,6 @@ document.addEventListener('click',e=>{
 });
 // entrada suave ao abrir uma página
 function enter(){if(!calm.matches)$('#view').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}
-// capa do Início escolhida nas Opções: fica em cfg, então sincroniza entre os aparelhos
-const wallPick=()=>{const w=S.cfg.wall;return Array.isArray(w)?w.filter(k=>okImg(S.covers[k])).slice(-1):[]}; // uma capa só (a última tocada)
-let wallQ='';
-const wallLabel=()=>wallPick().length?'escolhida':'automático';
-function wallGrid(){
-  const q=norm(wallQ),pk=wallPick(),all=group(ALLX,albKey).filter(o=>okImg(S.covers[o.k])),by=new Map(all.map(o=>[o.k,o]));
-  // a escolhida aparece primeiro
-  const l=[...pk.map(k=>by.get(k)).filter(Boolean),...all.filter(o=>!pk.includes(o.k))].filter(o=>o.k.includes(q)).slice(0,160);
-  return l.length?`<div class="wgrid${pk.length?' any':''}">${l.map(o=>{const i=pk.indexOf(o.k),n=esc(o.p[3]+', de '+albArt(o.p));
-    return `<button type="button" data-wk="${esc(o.k)}" class="${i<0?'':'on'}" aria-pressed="${i>=0}" aria-label="${n}" title="${n}">${cover(o.k,o.p[3])}</button>`}).join('')}</div>`:'<p class="mu">Nenhuma capa encontrada.</p>';
-}
-const wallOpt=()=>`<div class="wp"><p class="mu">Toque na capa que você quer ver no Início. Só ela aparece. Para trocar, é só tocar em outra.</p>
-  <input type="search" id="wq" placeholder="Buscar álbum ou artista" aria-label="Buscar capa" value="${esc(wallQ)}"><div class="wbox">${wallGrid()}</div>
-  <button type="button" data-wauto ${wallPick().length?'':'disabled'}>Voltar ao automático</button></div>`;
-// atualiza números e rótulos sem redesenhar a lista (ela não pula de lugar ao tocar)
-function wallSync(){
-  const pk=wallPick();$('.wgrid')?.classList.toggle('any',pk.length>0);
-  document.querySelectorAll('[data-wk]').forEach(b=>{const i=pk.indexOf(b.dataset.wk);b.classList.toggle('on',i>=0);b.setAttribute('aria-pressed',i>=0)});
-  const t=$('#walln');if(t)t.textContent=wallLabel();const a=$('[data-wauto]');if(a)a.disabled=!pk.length;
-}
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-wk]'),a=e.target.closest('[data-wauto]');if(!a&&!b)return;
-  const pk=wallPick(),k=b?.dataset.wk;
-  S.cfg.wall=a||pk.includes(k)?[]:[k];save('cfg');wallSync();
-});
-document.addEventListener('input',e=>{if(e.target.id==='wq'){wallQ=e.target.value;const w=$('.wbox');w.innerHTML=wallGrid();w.scrollTop=0}});
-// Início: só a capa escolhida ou, no automático, a parede com os discos mais ouvidos (só enfeite; some se as capas estiverem desligadas)
-function wallHTML(){
-  if(!optOn('capas'))return '';
-  const W=innerWidth,pk=wallPick()[0];
-  // capa escolhida: só ela, uma vez, inteira. Atrás fica a cor dela, bem desfocada
-  if(pk){const u=S.covers[pk],im=x=>imgTag(x).replace('loading="lazy" ','');
-    return `<div class="wall one" aria-hidden="true" data-w="${W}"><div class="wbg">${im(u)}</div><div class="cv has" data-cv="${esc(pk)}">${im(u.replace('600x600','1000x1000'))}</div></div>`}
-  const c=W<=600?4:Math.max(6,Math.round(W/124)),rows=Math.ceil(innerHeight*.8/(W/c)),need=c*rows;
-  const l=group(ALL,albKey).filter(o=>okImg(S.covers[o.k])).slice(0,need).map(o=>o.k);
-  if(l.length<12)return '';
-  // automático: o disco mais ouvido ocupa quatro quadradinhos
-  return `<div class="wall" aria-hidden="true" data-w="${W}"><div class="wg" style="--c:${c}">${Array.from({length:need-3},(_,i)=>{const k=l[i%l.length];
-    return `<div class="cv has${i?'':' x2'}" data-cv="${esc(k)}">${imgTag(i?S.covers[k].replace('600x600','300x300'):S.covers[k]).replace('loading="lazy" ','')}</div>`}).join('')}</div></div>`;
-}
-addEventListener('resize',()=>{const w=$('#main>.wall');if(w&&+w.dataset.w!==innerWidth&&!sw)w.outerHTML=wallHTML()});
 // busca a capa no catálogo da Apple se ainda não temos, e atualiza a foto na tela
 // devolve true (achou), false (não existe no catálogo) ou null (a busca falhou, tentar mais tarde)
 async function ensureCover(k,term,entity='album',skipId=false){
