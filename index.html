@@ -643,6 +643,8 @@ html.swiping #fold{opacity:0;visibility:hidden;transition:none}
 /* Opções cabe inteira na janela do Mac */
 .opt{padding:12px 0}
 .opx summary{min-height:48px}
+/* uma capa só no iPhone: não repete, some direto no preto */
+.wg.one{-webkit-mask-image:linear-gradient(#000 50%,#0000);mask-image:linear-gradient(#000 50%,#0000)}
 </style>
 </head>
 <body>
@@ -1809,7 +1811,7 @@ function wallGrid(){
   return l.length?`<div class="wgrid${pk.length?' any':''}">${l.map(o=>{const i=pk.indexOf(o.k),n=esc(o.p[3]+', de '+albArt(o.p));
     return `<button type="button" data-wk="${esc(o.k)}" data-n="${i+1}" class="${i<0?'':'on'}" aria-pressed="${i>=0}" aria-label="${n}" title="${n}">${cover(o.k,o.p[3])}</button>`}).join('')}</div>`:'<p class="mu">Nenhuma capa encontrada.</p>';
 }
-const wallOpt=()=>`<div class="wp"><p class="mu">Toque nas capas que você quer ver. A primeira fica grande, e o resto completa com os álbuns mais ouvidos.</p>
+const wallOpt=()=>`<div class="wp"><p class="mu">Toque nas capas que você quer ver. Só elas aparecem no Início: uma sozinha fica bem grande, e várias se repetem até encher a tela.</p>
   <input type="search" id="wq" placeholder="Buscar álbum ou artista" aria-label="Buscar capa" value="${esc(wallQ)}"><div class="wbox">${wallGrid()}</div>
   <button type="button" data-wauto ${wallPick().length?'':'disabled'}>Voltar ao automático</button></div>`;
 // atualiza números e rótulos sem redesenhar a lista (ela não pula de lugar ao tocar)
@@ -1824,16 +1826,19 @@ document.addEventListener('click',e=>{
   S.cfg.wall=a?[]:pk.includes(k)?pk.filter(x=>x!==k):[...pk,k];save('cfg');wallSync();
 });
 document.addEventListener('input',e=>{if(e.target.id==='wq'){wallQ=e.target.value;const w=$('.wbox');w.innerHTML=wallGrid();w.scrollTop=0}});
-// Início: parede com as capas escolhidas ou dos discos mais ouvidos (só enfeite; some se as capas estiverem desligadas)
+// Início: parede só com as capas escolhidas ou, no automático, com os discos mais ouvidos (só enfeite; some se as capas estiverem desligadas)
 function wallHTML(){
   if(!optOn('capas'))return '';
-  const c=innerWidth<=600?4:Math.max(6,Math.round(innerWidth/124)),rows=Math.ceil(innerHeight*.8/(innerWidth/c)),need=c*rows;
-  // primeiro as capas escolhidas nas Opções (na ordem em que foram tocadas); o resto completa com os mais ouvidos
-  const pk=wallPick(),l=[...new Set([...pk,...group(ALL,albKey).map(o=>o.k)])].filter(k=>okImg(S.covers[k])).slice(0,need);
-  if(!l.length||(l.length<12&&!pk.length))return '';
-  // a primeira capa ocupa quatro quadradinhos
-  return `<div class="wall" aria-hidden="true" data-w="${innerWidth}"><div class="wg" style="--c:${c}">${Array.from({length:need-3},(_,i)=>{const k=l[i%l.length];
-    return `<div class="cv has${i?'':' x2'}" data-cv="${esc(k)}">${imgTag(i?S.covers[k].replace(/600x600/,'300x300'):S.covers[k]).replace('loading="lazy" ','')}</div>`}).join('')}</div></div>`;
+  const cel=innerWidth<=600,pk=wallPick(),n=pk.length,W=innerWidth,H=innerHeight;
+  // com capas escolhidas, só elas aparecem, todas do mesmo tamanho e se repetindo até encher; quanto menos capas, maiores
+  const c=!n||n>11?(cel?4:Math.max(6,Math.round(W/124))):cel?(n<2?1:n<5?2:3):Math.max(2,Math.round(W/(H*.62)))*(n<2?1:2);
+  const rows=c<2?1:Math.ceil(H*.8/(W/c)),l=n?pk:group(ALL,albKey).filter(o=>okImg(S.covers[o.k])).slice(0,c*rows).map(o=>o.k);
+  if(!n&&l.length<12)return '';
+  // cada fileira começa numa capa diferente, para a mesma não formar coluna. No automático, o disco mais ouvido ocupa quatro quadradinhos
+  const step=n>1&&c%n===0?1:0,big=W/c*(devicePixelRatio||1)>620,url=(k,x2)=>S.covers[k].replace('600x600',x2?'600x600':W/c<=150?'300x300':big?'1000x1000':'600x600');
+  return `<div class="wall" aria-hidden="true" data-w="${W}"><div class="wg${c<2?' one':''}" style="--c:${c}">${Array.from({length:c*rows-(n?0:3)},(_,i)=>{
+    const x2=!n&&!i,k=l[(i+(n?step*Math.floor(i/c):0))%l.length];
+    return `<div class="cv has${x2?' x2':''}" data-cv="${esc(k)}">${imgTag(url(k,x2)).replace('loading="lazy" ','')}</div>`}).join('')}</div></div>`;
 }
 addEventListener('resize',()=>{const w=$('#main>.wall');if(w&&+w.dataset.w!==innerWidth&&!sw)w.outerHTML=wallHTML()});
 // busca a capa no catálogo da Apple se ainda não temos, e atualiza a foto na tela
