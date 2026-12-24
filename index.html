@@ -1386,7 +1386,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if
   view=VIEWS.includes(b.dataset.view)?b.dataset.view:'grid';try{localStorage.setItem('htcs-view2',view)}catch(x){}render()});
 const nPlays=n=>n?num(n)+(n===1?' play':' plays'):'na biblioteca';
 // uma linha do modo lista: capa, nome, linha de baixo, plays e ⋮
-const lrow=(attr,kind,k,ck,name,sub,n,cls='')=>`<div class="row lr${cls}" ${attr}="${esc(k)}">${cover(ck,name)}<div class="tx"><span title="${esc(name)}">${esc(name)}</span>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div>${n===null?'':`<span class="mu np">${nPlays(n)}</span>`}${menuBtn(kind,k)}</div>`;
+const lrow=(attr,kind,k,ck,name,sub,n,cls='')=>`<div class="row lr${cls}" ${attr}="${esc(k)}">${ck?cover(ck,name):''}<div class="tx"><span title="${esc(name)}">${esc(name)}</span>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div>${n===null?'':`<span class="mu np">${nPlays(n)}</span>`}${menuBtn(kind,k)}</div>`;
 const songLine=o=>{const p=o.p,t=baseTitle(p[2]);return lrow('data-song','song',o.k,p[3]?akn(p):o.k,t,p[1],o.n)};
 const albLine=o=>lrow('data-alb','album',o.k,o.k,o.p[3],albArt(o.p),o.n);
 const artLine=([a,n])=>{const k=norm(a);return lrow('data-art','artist',k,'@'+k,a,'',null,' art')};
@@ -2148,10 +2148,10 @@ function reportBody(){
   const fs=firstSeen(),isNew=(m,k)=>{const f=m.get(k);return f>=R.a&&f<=R.b};
   const newSongs=songs.filter(o=>isNew(fs.so,o.k)),newArts=arts.filter(o=>isNew(fs.art,o.k)),newAlbs=albs.filter(o=>isNew(fs.al,o.k));
   const news=(n,w)=>n?`${num(n)} ${w}${n===1?'':'s'}`:`nenhum${w==='nova'?'a':''} ${w}`;
-  const row=(i,cv,main,sub,n,t)=>`<div class="r2"><b class="pos">${i+1}</b>${cv}<span class="nm2">${main}${sub?` <span class="mu">${sub}</span>`:''}</span><span class="c1">${num(n)}</span><span class="c2">${hmCol(t)}</span></div>`;
+  const row=(i,main,sub,n,t)=>`<div class="r2"><b class="pos">${i+1}</b><span class="nm2">${main}${sub?` <span class="mu">${sub}</span>`:''}</span><span class="c1">${num(n)}</span><span class="c2">${hmCol(t)}</span></div>`;
   const cols='<div class="r2 rh"><span></span><span class="c1">Plays</span><span class="c2">Tempo</span></div>';
-  const songRow=(o,i)=>row(i,cover(o.p[3]?akn(o.p):o.k,baseTitle(o.p[2])),`<button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button>`,esc(o.p[1]),o.n,time.get('s'+o.k)||0);
-  const artRow=(o,i,sub='')=>row(i,cover('@'+o.k,o.name).replace('class="cv','class="cv rdc'),artistLink(o.name),sub,o.n,time.get('a'+o.k)||0);
+  const songRow=(o,i)=>row(i,`<button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button>`,esc(o.p[1]),o.n,time.get('s'+o.k)||0);
+  const artRow=(o,i,sub='')=>row(i,artistLink(o.name),sub,o.n,time.get('a'+o.k)||0);
   const card=(t,body,extra='')=>`<div class="card"><h2 style="margin-top:0">${t}${extra?` <span class="mu" style="font-weight:400;font-size:13px">${extra}</span>`:''}</h2>${body}</div>`;
 
   // ----- gêneros (Apple) e nanogêneros (Wikidata, pelos artistas) -----
@@ -2194,7 +2194,7 @@ function reportBody(){
       ${kpi(num(albs.length),'álbuns',news(newAlbs.length,'novo'))}</div>
     ${card('Artistas mais ouvidos',cols+byT(arts,'a').slice(0,3).map((o,i)=>artRow(o,i)).join(''))}
     ${card('Músicas mais ouvidas',cols+byT(songs,'s').slice(0,3).map(songRow).join(''))}
-    ${albs.length?card('Álbuns mais ouvidos',(l=>view==='list'?l.map(albLine).join(''):`<div class="grid cards t3">${l.map(albCd).join('')}</div>`)(byT(albs,'l').slice(0,3))):''}
+    ${albs.length?card('Álbuns mais ouvidos',(l=>view==='list'?l.map(o=>lrow('data-alb','album',o.k,'',o.p[3],albArt(o.p),o.n)).join(''):`<div class="grid cards t3">${l.map(o=>crd('data-alb','album',o.k,o.p[3],albArt(o.p))).join('')}</div>`)(byT(albs,'l').slice(0,3))):''}
     ${genreCard}
     ${ritmo}`;
 }
