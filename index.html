@@ -397,8 +397,8 @@ header:has(.top:empty){padding-top:env(safe-area-inset-top)}
 :root{--barh:40px;--barb:max(10px,calc(env(safe-area-inset-bottom) - 10px))}
 #bar{position:fixed;z-index:9;left:0;right:0;bottom:var(--barb);display:flex;justify-content:center;gap:6px;pointer-events:none;
   padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
-/* o conteúdo passa por trás da barra; só escurece um pouco embaixo dela, sem tampar nada */
-#bar::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:0;bottom:calc(0px - var(--barb));background:linear-gradient(#0000,#000c)}
+/* faixa fina e fixa atrás da barra: o conteúdo termina em cima dela, nada aparece pela metade */
+#bar::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:-10px;bottom:calc(0px - var(--barb));background:#000}
 #bar .bp{pointer-events:auto;height:var(--barh);border-radius:999px;border:1px solid #ffffff1a;background:#161616b8;
   -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 4px 16px #0008;padding:3px}
 #bar .bm{flex:0 1 376px;min-width:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
@@ -603,10 +603,31 @@ input[type=search]+.vbar{margin-top:var(--g)}
 .opt{padding:12px 0}
 .opx summary{min-height:48px}
 main>.sx:first-child{margin-top:0}
-/* lista que vai até o fim da tela e rola por trás da barra; o respiro no fim deixa o último item livre */
-.sb.fill{padding-bottom:calc(var(--barh) + var(--barb) + 20px)}
+/* lista que fecha a tela: vai até a barra e para sempre numa linha inteira. --e é a sobra dividida entre as linhas */
+.sb.fill{overflow-y:auto;scroll-snap-type:y mandatory;padding-bottom:0}
+.sb.fill .row,.sb.fill .grid>*{scroll-snap-align:start}
+.sb.fill>p:last-child{scroll-snap-align:end;margin:0;height:var(--p,64px);display:flex;align-items:center} /* "Ver mais" ocupa uma fileira certinha */
+.sb.fill .grid{padding-bottom:0}
 main:has(.sb.fill:not([hidden])){padding-bottom:0}
-</style>
+/* fotos pequenas em todas as abas (o Início tem as dele) */
+.cd,.grid.cards .cd{height:calc(64px + var(--e,0px));min-height:0;padding:0 0 0 12px;gap:12px}
+.cd>.cv,.cd>.cv:not(.has){position:relative;order:-1;visibility:visible;right:auto;top:auto;width:36px;height:36px;font-size:14px;border-radius:5px;opacity:1;-webkit-mask-image:none;mask-image:none}
+.cd[data-art]>.cv{border-radius:50%}
+.cd .tx{padding-right:0}.cd .nm{-webkit-line-clamp:2!important}.cd .dots{height:100%;text-shadow:none;color:var(--mu)}
+.sb .row.lr{min-height:0;height:calc(56px + var(--e,0px));padding:0}
+.lr .cv,.r2>.cv{width:36px;font-size:14px;border-radius:5px}
+.lr .tx>span:first-child{line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sb .row.op{padding-top:calc(7px + var(--e,0px)/2);padding-bottom:calc(7px + var(--e,0px)/2)}
+.alb{padding-bottom:max(0px,var(--e,0px))}
+.alb .cv{width:calc(72% + min(0px,var(--e,0px)));font-size:16px}.alb.art .cv{margin:0 auto}
+.hero>.cv{width:60px;font-size:22px}.bd{height:180px}
+#found img{width:40px;height:40px;border-radius:5px}
+.kpi{align-content:center}
+/* Estatísticas: ao parar de rolar, um quadro inteiro encosta na barra */
+html.snp{scroll-snap-type:y proximity;scroll-padding-bottom:calc(var(--barh) + var(--barb) + 10px)}
+html.snp .kpi,html.snp #main .card{scroll-snap-align:end}
+html.snp header{scroll-snap-align:start}
+</style></style>
 </head>
 <body>
 <div id="view">
@@ -634,7 +655,7 @@ function saveFile(name,blob){
 
 /* ---------- armazenamento (IndexedDB, só neste navegador) ---------- */
 let db=null;
-const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},lib:{},tid:{},cvx:{},genre:{},agen:{},car:{},scm:{},len:{},lest:{},alt:{}};
+const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},lib:{},tid:{},cvx:{},genre:{},agen:{},car:{},scm:{},len:{},lest:{},alt:{},geo:{}}; // geo: artista → [latitude, longitude], ou 0 se não foi encontrado
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('diario-musical',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 const dbGet=k=>new Promise(res=>{if(!db)return res();const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res()});
@@ -647,7 +668,7 @@ function save(...keys){keys.forEach(k=>SYNC.includes(k)&&dirty.add(k));const p=s
 // Cole aqui os dados do seu projeto no Supabase (Project Settings → API):
 const SB_URL='https://jcxdfqreokagtnviqoxp.supabase.co';   // ex.: 'https://abcdxyz.supabase.co'
 const SB_KEY='sb_publishable_K8dPcBKllPHYrYoZsjS4hQ_u-lVPSWi';   // a chave "anon public" ou "publishable"
-const SYNC=['plays','ratings','covers','cfg','artists','deleted','lib','genre','agen','car','tid','cvx','len','lest'];
+const SYNC=['plays','ratings','covers','cfg','artists','deleted','lib','genre','agen','car','tid','cvx','len','lest','geo'];
 const sbOn=()=>!!(SB_URL&&SB_KEY);
 let sess=null;try{sess=JSON.parse(localStorage.getItem('mbx-sess'))}catch(e){}
 // shadow = como cada item estava na última vez que bateu com a nuvem (para saber o que mudou)
@@ -1261,14 +1282,14 @@ function mergeAlbums(){
 /* ===================== MOSAICO DO INÍCIO =====================
    Abre num globo girando devagar; cada quadradinho é um álbum. Aproximando com 2 dedos, os mesmos quadradinhos
    crescem e o mar vai acendendo, até virar a parede de álbuns: um zoom só, sem troca de tela.
-   Parede ampliada: 1 dedo rola; 1 toque numa figura abre o cartão do álbum; tocar no cartão abre a página dele.
+   No globo: 1 dedo gira para qualquer lado, com embalo. Parede ampliada: 1 dedo rola; 1 toque numa figura abre o cartão do álbum; tocar no cartão abre a página dele.
    2 toques voltam ao globo. Bordas arredondadas como a tela do iPhone.
    Uso: mosaico.show(totalDeAlbuns, [['Tempo','1A 4M'],['Plays','10'],...]) e mosaico.hide() */
 const mosaico=(()=>{
   const css=`
   #mz,#mzg,#mzn{display:none;position:fixed;left:0;right:0}
   body.mzv #mz,body.mzv #mzg,body.mzv #mzn{display:block}
-  #mz{top:0;width:100%;height:100%;height:100lvh;z-index:1;touch-action:none;background:#000;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #mz{cursor:grab;top:0;width:100%;height:100%;height:100lvh;z-index:1;touch-action:none;background:#000;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #mzg{bottom:0;height:calc(var(--barh) + var(--barb) + 106px);z-index:2;pointer-events:none;background:linear-gradient(#0000,#000000f7 46%)}
   body.mzv #mzn{display:flex}
   #mzn{justify-content:space-between;z-index:8;pointer-events:none;margin:auto;padding:0 14px;max-width:440px;width:calc(100% - 40px);
@@ -1277,9 +1298,19 @@ const mosaico=(()=>{
   #mzn b{display:block;font-size:15px;line-height:1.3;font-weight:700;color:#e6e6e6}
   body.mz header,body.mz .end{display:none!important}
   /* a parede vai até o alto da tela (sem a faixa preta do relógio) e a sombra da barra não apaga os números */
-  body.mz::before,body.mz #bar::before{display:none}
+  body.mz::before,body.mzv #bar::before{display:none}
   /* avisos ficam acima dos números */
   body.mz #msg:not(:empty){bottom:calc(var(--barh) + var(--barb) + 56px);width:max-content}
+  /* capas de verdade sobre as figuras, quando a parede está de perto (em preto e branco; a do cartão ganha cor) */
+  #mzc,#mze{display:none;position:fixed;pointer-events:none;z-index:1}
+  body.mzv #mzc,body.mzv #mze{display:block}
+  #mzc{inset:0;height:100lvh;overflow:hidden}
+  #mzc>div{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
+  #mzc>div>div{filter:grayscale(1) brightness(.88)}
+  #mzc img{position:absolute;display:block;opacity:0;object-fit:cover}
+  #mzc img.ok{opacity:1;transition:opacity .3s}
+  #mze{inset:5px;height:calc(100lvh - 10px);border-radius:52px;box-shadow:0 0 8px 60px #000}
+  #pvi{position:absolute;left:53px;top:16px;width:62px;height:62px;border-radius:2px;object-fit:cover}
   /* cartão do álbum: abre em volta da figura tocada */
   #pv{position:fixed;inset:0;z-index:7;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #pv.on{display:block}
@@ -1291,15 +1322,17 @@ const mosaico=(()=>{
   #pvt p{margin:0;font-size:12px;line-height:16px;color:#8a8a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #pvt .n{font-size:15px;line-height:20px;font-weight:600;color:#e2e2e2;letter-spacing:-.1px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
   #pvt .a{color:#a6a6a6}#pvt .s{margin-top:14px}
-  html.swiping #mz,html.swiping #mzg,html.swiping #mzn{will-change:transform}`;
+  html.swiping #mz,html.swiping #mzc,html.swiping #mze,html.swiping #mzg,html.swiping #mzn{will-change:transform}`;
   document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
   const cv=document.createElement('canvas');cv.id='mz';cv.setAttribute('aria-hidden','true');
   const shade=document.createElement('div');shade.id='mzg';
   const nums=document.createElement('div');nums.id='mzn';
   const pv=document.createElement('div');pv.id='pv';
-  pv.innerHTML='<div id="pvd"></div><div id="pvc" role="button" tabindex="0"><div id="pvb"></div><canvas id="pvf"></canvas><div id="pvt"></div></div>';
-  document.body.append(cv,shade,nums,pv);
-  const pvd=pv.firstChild,pvc=pv.lastChild,pvb=pvc.children[0],pvf=pvc.children[1],pvt=pvc.children[2];
+  pv.innerHTML='<div id="pvd"></div><div id="pvc" role="button" tabindex="0"><div id="pvb"></div><canvas id="pvf"></canvas><img id="pvi" alt="" hidden><div id="pvt"></div></div>';
+  const caps=document.createElement('div');caps.id='mzc';caps.setAttribute('aria-hidden','true');caps.innerHTML='<div><div></div></div>';
+  const capM=caps.firstChild,capB=capM.firstChild,edge=document.createElement('div');edge.id='mze';
+  document.body.append(cv,caps,edge,shade,nums,pv);
+  const pvd=pv.firstChild,pvc=pv.lastChild,pvb=pvc.children[0],pvf=pvc.children[1],pvi=pvc.children[2],pvt=pvc.children[3];
   const gl=cv.getContext('webgl',{antialias:false,alpha:false});
 
   const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -1309,7 +1342,7 @@ const mosaico=(()=>{
   #else
   precision mediump float;
   #endif
-  uniform vec2 res,view,cam,finger;uniform float dpr,zoom,cell,cols,count,amp,time,deep,lon0,sub;
+  uniform vec2 res,view,cam,finger;uniform float dpr,zoom,cell,cols,count,amp,time,deep,lon0,lat0,sub;
   uniform sampler2D land;
   float hash(vec2 p,float k){vec3 q=fract(vec3(p.xyx)*(.1031+k*.0137));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
   float tile(vec2 id,vec2 l,float size){
@@ -1345,7 +1378,7 @@ const mosaico=(()=>{
     vec2 ctr=(vec2(view.x*.5,view.y*.5-56.)-cam)*zoom+view*.5;
     float R=165.*min(view.x/390.,view.y/700.)*exp(deep);
     vec2 v=vec2(mid.x-ctr.x,ctr.y-mid.y)/R;
-    float rr=dot(v,v),inside=step(rr,1.),z=sqrt(max(0.,1.-rr)),la0=radians(-8.);
+    float rr=dot(v,v),inside=step(rr,1.),z=sqrt(max(0.,1.-rr)),la0=radians(lat0);
     float lat=asin(clamp(z*sin(la0)+v.y*cos(la0),-1.,1.));
     float lon=radians(lon0)+atan(v.x,z*cos(la0)-v.y*sin(la0));
     float on=inside*step(.5,texture2D(land,vec2(fract(lon/6.2831853+.5),.5-lat/3.14159265)).r);
@@ -1379,18 +1412,21 @@ const mosaico=(()=>{
     gl.linkProgram(pr);gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    for(const n of ['res','view','cam','finger','dpr','zoom','cell','cols','count','amp','time','deep','lon0','sub','land'])U[n]=gl.getUniformLocation(pr,n);
+    for(const n of ['res','view','cam','finger','dpr','zoom','cell','cols','count','amp','time','deep','lon0','lat0','sub','land'])U[n]=gl.getUniformLocation(pr,n);
     // mapa da terra (branco = terra), embutido aqui: não baixa nada
     const tx=gl.createTexture(),put=src=>{gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
-    const im=new Image();im.onload=()=>put(im);im.src=LAND;
+    const im=new Image();im.onload=()=>{put(im);
+      const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,512,256);const d=g.getImageData(0,0,512,256).data;landAt=(la,lo)=>d[(Math.max(0,Math.min(255,Math.floor((.5-la/180)*256)))*512+Math.floor(((lo/360+.5)%1+1)%1*512)%512)*4]>127};im.src=LAND;
   }
   if(gl){setup();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',setup)}
 
-  let on=false,count=1,W=1,H=1,dpr=1,cell=4,cols=1,z=1,cx=0,cy=0,vx=0,vy=0,amp=0,target=0,deep=0,spin=-70,home=false,fx=0,fy=0,raf=0,last=0;
+  let on=false,count=1,W=1,H=1,dpr=1,cell=4,cols=1,z=1,cx=0,cy=0,vx=0,vy=0,amp=0,target=0,deep=0,spin=-70,tilt=-8,vs=0,vt=0,rest=0,home=false,fx=0,fy=0,raf=0,last=0;
   // deep é o zoom inteiro, do globo (0) até a figura grande (far()). A parede e o globo crescem juntos;
   // com poucos álbuns as figuras já são grandes, então a parede cresce menos que o globo
   const wallZ=()=>Math.log(Math.max(1,78/cell)),far=()=>Math.max(2.6,wallZ());
+  // de longe o dedo gira o globo; de perto, passeia pela parede
+  const globe=()=>deep<.8,turn=(a,b)=>{spin=((spin+a)%360+360)%360;tilt=Math.max(-80,Math.min(80,tilt+b))};
   function clamp(){
     const rows=Math.ceil(count/cols),gw=cols*cell,gh=Math.max(H,rows*cell);
     deep=Math.min(far(),Math.max(0,deep));z=Math.exp(deep*wallZ()/far());
@@ -1404,25 +1440,100 @@ const mosaico=(()=>{
   function draw(t){
     raf=on?requestAnimationFrame(draw):0;
     if(!gl||document.hidden||$('#lock'))return; // atrás da tela de código não desenha: poupa bateria
-    const moving=Math.abs(amp-target)>.005||Math.abs(vx)+Math.abs(vy)>.02||pts.size||home||C?.go||vd;
+    const moving=Math.abs(amp-target)>.005||Math.abs(vx)+Math.abs(vy)>.02||pts.size||home||C?.go||vd||capLeft||vs||vt;
     if(!moving&&t-last<(deep<2.6?33:50))return; // parado: menos quadros, poupa bateria
     const dt=Math.min(50,t-last||16);last=t;
-    if(deep<.3&&!matchMedia('(prefers-reduced-motion:reduce)').matches)spin=(spin+dt*.003*(1-deep/.3))%360; // vai parando de girar conforme aproxima
+    // girou com o dedo: continua no embalo e vai freando; um segundo depois volta a girar sozinho
+    if(!pts.size&&(vs||vt)){turn(vs*dt,vt*dt);const k=Math.exp(-dt/520);vs*=k;vt*=k;if(Math.abs(vs)+Math.abs(vt)<.002)vs=vt=0;rest=0}
+    else if(pts.size)rest=0;else rest+=dt;
+    if(rest>1000&&deep<.3&&!matchMedia('(prefers-reduced-motion:reduce)').matches)spin=(spin+dt*.003*(1-deep/.3)*Math.min(1,(rest-1000)/1200))%360; // vai parando de girar conforme aproxima
     // soltou os dedos: o zoom continua um pouquinho e vai freando
     if(vd&&pts.size<2){zoomAt(zx,zy,Math.exp(vd*dt),1);vd*=Math.exp(-dt/170);if(Math.abs(vd)<.00004||deep<=0||deep>=far())vd=0}
     if(home){deep-=dt*.0052*Math.min(1,(deep+.03)/.9)*Math.min(1,(ho+=dt)/260);if(deep<.004){deep=0;home=false}clamp()}
     amp+=(target-amp)*Math.min(1,dt/120);if(amp<.005&&!target)amp=0;
     if(!pts.size&&(vx||vy)){cx+=vx*dt;cy+=vy*dt;const k=Math.exp(-dt/260);vx*=k;vy*=k;if(Math.abs(vx)+Math.abs(vy)<.02)vx=vy=0;clamp()}
-    card(t);
+    card(t);ensure();
     gl.viewport(0,0,cv.width,cv.height);
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform2f(U.view,W,H);gl.uniform2f(U.cam,cx,cy);gl.uniform2f(U.finger,fx,fy);
     gl.uniform1f(U.dpr,dpr);gl.uniform1f(U.zoom,z);gl.uniform1f(U.cell,cell);gl.uniform1f(U.cols,cols);gl.uniform1f(U.count,count);
     gl.uniform1f(U.amp,amp);
-    gl.uniform1f(U.deep,deep);gl.uniform1f(U.lon0,spin);
+    gl.uniform1f(U.deep,deep);gl.uniform1f(U.lon0,spin);gl.uniform1f(U.lat0,tilt);
     gl.uniform1f(U.sub,cell<6?1:Math.pow(2,Math.ceil(Math.log2(cell/(4.6*Math.min(W/390,H/700)))))); // poucos álbuns ou tela grande: quadradinhos mais finos no globo
     gl.uniform1i(U.land,0);gl.uniform1f(U.time,(t/1000)%3600);
     gl.drawArrays(gl.TRIANGLES,0,3);
+    covers(t);
   }
+  /* ---------- cada álbum no lugar de onde é o artista ---------- */
+  // quando você começa a aproximar, o globo já está parado: aí cada álbum vai para o quadradinho livre mais perto do lugar do artista,
+  // os mais ouvidos primeiro. O país enche e, se não couber todo mundo, transborda para o mar em volta.
+  // quem é do outro lado do mundo fica fora do globo; quem não tem lugar conhecido cai num lugar qualquer que sobrou
+  let perm=null,permKey='',permTag=null,near=null,landAt=null;
+  const at=id=>perm?perm[id]:id;
+  function ensure(){
+    if(!api.place||deep<.3||(deep<.8&&(pts.size===1||vs||vt)))return; // com o dedo girando o globo, espera
+    const tag=api.tag();if(perm&&perm.length===count&&permTag===tag&&deep>=.8&&permKey)return;
+    const key=[spin.toFixed(2),tilt.toFixed(2),count,cols,W,H,api.rev?.()].join('|');if(key===permKey&&permTag===tag)return;
+    permKey=key;permTag=tag;arrange();capTag=null;
+  }
+  function arrange(){
+    const rows=Math.ceil(count/cols),rad=Math.PI/180,gx=W/2,gy=H/2-56,R=165*Math.min(W/390,H/700),s0=Math.sin(tilt*rad),c0=Math.cos(tilt*rad);
+    if(!near){near=[];for(let y=-46;y<=46;y++)for(let x=-46;x<=46;x++){const d=x*x+y*y;if(d<=2116)near.push([x,y,d])}near.sort((a,b)=>a[2]-b[2])}
+    // o que tem em cada quadradinho: 0 fora do globo, 1 mar, 2 terra
+    const kind=new Uint8Array(count);
+    for(let id=0;id<count;id++){const x=((id%cols+.5)*cell-gx)/R,y=(gy-(Math.floor(id/cols)+.5)*cell)/R,q=x*x+y*y;if(q>1)continue;
+      const z=Math.sqrt(1-q),la=Math.asin(Math.max(-1,Math.min(1,z*s0+y*c0)))/rad,lo=spin+Math.atan2(x,z*c0-y*s0)/rad;kind[id]=landAt&&landAt(la,lo)?2:1}
+    const out=new Int32Array(count).fill(-1),from=new Map(),far=[],lost=[];
+    for(let i=0;i<count;i++){
+      const g=api.place(i);if(!g){lost.push(i);continue}
+      const la=g[0]*rad,dl=(g[1]-spin)*rad,cl=Math.cos(la),z=s0*Math.sin(la)+c0*cl*Math.cos(dl);
+      if(z<.04){far.push(i);continue}
+      const tx=Math.floor((gx+R*cl*Math.sin(dl))/cell),ty=Math.floor((gy-R*(c0*Math.sin(la)-s0*cl*Math.cos(dl)))/cell),k=ty*cols+tx;
+      let o=from.get(k);if(!o)from.set(k,o=[0,0]);
+      const put=(j,lim,only)=>{for(;o[j]<lim;o[j]++){const n=near[o[j]],x=tx+n[0],y=ty+n[1];if(x<0||x>=cols||y<0||y>=rows)continue;
+        const id=y*cols+x;if(id<count&&out[id]<0&&(!only||kind[id]===2)){out[id]=i;o[j]++;return true}}return false};
+      if(!put(0,320,true)&&!put(1,near.length,false))far.push(i);
+    }
+    // sobras: embaralhadas, sempre do mesmo jeito
+    const free=[];for(let id=0;id<count;id++)if(out[id]<0)free.push(id);
+    let sd=7;for(let i=free.length-1;i>0;i--){sd=(sd*16807)%2147483647;const j=sd%(i+1),t=free[i];free[i]=free[j];free[j]=t}
+    free.sort((a,b)=>kind[a]-kind[b]);
+    let n=0;for(const i of far)out[free[n++]]=i;
+    const rest=free.slice(n);for(let i=rest.length-1;i>0;i--){sd=(sd*16807)%2147483647;const j=sd%(i+1),t=rest[i];rest[i]=rest[j];rest[j]=t}
+    lost.forEach((i,j)=>{out[rest[j]]=i});
+    perm=out;
+  }
+  /* ---------- capas na parede ---------- */
+  // só as que estão à vista viram imagem (pequena, para não pesar); as que saem da tela são reaproveitadas
+  const seen=new Map(),spare=[];let capTag=null,capAt='',capT=0,capAsk=false,capNew=false,capOn=false,capLeft=false;
+  function drop(id,im){seen.delete(id);if(im){im.className='';im.removeAttribute('src');im.style.display='none';spare.push(im)}}
+  function flush(){for(const [id,im] of [...seen])drop(id,im)}
+  function covers(t){
+    const s=cell*z,o=api.cover&&api.capsOn?.()?Math.max(0,Math.min(1,(s-42)/14)):0;
+    if(!o){if(capOn){capOn=false;caps.style.opacity=edge.style.opacity=0;flush()}return}
+    const tag=api.tag();if(tag!==capTag){capTag=tag;flush();capAt=''}
+    if(capNew){capNew=false;for(const [id,im] of [...seen])if(!im)seen.delete(id);capAt=''}
+    capOn=true;caps.style.opacity=o;edge.style.opacity=1;
+    const pos=cx+'|'+cy+'|'+z;
+    if(pos===capAt&&!capLeft){ // parou: procura as capas que faltam nas que estão à vista
+      if(!capAsk&&t-capT>600&&!C){capAsk=true;let n=0;for(const [id,im] of seen)if(!im&&n<40&&api.want(at(id)))n++}
+      return}
+    capAt=pos;capT=t;capAsk=false;
+    const B=Math.max(78,cell),k=s/B,x0=Math.max(0,Math.floor((cx-W/2/z)/cell)),x1=Math.min(cols-1,Math.floor((cx+W/2/z)/cell)),
+      y0=Math.max(0,Math.floor((cy-H/2/z)/cell)),y1=Math.floor((cy+H/2/z)/cell);
+    capM.style.transform=`translate(${W/2-cx*z}px,${H/2-cy*z}px) scale(${k})`;
+    for(const [id,im] of [...seen]){const x=id%cols,y=(id-x)/cols;if(x<x0||x>x1||y<y0||y>y1)drop(id,im)}
+    let n=0;capLeft=false;
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+      const id=y*cols+x;if(id>=count||seen.has(id))continue;
+      const u=api.cover(at(id));if(!u){seen.set(id,null);continue}
+      if(n>=16){capLeft=true;continue} // poucas por quadro, para a rolagem não engasgar
+      n++;let im=spare.pop();
+      if(!im){im=new Image();im.alt='';im.decoding='async';im.onload=()=>{im.className='ok'};
+        im.onerror=()=>{if(im._u&&im.getAttribute('src')!==im._u)im.src=im._u;else im.style.display='none'}; // sem a versão pequena, usa a original
+        capB.append(im)}
+      im._u=u;im.style.cssText=`left:${(x+.1)*B-.5}px;top:${(y+.1)*B-.5}px;width:${.8*B+1}px;height:${.8*B+1}px`;im.src=small(u);seen.set(id,im)}
+  }
+  const small=u=>/mzstatic\.com/.test(u)?u.replace(/\/\d+x\d+(bb|cc|sr)?/,'/200x200$1'):/dzcdn\.net|deezer\.com/.test(u)?u.replace(/\/\d+x\d+-/,'/250x250-'):/sndcdn\.com/.test(u)?u.replace('-t500x500.','-t300x300.'):u;
   /* ---------- cartão do álbum ---------- */
   let C=null,tapTm; // C: cartão aberto {de, para, câmera, p de 0 a 1}
   // qual figura está neste ponto da tela (só com a parede ampliada o bastante para o dedo acertar)
@@ -1430,7 +1541,7 @@ const mosaico=(()=>{
     const s=cell*z;if(deep<2.1||s<26)return null;
     const gx=Math.floor((cx+(x-W/2)/z)/cell),gy=Math.floor((cy+(y-H/2)/z)/cell),i=gy*cols+gx;
     if(gx<0||gx>=cols||gy<0||i>=count)return null;
-    return {i,x:((gx+.5)*cell-cx)*z+W/2,y:((gy+.5)*cell-cy)*z+H/2,s:s*.8,wx:(gx+.5)*cell,wy:(gy+.5)*cell};
+    return {i:at(i),x:((gx+.5)*cell-cx)*z+W/2,y:((gy+.5)*cell-cy)*z+H/2,s:s*.8,wx:(gx+.5)*cell,wy:(gy+.5)*cell};
   }
   // copia a figura exatamente como está na parede
   function figure(h){
@@ -1441,6 +1552,7 @@ const mosaico=(()=>{
   }
   function open(h,html,label){
     pvt.innerHTML=html;pvc.setAttribute('aria-label',label);pv.classList.add('on');figure(h);
+    const u=api.capsOn?.()&&api.cover?.(h.i);pvi.hidden=true;if(u){pvi.onload=()=>{pvi.hidden=false};pvi.onerror=()=>{if(pvi.getAttribute('src')!==u)pvi.src=u};pvi.removeAttribute('src');pvi.src=small(u);if(pvi.complete&&pvi.naturalWidth)pvi.hidden=false}
     const ch=pvc.offsetHeight,floor=nums.getBoundingClientRect().top-12,lim=(v,a,b)=>Math.max(a,Math.min(b,v));
     // se o cartão não cabe em volta da figura, a parede desliza só o necessário
     const x=lim(h.x,96,W-96),y=lim(h.y,64+47,floor-ch+47);
@@ -1460,8 +1572,8 @@ const mosaico=(()=>{
     pvc.style.transform=`translate(${x-84}px,${y-47}px)`;
     pvc.style.clipPath=`inset(${16*q}px ${53*q}px ${(C.ch-78)*q}px ${53*q}px round ${2+14*e}px)`;
     pvb.style.opacity=Math.min(1,p*6);
-    pvf.style.transform=`scale(${(C.h.s+(62-C.h.s)*e)/62})`;
-    const w=Math.max(0,Math.min(1,(p-.3)/.5));pvt.style.opacity=w;pvt.style.transform=`translateY(${6*(1-w)}px)`;
+    pvf.style.transform=pvi.style.transform=`scale(${(C.h.s+(62-C.h.s)*e)/62})`;
+    const w=Math.max(0,Math.min(1,(p-.3)/.5));pvi.style.filter=w<1?`grayscale(${1-w}) brightness(${.88+.12*w})`:'';pvt.style.opacity=w;pvt.style.transform=`translateY(${6*(1-w)}px)`;
   }
   function wipe(){if(!C)return;cx=C.cx;cy=C.cy;C=null;pv.classList.remove('on');nums.style.opacity=''}
   pv.addEventListener('click',e=>{e.stopPropagation();if(pvc.contains(e.target))api.onOpen?.(C?.h.i);else close()});
@@ -1477,7 +1589,7 @@ const mosaico=(()=>{
   }
   cv.addEventListener('pointerdown',e=>{
     try{cv.setPointerCapture(e.pointerId)}catch(x){}
-    clearTimeout(tapTm);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});vx=vy=0;home=false;vd=0;
+    clearTimeout(tapTm);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});vx=vy=0;home=false;vd=vs=vt=0;
     if(pts.size===1){moved=0;if(deep<.05){fx=e.clientX;fy=e.clientY;target=1}}
     else if(pts.size===2){target=0;mid=two();gap=mid.d;moved=99}
   });
@@ -1486,14 +1598,16 @@ const mosaico=(()=>{
     const dx=e.clientX-p.x,dy=e.clientY-p.y,dt=Math.max(8,e.timeStamp-lastMove);lastMove=e.timeStamp;
     p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
     if(pts.size>=2){const m=two();cx-=(m.x-mid.x)/z;cy-=(m.y-mid.y)/z;const f=m.d/(gap||m.d),v0=vd;zoomAt(m.x,m.y,f);vd=v0*.6+Math.log(f)/dt*.4*(pts.size>1?2:1);zx=m.x;zy=m.y;mid=m;gap=m.d}
-    else if(deep<.05){fx=p.x;fy=p.y}
+    else if(globe()){fx=p.x;fy=p.y;if(moved<6)return;target=0;
+      const g=57.3/(165*Math.min(W/390,H/700)*Math.exp(deep)),a=-dx*g/Math.max(.35,Math.cos(tilt/57.3)),b=dy*g; // a terra acompanha o dedo
+      turn(a,b);vs=vs*.5+a/dt*.5;vt=vt*.5+b/dt*.5}
     else{cx-=dx/z;cy-=dy/z;vx=-dx/z/dt;vy=-dy/z/dt;clamp()}
   });
   const up=e=>{
     if(!pts.delete(e.pointerId))return;
     if(pts.size>1){mid=two();gap=mid.d} // tirou o 3º dedo: segue daqui, sem pulo
     if(!pts.size){target=0;
-      if(e.timeStamp-lastMove>80)vx=vy=vd=0;
+      if(e.timeStamp-lastMove>80)vx=vy=vd=vs=vt=0;
       if(moved<8){if(e.timeStamp-lastTap<300){vx=vy=0;home=true;ho=0;vd=0}
         else if(e.type==='pointerup'){const x=e.clientX,y=e.clientY;tapTm=setTimeout(()=>{const h=on&&!pts.size&&!C&&hit(x,y);if(h)api.onTap?.(h)},280)} // espera para saber se vem o 2º toque
         lastTap=e.timeStamp}}
@@ -1513,7 +1627,7 @@ const mosaico=(()=>{
   const api={open,close,hit,
     show(n,items){
       const changed=Math.max(1,n)!==count||!on;count=Math.max(1,n);
-      if(!on){if(api.keep)api.keep=false;else{deep=vx=vy=vd=0;home=false}} // o Início abre no globo; voltando de um álbum, no mesmo ponto da parede
+      if(!on){if(api.keep)api.keep=false;else{deep=vx=vy=vd=vs=vt=0;tilt=-8;home=false}} // o Início abre no globo; voltando de um álbum, no mesmo ponto da parede
       nums.innerHTML=items.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');
       on=true;document.body.classList.add('mzv');
       if(changed){wipe();layout()}
@@ -1521,12 +1635,20 @@ const mosaico=(()=>{
       if(!raf)raf=requestAnimationFrame(draw);
     },
     hide(){on=false;clearTimeout(tapTm);wipe();pts.clear();target=amp=0;document.body.classList.remove('mz','mzv')},
-    els:[cv,shade,nums]
+    els:[cv,caps,edge,shade,nums],fresh(){capNew=true}
   };
   return api;
 })();
 
 // tocar numa figura da parede: cartão com nome, artista e desde quando você ouve. Tocar no cartão abre o álbum
+// capas da parede: a mesma opção "Mostrar capas". As que faltam entram na fila de busca quando você para em cima delas
+mosaico.capsOn=()=>optOn('capas');mosaico.tag=()=>group(ALLX,albKey);
+mosaico.cover=i=>{const o=group(ALLX,albKey)[i],u=o&&S.covers[o.k];return okImg(u)?u:''};
+mosaico.want=i=>{const o=group(ALLX,albKey)[i];if(!o||S.covers[o.k]||cvMiss.has(o.k))return false;queueCover(o.k,true);return true};
+// de onde é o artista do álbum (o primeiro da lista que tiver lugar conhecido)
+let geoRev=0;
+mosaico.rev=()=>geoRev;
+mosaico.place=i=>{const o=group(ALLX,albKey)[i];if(!o)return null;for(const a of splitArtists(albArt(o.p))){const g=S.geo[a.k];if(g)return g}return null};
 let pvKey='';
 mosaico.onTap=h=>{
   const o=group(ALLX,albKey)[h.i];if(!o)return;pvKey=o.k;
@@ -1631,7 +1753,7 @@ function artistCard(a,n){
   return `<div class="alb art" data-art="${esc(k)}">${cover('@'+k,a)}<div class="tl"><div class="t" title="${esc(a)}">${esc(a)}</div>${menuBtn('artist',k)}</div></div>`;
 }
 function render(){
-  closeMenu();applyOpts();
+  closeMenu();applyOpts();document.documentElement.classList.toggle('snp',tab==='Estatísticas'&&!song&&!album&&!artist);
   $('#top').innerHTML=topHTML();updBar();mosaicoSync();
   const m=$('#main');
   if(song){renderSong(m);return}
@@ -1668,7 +1790,7 @@ function chartsHTML(){
   if(chC&&chC.gc===GC&&chC.key===key)return chC.html;
   const d=document.createElement('div');renderCharts(d);chC={gc:GC,key,html:d.innerHTML};return chC.html;
 }
-function warm(){clearTimeout(warmTm);warmTm=setTimeout(()=>{if(ALL.length&&!sw&&!gs){chartsHTML();firstSeen()}},700)}
+function warm(){setTimeout(geoFill,2500);clearTimeout(warmTm);warmTm=setTimeout(()=>{if(ALL.length&&!sw&&!gs){chartsHTML();firstSeen()}},700)}
 let songQuery='';
 // quadradinhos ou lista: vale para Músicas, Álbuns e Artistas e fica guardado neste aparelho
 const VIEWS=['grid','cards','list'];
@@ -1765,28 +1887,70 @@ function renderSongs(plays){
   $('#scnt').textContent=`${num(list.length)} ${list.length===1?'música':'músicas'}`;
   $('#sres').innerHTML=items(list.slice(0,limit),songCard,songLine,o=>crd('data-song','song',o.k,baseTitle(o.p[2]),o.p[1],cover(o.p[3]?akn(o.p):o.k,baseTitle(o.p[2]))))+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
-// a lista que fecha a tela (Músicas, Álbuns, Artistas e as páginas) vai até embaixo e rola por trás da barra.
-// não mexe na altura enquanto nada mudou, para não atrapalhar quem está rolando
+// ---------- nada cortado atrás da barra ----------
+// lista que fecha a tela: termina na barra, e a sobra é dividida entre as linhas para a última caber inteira.
+// páginas comuns: a sobra vira respiro entre os itens da primeira tela. Não há nada tampando o conteúdo.
+const topOf=e=>{let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y}; // não muda com animação nem rolagem
+const barLine=()=>Math.floor($('#bar .bp').getBoundingClientRect().top-10);
 function fitBoxes(){
-  const bar=$('#bar .bp');if(!bar)return; // a tela ainda não foi desenhada
-  const end=$('.end'),main=$('#main'),free=bar.getBoundingClientRect().top-12;
-  const topOf=e=>{let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y}; // não muda com animação nem rolagem
-  const last=main.lastElementChild;let fill=false;
+  if(!$('#bar .bp'))return; // a tela ainda não foi desenhada
+  const end=$('.end'),main=$('#main'),free=barLine(),last=main.lastElementChild;let fill=false;
   main.querySelectorAll('.sb').forEach(b=>{
     if(!b.offsetParent||b.closest('details'))return; // escondida, ou dentro de uma seção que abre e fecha
-    const top=topOf(b),pad=b.classList.contains('fill')?parseFloat(getComputedStyle(b).paddingBottom):0,h=b.scrollHeight-pad;
-    const isLast=topOf(last)+last.offsetHeight-top-b.offsetHeight<2,H=Math.floor(innerHeight-top);
-    const f=isLast&&top+h>free&&H>=260; // com pouco espaço (celular deitado), a página inteira rola
-    const mh=f?H+'px':'none';
-    b.classList.toggle('fill',f);if(b.style.maxHeight!==mh)b.style.maxHeight=mh;
-    fill||=f;
+    const top=topOf(b),H=free-top,isLast=topOf(last)+last.offsetHeight-top-b.offsetHeight<2,e0=parseFloat(b.style.getPropertyValue('--e'))||0;
+    const its=[...b.querySelectorAll(':scope>.row,:scope .grid>*')].slice(0,160);
+    const f=isLast&&its.length>0&&b.scrollHeight-e0*its.length>H&&H>=200; // com pouco espaço (celular deitado), a página inteira rola
+    b.classList.toggle('fill',f);
+    if(!f){b.style.maxHeight='none';b.style.setProperty('--e','0px');return}
+    // fileiras que cabem inteiras, na altura natural
+    const b0=b.getBoundingClientRect().top-b.scrollTop;let n=0,h=0,y=-99,h1=0,t0=0,pt=0;
+    for(const x of its){const q=x.getBoundingClientRect(),t=q.top-b0;if(t<y+2)continue;y=t;if(!n)t0=t;else if(n===1)pt=t-t0-e0;
+      const bt=q.bottom-b0-e0*(n+1);if(n&&bt>H+.5){h1=bt;break}n++;h=bt}
+    let e=Math.floor((H-h)/n*100)/100;
+    // falta pouco para caber mais uma fileira: todas encolhem um tiquinho
+    const it=its[0],lim=it.matches('.lr')?6:it.matches('.cd')?8:it.matches('.alb')?15:0;
+    if(h1&&(h1-H)/(n+1)<=lim&&(h1-H)/(n+1)<e*1.5)e=Math.floor((H-h1)/(n+1)*100)/100;
+    if(Math.abs(e-e0)>.05)b.style.setProperty('--e',e+'px');
+    if(pt)b.style.setProperty('--p',pt+e+'px');
+    const mh=H+'px';if(b.style.maxHeight!==mh)b.style.maxHeight=mh;
+    fill=true;
   });
   // o htcs do fim da página: some quando a lista ocupa a tela, ou quando só ele ficaria atrás da barra
   if(fill){end.style.display='none';return}
+  fitPage(free);
   end.style.display='';
   const bottom=last?topOf(last)+last.offsetHeight:0,eb=topOf(end)+end.offsetHeight-parseFloat(getComputedStyle(end).paddingBottom);
   if(bottom<=free&&(eb>free||document.documentElement.scrollHeight>innerHeight+1))end.style.display='none';
 }
+// páginas comuns (Estatísticas, Adicionar, Opções, Buscar, página de música)
+const ATOM='.gtop,.kpi,.sx>div,.ol,.opt,.opx>summary,.fm>label,.fm>button,.chart,.row,.alb,.rhd,h2,.card:not(.chart)',HEAD='.ol,.rhd,h2';
+let fitKey='';
+function fitPage(free){
+  const main=$('#main');if(scrollY>2||sw)return; // só mexe com a página no começo: quem está rolando não sente nada
+  const key=[tab,artist,album,song,innerWidth,free,main.scrollHeight,main.querySelectorAll('details[open]').length].join('|');if(key===fitKey)return;
+  main.querySelectorAll('[data-fit]').forEach(x=>{x.style.minHeight='';x.style.marginBottom='';x.removeAttribute('data-fit')});
+  const bars=main.querySelector('.chart .bars');if(bars){bars.dataset.h||=parseFloat(bars.style.height);bars.style.height=bars.dataset.h+'px'}
+  const done=()=>{fitKey=[tab,artist,album,song,innerWidth,free,main.scrollHeight,main.querySelectorAll('details[open]').length].join('|')};
+  const box=x=>{const t=topOf(x);return {x,t,b:t+x.offsetHeight}};
+  const L=[...main.querySelectorAll(ATOM)].filter(x=>x.offsetParent&&!x.parentElement.closest('.card,.hero,.rhd')&&(x.matches('summary')||!x.closest('details:not([open])'))).map(box).sort((a,b)=>a.t-b.t||a.b-b.b);
+  let i=L.findIndex(a=>a.b>free);if(i<=0||L[i].t>=free)return done();
+  // gráfico: muda de altura para terminar certinho na barra, se ainda ficar bom de ler
+  if(bars&&L[i].x===bars.closest('.chart')){const h=bars.offsetHeight-(L[i].b-free);if(h>=80){bars.style.height=h+'px';return done()}}
+  while(i>1&&L[i-1].x.matches(HEAD))i--; // título não fica sozinho no fim
+  if(bars&&L[i-1].x===bars.closest('.chart')){bars.style.height=bars.offsetHeight+Math.min(160,free-L[i].t)+'px';return done()}
+  const y=L[i].t,rows=[];for(const a of L.slice(0,i)){a.h=a.b-a.t;const q=rows.at(-1);if(q&&a.t<q.t+4)q.l.push(a);else rows.push({t:a.t,l:[a]})}
+  // quadros e linhas absorvem a sobra; sem eles (Adicionar), ela vai para o espaço entre os campos
+  const soft='.kpi,.sx>div,.opt,summary,.row',some=rows.filter(q=>q.l[0].x.matches(soft)),use=some.length?some:rows;
+  let e=(free-y)/use.length;if(e>=46)return done();
+  for(const q of use)for(const a of q.l){a.x.dataset.fit='';a.m=parseFloat(getComputedStyle(a.x).marginBottom)}
+  for(let k=0;k<4;k++){
+    for(const q of use)for(const a of q.l)if(a.x.matches(soft))a.x.style.minHeight=a.h+e+'px';else a.x.style.marginBottom=a.m+e+'px';
+    const g=free-topOf(L[i].x);if(g<1)break;e+=g/use.length} // margens que se juntam: confere e completa
+  done();
+}
+// abriu uma seção (Importar, Backup, Sincronizar): sobe a página o bastante para ela aparecer inteira
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.open||!d.matches?.('.opx'))return;
+  setTimeout(()=>{const over=d.getBoundingClientRect().bottom-barLine();if(over>0)scrollBy({top:over,behavior:calm.matches?'auto':'smooth'})},30)},true);
 {let fq=0;const go=()=>{cancelAnimationFrame(fq);fq=requestAnimationFrame(()=>{fitBoxes();scanCovers()})};
  new MutationObserver(go).observe(document.body,{childList:true,subtree:true});
  addEventListener('resize',go);document.addEventListener('toggle',go,true);}
@@ -1873,7 +2037,7 @@ async function artistPhoto(k){
   setCover(k,u,true);await save('covers','cvx');return true;
 }
 function setCover(k,u,exact){
-  S.covers[k]=u;if(exact)S.cvx[k]=1;
+  S.covers[k]=u;if(exact)S.cvx[k]=1;mosaico.fresh();
   if(!okImg(u))return;
   document.querySelectorAll('[data-cv]').forEach(el=>{if(el.dataset.cv===k){el.querySelector('img')?.remove();el.insertAdjacentHTML('beforeend',imgTag(u));el.classList.add('has')}});
 }
@@ -2259,6 +2423,51 @@ async function sparql(q){
 }
 const WD_MUS=`FILTER EXISTS { { ?a wdt:P434 [] } UNION { ?a wdt:P1902 [] } UNION { ?a wdt:P2850 [] } UNION { ?a wdt:P2722 [] } UNION { ?a wdt:P1953 [] } UNION { ?a wdt:P3192 [] }
   UNION { ?a wdt:P106/wdt:P279* wd:Q639669 } UNION { ?a wdt:P31/wdt:P279* wd:Q2088357 } }`;
+// de onde é cada artista: cidade onde a banda se formou ou onde a pessoa nasceu; sem isso, o país.
+// 120 artistas por pergunta e 4 perguntas ao mesmo tempo, os mais ouvidos primeiro. Fica guardado (e sincroniza): só busca quem falta
+let geoBusy=false,geoSeen=null;
+async function geoAsk(names,varsOf){
+  const back={},lits=new Set();
+  for(const n of names)for(const v of varsOf(n)){lits.add(v);(back[v]||=new Set()).add(norm(n))}
+  if(!lits.size)return {};
+  const vals=[...lits].flatMap(v=>['en','mul','pt'].map(l=>`"${v}"@${l}`)).join(' ');
+  const rows=await sparql(`SELECT ?n ?a ?l ?s ?c1 ?c2 ?c3 WHERE { VALUES ?n { ${vals} }
+    { ?a rdfs:label ?n . BIND(1 AS ?l) } UNION { ?a skos:altLabel ?n . BIND(0 AS ?l) }
+    FILTER EXISTS { { ?a wdt:P434 [] } UNION { ?a wdt:P1902 [] } UNION { ?a wdt:P2850 [] } UNION { ?a wdt:P1953 [] } }
+    ?a wikibase:sitelinks ?s .
+    OPTIONAL { ?a wdt:P740 ?f . ?f wdt:P625 ?c1 } OPTIONAL { ?a wdt:P19 ?b . ?b wdt:P625 ?c2 } OPTIONAL { ?a (wdt:P495|wdt:P27) ?k . ?k wdt:P625 ?c3 } }`);
+  const best={};
+  for(const x of rows){const m=(x.c1||x.c2||x.c3)?.value.match(/Point\(([-\d.eE]+) ([-\d.eE]+)\)/);if(!m)continue;
+    // nome igual vale mais que apelido; entre homônimos, o mais conhecido
+    const sc=(+x.l.value)*1e4+ +x.s.value;
+    for(const k of back[x.n.value]||[])if(!best[k]||sc>best[k].sc)best[k]={sc,g:[+(+m[2]).toFixed(2),+(+m[1]).toFixed(2)]}}
+  const out={};for(const k in best)out[k]=best[k].g;return out;
+}
+async function geoFill(){
+  if(geoBusy||geoSeen===ALLX||!ALLX.length||!navigator.onLine)return;geoSeen=ALLX;
+  const seen=new Set(),todo=[];
+  for(const o of group(ALLX,albKey))for(const a of splitArtists(albArt(o.p)))if(!seen.has(a.k)&&S.geo[a.k]===undefined&&!/^(artista desconhecido|v[aá]rios artistas|various artists)$/.test(a.k)){seen.add(a.k);todo.push(a.n)}
+  if(!todo.length)return;
+  geoBusy=true;let ok=0,fails=0;const big=todo.length>200;if(big)msg(`Descobrindo de onde são ${num(todo.length)} artistas para o mapa…`);
+  const one=n=>[cleanName(n)].filter(Boolean),more=n=>caseVariants(cleanName(n)).filter(v=>v!==cleanName(n));
+  // devolve quem não foi encontrado; pergunta que falhou é dividida ao meio
+  const run=async(list,size,vars)=>{
+    const q=[],miss=[];for(let i=0;i<list.length;i+=size)q.push(list.slice(i,i+size));let done=0;
+    await Promise.all(Array.from({length:4},async()=>{
+      while(q.length&&fails<8){const b=q.shift();let got;
+        try{got=await geoAsk(b,vars)}catch(e){if(b.length>20){q.push(b.slice(0,b.length>>1),b.slice(b.length>>1))}else fails++;continue}
+        for(const n of b){const k=norm(n);if(got[k]){S.geo[k]=got[k];ok++}else miss.push(n)}
+        geoRev++;if(++done%6===0)await save('geo')}
+    }));
+    return miss;
+  };
+  try{
+    const miss=await run(todo,120,one),none=await run(miss.filter(n=>more(n).length),40,more),kn=new Set(none);
+    if(fails<8)for(const n of miss)if(S.geo[norm(n)]===undefined&&(kn.has(n)||!more(n).length))S.geo[norm(n)]=0;
+    await save('geo');geoRev++;
+    if(big)msg(`Mapa pronto: ${num(ok)} de ${num(todo.length)} artistas no lugar de onde são.`);
+  }finally{geoBusy=false}
+}
 let artistQuery='';
 function renderArtists(m){
   m.innerHTML=`<input type="search" id="aq" placeholder="Buscar artista" value="${esc(artistQuery)}">${vbar('acnt')}<div id="alist" class="sb"></div>`;
