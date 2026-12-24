@@ -224,6 +224,8 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .kpi b::first-letter{text-transform:uppercase}
 .kpi small{font-size:12px;line-height:1.3;color:var(--mu)}
 @media (min-width:760px){.nums.k4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* seis quadros do Relatório: 3 por linha no Mac, 2 por linha no iPhone */
+@media (min-width:601px){.nums.k4.k3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .card .chips button{border-radius:999px;padding:7px 14px;font-size:14px;background:var(--card2)}
 .card .chips button.on{background:#3a3a3a;color:var(--ac);border-color:#3a3a3a}
@@ -250,14 +252,6 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 .hbv{text-align:right;font-size:12px}
 .nano{border-top:1px solid var(--ln);margin-top:14px;padding-top:14px}
 .nchips span{border-radius:999px;padding:6px 12px;font-size:13px;background:var(--card2);color:var(--tx)}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-bottom:14px}
-@media (min-width:760px){.facts{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.facts b{display:block;font-size:20px;color:var(--hi);font-family:-apple-system,system-ui,sans-serif}
-/* cada item: valor, nome curto e um detalhe, sempre uma linha cada (nunca quebra) */
-.facts>div{min-width:0}
-.facts span,.facts small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.facts span{font-size:13px;color:var(--tx);margin-top:2px}
-.facts small{font-size:12px;color:var(--mu);margin-top:2px;min-height:1.3em}
 
 /* ===================== visual verde pinheiro (htcs) ===================== */
 :root{--bg:#000;--card:#141414;--card2:#1f1f1f;--tx:#979797;--mu:#6e6e6e;--hi:#979797;--ac:#979797;--on-ac:#979797;--pine:#1f1f1f;--ln:#262626;
@@ -295,13 +289,15 @@ select{-webkit-appearance:none;appearance:none;height:44px;padding-right:34px!im
 .sx>div.mwide{grid-column:1/-1}
 }
 /* estatísticas do artista */
-.sx.fx{grid-template-columns:repeat(6,minmax(0,1fr));margin:12px 0 4px}
-.sx.fx>div{grid-column:span 2;padding:9px 14px}
-.sx.fx>.h{grid-column:span 3}
+.sx.fx{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 4px}
+.sx.fx>div{padding:9px 14px}
+@media (min-width:601px){.sx.fx.f4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:600px){.sx.fx{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sx.fx dd{margin-top:3px;font-size:19px}
+@media (max-width:360px){.sx.fx>div{padding:9px 12px}.sx.fx dd{font-size:17px}}
 .sb>.ol:first-child{margin-top:10px}
 .sb .ol+.grid{padding-top:2px}
-.nums b,.card>b,.nums .dur b,.dur b,.facts b,.gbig b,.pos{font-family:var(--disp)!important;font-weight:700!important;color:var(--tx)}
+.nums b,.card>b,.nums .dur b,.dur b,.gbig b,.pos{font-family:var(--disp)!important;font-weight:700!important;color:var(--tx)}
 .dur b{font-size:22px}.dur .un{font-family:var(--mono);font-size:10px;color:var(--mu)}
 .nums .card{border-radius:4px}
 .hbt{display:none}
@@ -1771,12 +1767,12 @@ const metricSeg=()=>`<div class="seg seg2">${[['t','Tempo'],['p','Plays']].map((
 // junta tudo o que os gráficos precisam numa passada só
 function aggregate(list){
   const A={H:Array(24).fill(0),W:Array(7).fill(0),MY:Array(12).fill(0),HW:Array.from({length:7},()=>Array(24).fill(0)),
-    day:new Map(),mon:new Map(),yr:new Map(),min:0,n:list.length};
+    day:new Map(),mon:new Map(),min:0,n:list.length};
   for(const x of list){
     const d=new Date(x.t),v=mval(x),dk=dkey(d),mk=d.getFullYear()*12+d.getMonth();
     A.H[d.getHours()]+=v;A.W[d.getDay()]+=v;A.MY[d.getMonth()]+=v;A.HW[d.getDay()][d.getHours()]+=v;
     const o=A.day.get(dk)||{m:0,n:0};o.m+=x.min;o.n++;A.day.set(dk,o);
-    A.mon.set(mk,(A.mon.get(mk)||0)+v);A.yr.set(d.getFullYear(),(A.yr.get(d.getFullYear())||0)+v);A.min+=x.min;
+    A.mon.set(mk,(A.mon.get(mk)||0)+v);A.min+=x.min;
   }
   return A;
 }
@@ -1820,11 +1816,7 @@ function renderCharts(m){
   const timeline=chartCard('Ao longo do tempo',gYear?'por mês':'um mês por barra',
     barsHTML(tl,tlL,tlT,{h:170,timeline:!gYear&&tl.length>24}),
     `Melhor mês: ${MOL[bestMk%12]} de ${Math.floor(bestMk/12)} · ${fmtV(tl[bestM])}`);
-  const ys=[...A.yr.keys()].sort((a,b)=>a-b);
-  const byYear=!gYear&&ys.length>1?chartCard('Por ano','',
-    barsHTML(ys.map(y=>A.yr.get(y)),ys.map(y=>ys.length>6?"'"+String(y).slice(2):String(y)),ys.map(y=>`${y}: ${fmtV(A.yr.get(y))} (${pct(A.yr.get(y),tot)}%)`),{h:140}),
-    `Ano com mais música: ${ys.reduce((a,b)=>A.yr.get(b)>A.yr.get(a)?b:a)}`):'';
-  m.innerHTML=head+painel+kpis+timeline+byYear+carHTML(gYear);
+  m.innerHTML=head+painel+kpis+timeline+carHTML(gYear);
 }
 
 // ---------- no carro (CarPlay e Bluetooth) ----------
@@ -1943,6 +1935,7 @@ function reportBody(){
   const byT=(l,pre)=>[...l].sort((a,b)=>(time.get(pre+b.k)||0)-(time.get(pre+a.k)||0)||b.n-a.n);
   const fs=firstSeen(),isNew=(m,k)=>{const f=m.get(k);return f>=R.a&&f<=R.b};
   const newSongs=songs.filter(o=>isNew(fs.so,o.k)),newArts=arts.filter(o=>isNew(fs.art,o.k)),newAlbs=albs.filter(o=>isNew(fs.al,o.k));
+  const news=(n,w)=>n?`${num(n)} ${w}${n===1?'':'s'}`:`nenhum${w==='nova'?'a':''} ${w}`;
   const row=(i,main,sub,n,t)=>`<div class="r2"><span><b class="pos">${i+1}</b>${main}${sub?` <span class="mu">${sub}</span>`:''}</span><span class="c1">${num(n)}</span><span class="c2">${hmCol(t)}</span></div>`;
   const cols='<div class="r2 rh"><span></span><span class="c1">Plays</span><span class="c2">Tempo</span></div>';
   const songRow=(o,i)=>row(i,`<button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button>`,esc(o.p[1]),o.n,time.get('s'+o.k)||0);
@@ -1971,22 +1964,22 @@ function reportBody(){
   const pkH=A.H.indexOf(Math.max(...A.H)),pkW=A.W.indexOf(Math.max(...A.W));
   const part=[[0,6,'madrugada'],[6,12,'manhã'],[12,18,'tarde'],[18,24,'noite']].map(([a,b,l])=>[l,A.H.slice(a,b).reduce((s,v)=>s+v,0)]).sort((a,b)=>b[1]-a[1]);
   const wkEnd=A.W[0]+A.W[6];
-  const ritmo=card('Ritmo',`<div class="facts">
-      <div><b>${pkH}h–${(pkH+1)%24}h</b><span>horário de pico</span><small>${pct(A.H[pkH],tot)}% do total</small></div>
-      <div><b>${part[0][0]}</b><span>parte do dia</span><small>${pct(part[0][1],tot)}% do total</small></div>
-      <div><b>${WDL[pkW]}</b><span>dia favorito</span><small>${pct(A.W[pkW],tot)}% do total</small></div>
-      <div><b>${pct(wkEnd,tot)}%</b><span>fim de semana</span><small>${pct(tot-wkEnd,tot)}% nos dias úteis</small></div>
-      <div><b>${durTxt(Math.round(A.min))}</b><span>ouvindo música</span><small>em ${num(R.days)} ${R.days===1?'dia':'dias'}</small></div>
-      <div><b>${num(S2.streak)} ${S2.streak===1?'dia':'dias'}</b><span>maior sequência</span><small>dias seguidos</small></div></div>`);
+  const ritmo=`<div class="rhd"><h2>Ritmo</h2></div><div class="nums k4 k3">
+      ${kpi(`${pkH}h–${(pkH+1)%24}h`,'horário de pico',`${pct(A.H[pkH],tot)}% do total`)}
+      ${kpi(part[0][0],'parte do dia',`${pct(part[0][1],tot)}% do total`)}
+      ${kpi(WDL[pkW],'dia favorito',`${pct(A.W[pkW],tot)}% do total`)}
+      ${kpi(`${pct(wkEnd,tot)}%`,'fim de semana',`${pct(tot-wkEnd,tot)}% nos dias úteis`)}
+      ${kpi(durTxt(Math.round(A.min)),'ouvindo música',`em ${num(R.days)} ${R.days===1?'dia':'dias'}`)}
+      ${kpi(`${num(S2.streak)} ${S2.streak===1?'dia':'dias'}`,'maior sequência',S2.streakFrom?rspan(S2.streakFrom,S2.streakTo):'')}</div>`;
 
   return head+
-    `    <div class="nums k4">
-      ${kpi(num(A.n),'plays',pv.length?`${delta(A.n,pv.length)} vs ${R.prev}`:'')}
-      ${kpi(num(songs.length),'músicas',newSongs.length?`${num(newSongs.length)} novas`:'')}
-      ${kpi(num(arts.length),'artistas',newArts.length?`${num(newArts.length)} novos`:'')}
-      ${kpi(num(albs.length),'álbuns',newAlbs.length?`${num(newAlbs.length)} novos`:'')}
-      ${kpi(hm(A.min/R.days),'média por dia')}
-      ${kpi(`${num(S2.days)} de ${num(R.days)}`,'dias com música',`${pct(S2.days,R.days)}%`)}</div>
+    `<div class="nums k4 k3">
+      ${kpi(num(A.n),'plays',pv.length?`${delta(A.n,pv.length)} vs ${R.prev}`:R.unit==='livre'?'no período':`nenhum em ${R.prev}`)}
+      ${kpi(hm(A.min/R.days),'média por dia',`${num(Math.round(A.n/R.days*10)/10)} plays por dia`)}
+      ${kpi(`${num(S2.days)} de ${num(R.days)}`,'dias com música',`${pct(S2.days,R.days)}% do período`)}
+      ${kpi(num(songs.length),'músicas',news(newSongs.length,'nova'))}
+      ${kpi(num(arts.length),'artistas',news(newArts.length,'novo'))}
+      ${kpi(num(albs.length),'álbuns',news(newAlbs.length,'novo'))}</div>
     ${card('Artistas mais ouvidos',cols+byT(arts,'a').slice(0,3).map((o,i)=>artRow(o,i)).join(''))}
     ${card('Músicas mais ouvidas',cols+byT(songs,'s').slice(0,3).map(songRow).join(''))}
     ${albs.length?card('Álbuns mais ouvidos',items(byT(albs,'l').slice(0,3),o=>albumCard(o.k,albArt(o.p),o.p[3]),albLine,albCd)):''}
@@ -2030,7 +2023,7 @@ function playInfo(kind,k){
 function openMenu(btn){
   menuTarget={kind:btn.dataset.menu,k:btn.dataset.k};menuOwner=btn;
   const m=document.createElement('div');m.id='pop';
-  // no topo do menu: plays e tempo. Na página da música isso já aparece embaixo do nome, então não repete
+  // no topo do menu: plays e tempo. Na página da música isso já aparece nas Estatísticas, então não repete
   m.innerHTML=`${menuTarget.kind==='song'&&menuTarget.k===song?'':`<div class="info">${playInfo(menuTarget.kind,menuTarget.k)}</div>`}${menuTarget.kind==='artist'?'':'<button type="button" data-act="now">✓ Acabei de escutar</button>'}<button type="button" data-act="cover" class="ls">▣ Trocar capa</button><button type="button" data-act="del">✕ Excluir</button>`;
   document.body.append(m);
   placePop(m,btn);
@@ -2145,8 +2138,6 @@ function durMap(){if(DUR)return DUR;const m=new Map();
   // estimativa (duração média) só para as que não existem em lugar nenhum
   for(const k in S.lest)if(S.lest[k]>0&&!m.has(k))m.set(k,S.lest[k]);
   return DUR=m}
-// tempo total em texto curto (1a 4m 6d 12h), igual ao resto do app
-function totalDur(list){const dm=durMap(),t=list.reduce((s,o)=>s+(dm.get(o.k)||0),0);return t?' · '+durHTML(t/6e4).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().replace(/(\d) (\w)/g,'$1$2'):''}
 // vários artistas: um link para cada um
 const artistLinks=a=>{const l=splitArtists(a).map(x=>artistLink(x.n));return l.length>1?l.slice(0,-1).join(', ')+' &amp; '+l.at(-1):l.join('')};
 const parseTime=s=>{const a=String(s||'').trim().replace(/[,.]/g,':').split(':').map(Number);return a.some(n=>!(n>=0))?0:a.reduce((t,n)=>t*60+n,0)*1000};
@@ -2217,7 +2208,7 @@ function renderArtist(m){
   m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,nome),nome,'artist',artist,`<div class="mu">${counts}</div>`)}
   ${albums.length?det('ag',D.single.length?'Álbuns e singles':'Álbuns',part('Álbuns',D.album,true)+part('Singles',D.single,true)+part('Participações',D.guest)):''}
   ${det('sg','Músicas',songRows(songs.slice(0,limit*2))+(songs.length>limit*2?'<p><button data-more>Ver mais</button></p>':''))}
-  ${plays.length?det('st','Estatísticas',artistStats(plays,songs.length,D)):'<div class="card" style="margin-top:12px">Está na sua biblioteca, mas você ainda não ouviu.</div>'}`;
+  ${plays.length?det('st','Estatísticas',itemStats(plays,songs.length,D)):'<div class="card" style="margin-top:12px">Está na sua biblioteca, mas você ainda não ouviu.</div>'}`;
   ensureCover(ck,nome);
   if(D.ask)askDiscs(artist,nome,[...D.album,...D.single]);
 }
@@ -2299,14 +2290,17 @@ async function autoDurations(){
 let album='',song='';
 const OPEN={};
 const det=(id,title,body,def=false)=>`<details data-sec="${id}" ${(OPEN[id]??def)?'open':''}><summary><h2>${title}</h2></summary><div class="sb">${body}</div></details>`;
-// estatísticas só do artista
-// quadros baixos, para caber tudo na tela: 2 em cima, 3 no meio e as datas embaixo
-function artistStats(plays,nSongs,D){
+// estatísticas do artista (com D: seis quadros), do álbum e da música (quatro quadros; a música mostra a duração no lugar de Músicas)
+// seis quadros iguais: 3 por linha no Mac, 2 por linha no iPhone
+function itemStats(plays,nSongs,D,len){
   const dm=durMap();let ms=0,unknown=0;
   for(const p of plays){const d=dm.get(skn(p));if(d)ms+=d;else unknown++}
   const min=Math.round(ms/6e4);
-  const box=(l,v,c='')=>`<div class="${c}"><dt>${l}</dt><dd>${v}</dd></div>`;
-  return `<dl class="sx fx">${box('Tempo',durTxt(min),'h')}${box('Plays',num(plays.length),'h')}${box('Músicas',num(nSongs))}${box('Álbuns',num(D.album.length))}${box('Singles',num(D.single.length))}${box('Primeira vez',dshort(new Date(plays.at(-1)[0])),'h')}${box('Última vez',dshort(new Date(plays[0][0])),'h')}</dl>`
+  const box=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
+  const first=box('Primeira vez',dshort(new Date(plays.at(-1)[0]))),mus=len===undefined?box('Músicas',num(nSongs)):box('Duração',len?fmtTime(len):'—');
+  // menos de um dia: horas e minutos (8H 55MIN)
+  const h=Math.floor(min/60),tempo=!ms?'—':min>=1440?durTxt(min):[h&&h+'H',(min%60||!h)&&min%60+'MIN'].filter(Boolean).join(' ');
+  return `<dl class="sx fx${D?'':' f4'}">${box('Tempo',tempo)}${box('Plays',num(plays.length))}${D?first+mus+box('Álbuns',num(D.album.length))+box('Singles',num(D.single.length)):mus+first}</dl>`
   +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Dá para corrigir na aba Gráficos.</p>`:'');
 }
 // playlist (SoundCloud, Apple Music ou Spotify): cada faixa entra como música, com o álbum quando vier, e com a capa dela
@@ -2339,8 +2333,10 @@ async function addAlbum(x,t){
 function renderAlbum(m){
   const plays=ALLX.filter(p=>akn(p)===album);
   if(!plays.length){album='';return render()}
-  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(album,plays[0][3]),plays[0][3],'album',album,`<div class="mu">${artistLinks(albArt(plays[0]))}${totalDur(group(plays,songKey))}</div>`)}
-  ${det('sg','Músicas',songRows(group(plays,songKey)))}`;
+  const songs=group(plays,songKey),heard=plays.filter(p=>p[5]!=='l');
+  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(album,plays[0][3]),plays[0][3],'album',album,`<div class="mu">${artistLinks(albArt(plays[0]))}</div>`)}
+  ${det('sg','Músicas',songRows(songs))}
+  ${heard.length?det('st','Estatísticas',itemStats(heard,songs.length)):'<div class="card" style="margin-top:12px">Está na sua biblioteca, mas você ainda não ouviu.</div>'}`;
   ensureCover(album,albArt(plays[0])+' '+plays[0][3]);
 }
 function renderSong(m){
@@ -2350,8 +2346,9 @@ function renderSong(m){
   let ck=al?akn(pa):song;
   if(!al&&!S.covers[ck])ck=plays.map(p=>norm(p[1]+'|'+p[2])).find(k=>S.covers[k])||ck;
   const vers=group(plays,p=>p[2]);
-  const dur=durMap().get(song)||0;
-  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,name),name,'song',song,`<div class="mu">${artistLinks(p0[1])}${al?' · <button class="lk" data-alb="'+esc(ck)+'">'+esc(al)+'</button>':''}${dur?' · '+fmtTime(dur):''}</div><div class="mu pi">${playInfo('song',song)}</div>${vers.length>1?`<div class="mu">Versões: ${vers.map(o=>esc(o.p[2])+' ('+num(o.n)+'×)').join(' · ')}</div>`:''}`)}`;
+  const dur=durMap().get(song)||0,heard=plays.filter(p=>p[5]!=='l');
+  m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,name),name,'song',song,`<div class="mu">${artistLinks(p0[1])}${al?' · <button class="lk" data-alb="'+esc(ck)+'">'+esc(al)+'</button>':''}${dur&&!heard.length?' · '+fmtTime(dur):''}</div>${vers.length>1?`<div class="mu">Versões: ${vers.map(o=>esc(o.p[2])+' ('+num(o.n)+'×)').join(' · ')}</div>`:''}`)}
+  ${heard.length?det('st','Estatísticas',itemStats(heard,1,null,dur),true):'<div class="card" style="margin-top:12px">Está na sua biblioteca, mas você ainda não ouviu.</div>'}`;
   ensureCover(ck,al?albArt(pa)+' '+al:p0[1]+' '+name,al?'album':'song');
 }
 document.addEventListener('toggle',e=>{if(e.target.dataset?.sec)OPEN[e.target.dataset.sec]=e.target.open},true);
