@@ -608,7 +608,7 @@ input[type=search]+.vbar{margin-top:var(--g)}
 @media (min-width:601px){.grid.cards.t3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .t3 .cd{background:var(--card2)}
 
-/* Opções: escolher as capas do Início */
+/* Opções: escolher a capa do Início */
 .wp{padding:0 0 16px;container-type:inline-size}
 .wp>p{margin:0 0 12px}
 .wp input[type=search]{margin:0}
@@ -618,7 +618,7 @@ input[type=search]+.vbar{margin-top:var(--g)}
 .wgrid button{position:relative;display:block;padding:0;border:0;background:none;border-radius:var(--rc);scroll-snap-align:start;overflow:hidden}
 .wgrid .cv{width:100%;transition:opacity .16s}
 .wgrid.any button:not(.on) .cv{opacity:.35}
-.wgrid button.on::after{content:attr(data-n);position:absolute;right:6px;top:6px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#000c;color:#f2f2f2;font:700 12px/22px var(--disp);text-align:center}
+.wgrid button.on::after{content:'✓';position:absolute;right:6px;top:6px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#000c;color:#f2f2f2;font:700 12px/22px var(--disp);text-align:center}
 .wgrid button.on{box-shadow:none;outline:2px solid var(--tx);outline-offset:-2px}
 .wgrid button.on .cv{opacity:1}
 .wp>button{width:100%;height:var(--ctl);margin-top:8px;padding:0;border-color:transparent}
@@ -643,8 +643,18 @@ html.swiping #fold{opacity:0;visibility:hidden;transition:none}
 /* Opções cabe inteira na janela do Mac */
 .opt{padding:12px 0}
 .opx summary{min-height:48px}
-/* uma capa só no iPhone: não repete, some direto no preto */
-.wg.one{-webkit-mask-image:linear-gradient(#000 50%,#0000);mask-image:linear-gradient(#000 50%,#0000)}
+/* capa escolhida para o Início: uma só, inteira, sem cortar nem escurecer */
+.wall.one::before{z-index:0}
+.wall.one::after{z-index:1;background:linear-gradient(to top,#000 var(--sh),#0000 100%)}
+.wbg{position:absolute;inset:0;opacity:.5}
+.wbg>img{position:absolute;left:-15%;top:-15%;width:130%;height:130%;object-fit:cover;filter:blur(60px)}
+.wall.one>.cv{position:absolute;z-index:2;left:50%;top:calc(env(safe-area-inset-top) + 20px);transform:translateX(-50%);aspect-ratio:1;
+  width:min(100% - 40px,100dvh - var(--barh) - var(--barb) - 37px - var(--st) - 40px - env(safe-area-inset-top));border-radius:var(--r);box-shadow:0 16px 48px #000a}
+.wall.one{--st:289px}
+@media (min-width:601px){.wall.one{--st:206px}}
+/* mesmo espaço em cima e embaixo da capa */
+.wall.one{--a:calc(100dvh - var(--barh) - var(--barb) - 37px - var(--st) - env(safe-area-inset-top) + 7px);--s:min(100vw - 40px,var(--a) - 47px)}
+.wall.one>.cv{width:var(--s);top:calc(env(safe-area-inset-top) + (var(--a) - var(--s))/2)}
 </style>
 </head>
 <body>
@@ -1310,7 +1320,7 @@ function applyOpts(){const b=document.body.classList;b.toggle('nocv',!optOn('cap
 function renderOpts(m){
   const T=[['capas','Mostrar capas','Desligado: só nome, artista e plays.'],['fotos','Foto dos artistas','Desligado: só o nome.']];
   const row=(id,l,body,extra='',def=false)=>`<details class="opx" data-sec="${id}" ${(OPEN[id]??def)?'open':''}><summary>${l}${extra}</summary>${body}</details>`;
-  m.innerHTML=`<div class="ol">Visual</div><div class="opts">${T.map(([k,l,d])=>`<div class="opt"><div><div class="ot" id="ol-${k}">${l}</div><div class="mu">${d}</div></div><button type="button" role="switch" aria-checked="${optOn(k)}" aria-labelledby="ol-${k}" data-opt="${k}" class="sw${optOn(k)?' on':''}"><i></i></button></div>`).join('')}${optOn('capas')&&ALL.length?row('owal','Capas do Início',wallOpt(),`<span class="mu" id="walln">${wallLabel()}</span>`):''}</div>
+  m.innerHTML=`<div class="ol">Visual</div><div class="opts">${T.map(([k,l,d])=>`<div class="opt"><div><div class="ot" id="ol-${k}">${l}</div><div class="mu">${d}</div></div><button type="button" role="switch" aria-checked="${optOn(k)}" aria-labelledby="ol-${k}" data-opt="${k}" class="sw${optOn(k)?' on':''}"><i></i></button></div>`).join('')}${optOn('capas')&&ALL.length?row('owal','Capa do Início',wallOpt(),`<span class="mu" id="walln">${wallLabel()}</span>`):''}</div>
   <div class="ol">Ordem</div><div class="opts"><div class="opt"><span class="ot">Ordenar por</span>${sortSel()}</div></div>
   <div class="ol">Dados e conta</div><div class="opts">${row('oimp','Importar histórico',importHTML(),'',!ALL.length)}${row('obak','Backup',backupHTML())}${row('osyn','Sincronizar','<div class="card" id="syncbox"></div>','<span class="mu" id="synct"></span>')}</div>`;
   updSyncBox();
@@ -1800,45 +1810,45 @@ document.addEventListener('click',e=>{
 });
 // entrada suave ao abrir uma página
 function enter(){if(!calm.matches)$('#view').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}
-// capas do Início escolhidas nas Opções: fica em cfg, então sincroniza entre os aparelhos
-const wallPick=()=>{const w=S.cfg.wall;return Array.isArray(w)?w.filter(k=>okImg(S.covers[k])):[]};
+// capa do Início escolhida nas Opções: fica em cfg, então sincroniza entre os aparelhos
+const wallPick=()=>{const w=S.cfg.wall;return Array.isArray(w)?w.filter(k=>okImg(S.covers[k])).slice(-1):[]}; // uma capa só (a última tocada)
 let wallQ='';
-const wallLabel=()=>{const n=wallPick().length;return n?`${num(n)} ${n>1?'escolhidas':'escolhida'}`:'automático'};
+const wallLabel=()=>wallPick().length?'escolhida':'automático';
 function wallGrid(){
   const q=norm(wallQ),pk=wallPick(),all=group(ALLX,albKey).filter(o=>okImg(S.covers[o.k])),by=new Map(all.map(o=>[o.k,o]));
-  // as já escolhidas aparecem primeiro
+  // a escolhida aparece primeiro
   const l=[...pk.map(k=>by.get(k)).filter(Boolean),...all.filter(o=>!pk.includes(o.k))].filter(o=>o.k.includes(q)).slice(0,160);
   return l.length?`<div class="wgrid${pk.length?' any':''}">${l.map(o=>{const i=pk.indexOf(o.k),n=esc(o.p[3]+', de '+albArt(o.p));
-    return `<button type="button" data-wk="${esc(o.k)}" data-n="${i+1}" class="${i<0?'':'on'}" aria-pressed="${i>=0}" aria-label="${n}" title="${n}">${cover(o.k,o.p[3])}</button>`}).join('')}</div>`:'<p class="mu">Nenhuma capa encontrada.</p>';
+    return `<button type="button" data-wk="${esc(o.k)}" class="${i<0?'':'on'}" aria-pressed="${i>=0}" aria-label="${n}" title="${n}">${cover(o.k,o.p[3])}</button>`}).join('')}</div>`:'<p class="mu">Nenhuma capa encontrada.</p>';
 }
-const wallOpt=()=>`<div class="wp"><p class="mu">Toque nas capas que você quer ver. Só elas aparecem no Início: uma sozinha fica bem grande, e várias se repetem até encher a tela.</p>
+const wallOpt=()=>`<div class="wp"><p class="mu">Toque na capa que você quer ver no Início. Só ela aparece. Para trocar, é só tocar em outra.</p>
   <input type="search" id="wq" placeholder="Buscar álbum ou artista" aria-label="Buscar capa" value="${esc(wallQ)}"><div class="wbox">${wallGrid()}</div>
   <button type="button" data-wauto ${wallPick().length?'':'disabled'}>Voltar ao automático</button></div>`;
 // atualiza números e rótulos sem redesenhar a lista (ela não pula de lugar ao tocar)
 function wallSync(){
   const pk=wallPick();$('.wgrid')?.classList.toggle('any',pk.length>0);
-  document.querySelectorAll('[data-wk]').forEach(b=>{const i=pk.indexOf(b.dataset.wk);b.dataset.n=i+1;b.classList.toggle('on',i>=0);b.setAttribute('aria-pressed',i>=0)});
+  document.querySelectorAll('[data-wk]').forEach(b=>{const i=pk.indexOf(b.dataset.wk);b.classList.toggle('on',i>=0);b.setAttribute('aria-pressed',i>=0)});
   const t=$('#walln');if(t)t.textContent=wallLabel();const a=$('[data-wauto]');if(a)a.disabled=!pk.length;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-wk]'),a=e.target.closest('[data-wauto]');if(!a&&!b)return;
   const pk=wallPick(),k=b?.dataset.wk;
-  S.cfg.wall=a?[]:pk.includes(k)?pk.filter(x=>x!==k):[...pk,k];save('cfg');wallSync();
+  S.cfg.wall=a||pk.includes(k)?[]:[k];save('cfg');wallSync();
 });
 document.addEventListener('input',e=>{if(e.target.id==='wq'){wallQ=e.target.value;const w=$('.wbox');w.innerHTML=wallGrid();w.scrollTop=0}});
-// Início: parede só com as capas escolhidas ou, no automático, com os discos mais ouvidos (só enfeite; some se as capas estiverem desligadas)
+// Início: só a capa escolhida ou, no automático, a parede com os discos mais ouvidos (só enfeite; some se as capas estiverem desligadas)
 function wallHTML(){
   if(!optOn('capas'))return '';
-  const cel=innerWidth<=600,pk=wallPick(),n=pk.length,W=innerWidth,H=innerHeight;
-  // com capas escolhidas, só elas aparecem, todas do mesmo tamanho e se repetindo até encher; quanto menos capas, maiores
-  const c=!n||n>11?(cel?4:Math.max(6,Math.round(W/124))):cel?(n<2?1:n<5?2:3):Math.max(2,Math.round(W/(H*.62)))*(n<2?1:2);
-  const rows=c<2?1:Math.ceil(H*.8/(W/c)),l=n?pk:group(ALL,albKey).filter(o=>okImg(S.covers[o.k])).slice(0,c*rows).map(o=>o.k);
-  if(!n&&l.length<12)return '';
-  // cada fileira começa numa capa diferente, para a mesma não formar coluna. No automático, o disco mais ouvido ocupa quatro quadradinhos
-  const step=n>1&&c%n===0?1:0,big=W/c*(devicePixelRatio||1)>620,url=(k,x2)=>S.covers[k].replace('600x600',x2?'600x600':W/c<=150?'300x300':big?'1000x1000':'600x600');
-  return `<div class="wall" aria-hidden="true" data-w="${W}"><div class="wg${c<2?' one':''}" style="--c:${c}">${Array.from({length:c*rows-(n?0:3)},(_,i)=>{
-    const x2=!n&&!i,k=l[(i+(n?step*Math.floor(i/c):0))%l.length];
-    return `<div class="cv has${x2?' x2':''}" data-cv="${esc(k)}">${imgTag(url(k,x2)).replace('loading="lazy" ','')}</div>`}).join('')}</div></div>`;
+  const W=innerWidth,pk=wallPick()[0];
+  // capa escolhida: só ela, uma vez, inteira. Atrás fica a cor dela, bem desfocada
+  if(pk){const u=S.covers[pk],im=x=>imgTag(x).replace('loading="lazy" ','');
+    return `<div class="wall one" aria-hidden="true" data-w="${W}"><div class="wbg">${im(u)}</div><div class="cv has" data-cv="${esc(pk)}">${im(u.replace('600x600','1000x1000'))}</div></div>`}
+  const c=W<=600?4:Math.max(6,Math.round(W/124)),rows=Math.ceil(innerHeight*.8/(W/c)),need=c*rows;
+  const l=group(ALL,albKey).filter(o=>okImg(S.covers[o.k])).slice(0,need).map(o=>o.k);
+  if(l.length<12)return '';
+  // automático: o disco mais ouvido ocupa quatro quadradinhos
+  return `<div class="wall" aria-hidden="true" data-w="${W}"><div class="wg" style="--c:${c}">${Array.from({length:need-3},(_,i)=>{const k=l[i%l.length];
+    return `<div class="cv has${i?'':' x2'}" data-cv="${esc(k)}">${imgTag(i?S.covers[k].replace('600x600','300x300'):S.covers[k]).replace('loading="lazy" ','')}</div>`}).join('')}</div></div>`;
 }
 addEventListener('resize',()=>{const w=$('#main>.wall');if(w&&+w.dataset.w!==innerWidth&&!sw)w.outerHTML=wallHTML()});
 // busca a capa no catálogo da Apple se ainda não temos, e atualiza a foto na tela
