@@ -168,7 +168,7 @@ details[open]>summary::after{transform:translateY(3px) rotate(-135deg)}
 @keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
 #pop button.ls{color:var(--tx)}
 /* resultados compridos ficam numa janelinha que rola por dentro, em vez de esticar a página */
-.sb{background:var(--card);border-radius:10px;padding:0 14px;max-height:470px;scroll-snap-type:y mandatory;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:10px}
+.sb{background:var(--card);border-radius:10px;padding:0 14px;max-height:470px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:10px}
 .sb>.row:last-child,.sb>form.row:last-child{border-bottom:0}
 .sb .grid{padding:10px 0}
 input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14px}
@@ -183,7 +183,6 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 /* quando falta espaço, o artista encolhe primeiro e o nome da música aparece inteiro */
 .r2>span:first-child>.mu,.sb .row>span:first-child>.mu{flex-shrink:50!important}
 .r2>span:first-child>.lk,.sb .row>span:first-child>.lk{display:block}
-.sb .row,.sb .grid>*,.r2{scroll-snap-align:start}
 .sb>p:last-child{margin:10px 0}
 /* quadro dos mais ouvidos no Início */
 .mo{padding:10px}
@@ -398,11 +397,11 @@ header:has(.top:empty){padding-top:env(safe-area-inset-top)}
 :root{--barh:40px;--barb:max(10px,calc(env(safe-area-inset-bottom) - 10px))}
 #bar{position:fixed;z-index:9;left:0;right:0;bottom:var(--barb);display:flex;justify-content:center;gap:6px;pointer-events:none;
   padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
-/* o conteúdo vai sumindo no preto antes de chegar na barra, em vez de aparecer cortado atrás dela */
-#bar::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:-18px;bottom:calc(0px - var(--barb));background:linear-gradient(#0000,#000 20px)}
+/* o conteúdo passa por trás da barra; só escurece um pouco embaixo dela, sem tampar nada */
+#bar::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:0;bottom:calc(0px - var(--barb));background:linear-gradient(#0000,#000c)}
 #bar .bp{pointer-events:auto;height:var(--barh);border-radius:999px;border:1px solid #ffffff1a;background:#161616b8;
   -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 4px 16px #0008;padding:3px}
-#bar .bm{flex:0 1 376px;min-width:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+#bar .bm{flex:0 1 376px;min-width:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
 #bar .bs{flex:none;width:var(--barh)}
 #bar button{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:0;background:none;color:#8a8a8a;transition:background .18s,color .18s}
 #bar button.on{background:#ffffff24;color:#dedede}
@@ -552,7 +551,7 @@ main:has(>.vbar)>input[type=search]{margin:0}
 #bar{gap:var(--g)}
 #bar .bp{position:relative;padding:4px;border-color:transparent;background:#1a1a1ae0}
 #bar .bm{flex:0 1 440px}
-#bar .bm::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/7);border-radius:999px;background:#ffffff24;
+#bar .bm::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/8);border-radius:999px;background:#ffffff24;
   transform:translateX(calc(var(--i,0)*100%));transition:transform .34s cubic-bezier(.3,1.25,.4,1),opacity .2s}
 #bar .bm.no::before{opacity:0}
 #bar .bm button.on{background:none}
@@ -599,18 +598,14 @@ input[type=search]+.vbar{margin-top:var(--g)}
 .alb .tl{padding-right:16px}
 /* assinatura do rodapé: sempre na mesma altura */
 .end{padding-top:16px;padding-bottom:calc(var(--barh) + var(--barb) + 28px)}
-/* primeira tela sempre inteira: enquanto não rola, o que ficaria cortado pela barra fica escondido */
-#fold{position:fixed;z-index:8;left:0;right:0;top:var(--y);bottom:0;background:#000;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
-#fold.on{opacity:1;visibility:visible}
-html.swiping #fold{opacity:0;visibility:hidden;transition:none}
-/* cantos de baixo do cartão que continua */
-#fold.card2::before{content:'';position:absolute;top:-12px;left:var(--l);width:var(--w);height:12px;
-  background:radial-gradient(circle at 12px 0,#0000 11.5px,#000 12px) left/12px 12px no-repeat,radial-gradient(circle at 0 0,#0000 11.5px,#000 12px) right/12px 12px no-repeat}
 #main>.ol:first-child{margin-top:8px}
 /* Opções cabe inteira na janela do Mac */
 .opt{padding:12px 0}
 .opx summary{min-height:48px}
 main>.sx:first-child{margin-top:0}
+/* lista que vai até o fim da tela e rola por trás da barra; o respiro no fim deixa o último item livre */
+.sb.fill{padding-bottom:calc(var(--barh) + var(--barb) + 20px)}
+main:has(.sb.fill:not([hidden])){padding-bottom:0}
 </style>
 </head>
 <body>
@@ -1200,7 +1195,7 @@ function rebuild(){
   // artista do álbum (para coletâneas e participações não dividirem o álbum em vários)
   AA=new Map();for(const p of LIB)if(p[3]&&p[6])AA.set(norm(p[1]+'|'+p[3]),p[6]);
   // abas mostram tudo: o que você ouviu (mesmo que tenha apagado da biblioteca) + tudo da biblioteca
-  ALLX=ALL.concat(LIB);
+  ALLX=ALL.concat(LIB);mergeAlbums();
   CVID=new Map();
   const seen=new Set(),hasTid=Object.keys(S.tid).length>0;
   if(hasTid)for(const p of ALLX){
@@ -1226,8 +1221,331 @@ function group(plays,keyFn){
   if(whole){if(!c)GC.set(whole,c=new Map());c.set(ck,out)}
   return out;
 }
-const albArt=p=>p[6]||AA.get(norm(p[1]+'|'+p[3]))||p[1];
-const albKey=p=>p[3]?albArt(p)+'|'+p[3]:'';
+const albArt0=p=>p[6]||AA.get(norm(p[1]+'|'+p[3]))||p[1];
+const albArt=p=>{const a=albArt0(p);return CAN.size&&CAN.get(norm(a+'|'+p[3]))?.a||a};
+const albKey=p=>{if(!p[3])return '';const a=albArt0(p),c=CAN.size&&CAN.get(norm(a+'|'+p[3]));return c?c.a+'|'+c.t:a+'|'+p[3]};
+// o mesmo disco vinha repetido quando cada faixa tem um convidado ("Fred again.. & Fulano", "Fred again.. & Beltrano").
+// mesmo nome + um artista em comum = um disco só. Mesmo nome + mesma capa também (coletâneas e trilhas).
+// CAN: chave antiga → {a: artista do disco, t: nome do disco}
+let CAN=new Map();
+const albName=t=>norm(String(t).normalize('NFKC').replace(/[\u2018\u2019\u00b4`]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\s+/g,' '));
+function mergeAlbums(){
+  CAN=new Map();const names=new Map(),seen=new Map();
+  for(const p of ALLX){if(!p[3])continue;
+    const m=sub(sub(seen,p[1]),p[3]),x=p[6]||'';let v=m.get(x);
+    if(!v){const a=albArt0(p),k=norm(a+'|'+p[3]),g=sub(names,albName(p[3]));v=g.get(k);if(!v)g.set(k,v={k,a,t:p[3],n:0});m.set(x,v)}
+    v.n++}
+  for(const g of names.values()){
+    if(g.size<2)continue;
+    let left=[...g.values()].sort((a,b)=>b.n-a.n);const sets=[];
+    for(const v of left){v.ar=splitArtists(v.a);v.c=okImg(S.covers[v.k])?S.covers[v.k]:''}
+    for(;;){ // o artista que aparece em mais versões do disco junta todas elas
+      const cnt=new Map();for(const v of left)for(const a of v.ar){const o=cnt.get(a.k)||{k:a.k,name:a.n,c:0};o.c++;cnt.set(a.k,o)}
+      const hub=[...cnt.values()].sort((a,b)=>b.c-a.c)[0];if(!hub||hub.c<2)break;
+      const vs=left.filter(v=>v.ar.some(a=>a.k===hub.k));left=left.filter(v=>!vs.includes(v));
+      // disco de dupla: se os dois estão em todas as faixas, o disco continua sendo dos dois
+      const both=vs[0].ar.filter(a=>vs.every(v=>v.ar.some(b=>b.k===a.k))),exact=vs.find(v=>v.ar.length===both.length&&both.every(a=>v.ar.some(b=>b.k===a.k)));
+      sets.push({a:exact?exact.a:hub.name,vs})}
+    for(const v of left){if(!v.c)continue;
+      const q=sets.find(x=>x.vs.some(w=>w.c===v.c));
+      if(q)q.vs.push(v);else sets.push({a:'',vs:[v]})}
+    for(const q of sets){if(q.vs.length<2)continue;
+      const c={a:q.a||'V\u00e1rios artistas',t:[...q.vs].sort((x,y)=>y.n-x.n)[0].t},nk=norm(c.a+'|'+c.t);
+      for(const v of q.vs){CAN.set(v.k,c);
+        // capa, gênero e número de faixas que já eram conhecidos continuam valendo
+        for(const st of ['covers','cvx','genre','alt'])if(S[st][nk]===undefined&&S[st][v.k]!==undefined&&S[st][v.k]!=='none')S[st][nk]=S[st][v.k]}
+      if(!CAN.has(nk))CAN.set(nk,c)}
+  }
+}
+
+/* ===================== MOSAICO DO INÍCIO =====================
+   Abre num globo girando devagar; cada quadradinho é um álbum. Aproximando com 2 dedos, os mesmos quadradinhos
+   crescem e o mar vai acendendo, até virar a parede de álbuns: um zoom só, sem troca de tela.
+   Parede ampliada: 1 dedo rola; 1 toque numa figura abre o cartão do álbum; tocar no cartão abre a página dele.
+   2 toques voltam ao globo. Bordas arredondadas como a tela do iPhone.
+   Uso: mosaico.show(totalDeAlbuns, [['Tempo','1A 4M'],['Plays','10'],...]) e mosaico.hide() */
+const mosaico=(()=>{
+  const css=`
+  #mz,#mzg,#mzn{display:none;position:fixed;left:0;right:0}
+  body.mzv #mz,body.mzv #mzg,body.mzv #mzn{display:block}
+  #mz{top:0;width:100%;height:100%;height:100lvh;z-index:1;touch-action:none;background:#000;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #mzg{bottom:0;height:calc(var(--barh) + var(--barb) + 106px);z-index:2;pointer-events:none;background:linear-gradient(#0000,#000000f7 46%)}
+  body.mzv #mzn{display:flex}
+  #mzn{justify-content:space-between;z-index:8;pointer-events:none;margin:auto;padding:0 14px;max-width:440px;width:calc(100% - 40px);
+    bottom:calc(var(--barh) + var(--barb) + 9px);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;white-space:nowrap}
+  #mzn span{display:block;font-size:9px;line-height:1.3;color:#7d7d7d;text-transform:uppercase}
+  #mzn b{display:block;font-size:15px;line-height:1.3;font-weight:700;color:#e6e6e6}
+  body.mz header,body.mz .end{display:none!important}
+  /* a parede vai até o alto da tela (sem a faixa preta do relógio) e a sombra da barra não apaga os números */
+  body.mz::before,body.mz #bar::before{display:none}
+  /* avisos ficam acima dos números */
+  body.mz #msg:not(:empty){bottom:calc(var(--barh) + var(--barb) + 56px);width:max-content}
+  /* cartão do álbum: abre em volta da figura tocada */
+  #pv{position:fixed;inset:0;z-index:7;display:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #pv.on{display:block}
+  #pvd{position:absolute;inset:0;background:#000}
+  #pvc{position:absolute;left:0;top:0;width:168px;min-height:172px;padding:94px 16px 16px;text-align:center;cursor:pointer;will-change:transform,clip-path}
+  #pvb{position:absolute;inset:0;background:#171717}
+  #pvf{position:absolute;left:53px;top:16px;width:62px;height:62px;border-radius:2px}
+  #pvt{position:relative}
+  #pvt p{margin:0;font-size:12px;line-height:16px;color:#8a8a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pvt .n{font-size:15px;line-height:20px;font-weight:600;color:#e2e2e2;letter-spacing:-.1px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+  #pvt .a{color:#a6a6a6}#pvt .s{margin-top:14px}
+  html.swiping #mz,html.swiping #mzg,html.swiping #mzn{will-change:transform}`;
+  document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
+  const cv=document.createElement('canvas');cv.id='mz';cv.setAttribute('aria-hidden','true');
+  const shade=document.createElement('div');shade.id='mzg';
+  const nums=document.createElement('div');nums.id='mzn';
+  const pv=document.createElement('div');pv.id='pv';
+  pv.innerHTML='<div id="pvd"></div><div id="pvc" role="button" tabindex="0"><div id="pvb"></div><canvas id="pvf"></canvas><div id="pvt"></div></div>';
+  document.body.append(cv,shade,nums,pv);
+  const pvd=pv.firstChild,pvc=pv.lastChild,pvb=pvc.children[0],pvf=pvc.children[1],pvt=pvc.children[2];
+  const gl=cv.getContext('webgl',{antialias:false,alpha:false});
+
+  const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FS=`
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+  precision highp float;
+  #else
+  precision mediump float;
+  #endif
+  uniform vec2 res,view,cam,finger;uniform float dpr,zoom,cell,cols,count,amp,time,deep,lon0,sub;
+  uniform sampler2D land;
+  float hash(vec2 p,float k){vec3 q=fract(vec3(p.xyx)*(.1031+k*.0137));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+  float tile(vec2 id,vec2 l,float size){
+    float aa=1./(size*dpr*.8);
+    vec2 q=(l-.1)/.8,c=q-.5;
+    float box=max(abs(c.x),abs(c.y))-.5;
+    float kind=floor(hash(id,1.)*8.),inv=step(.5,hash(id,2.));
+    float hi=(255.-40.*floor(hash(id,3.)*3.))/255.,lo=(45.+27.*floor(hash(id,4.)*3.))/255.;
+    float bg=mix(lo,hi,inv),fg=mix(hi,0.,inv),f=1.,r=length(c);
+    if(kind<1.) f=r-.333;
+    else if(kind<2.) f=(1.-q.x-q.y)*.707;
+    else if(kind<3.) f=min(min(abs(r-.408)-.032,abs(r-.272)-.032),abs(r-.135)-.032);
+    else if(kind<4.) f=length(q-vec2(0.,1.))-1.;
+    else if(kind<5.) f=max(abs(c.x),abs(c.y))-.245;
+    else if(kind<6.) f=abs(mod(q.y-.108,.235)-.049)-.049;
+    else if(kind<7.) f=(abs(c.x)+abs(c.y)-.363)*.707;
+    else {f=r-.382;if(c.x>0.)fg=(bg+fg)*.5;}
+    return mix(bg,fg,clamp(.5-f/aa,0.,1.))*clamp(.5-box/aa,0.,1.);
+  }
+  float toneOf(vec2 id){return (.45+.55*hash(id,5.))*(.86+.14*sin(time*1.7+6.28*hash(id,6.)+id.y*.09));}
+  float wall(vec2 p,float slope){
+    vec2 g=(cam+(p-view*.5)/zoom)/cell,id=floor(g);
+    if(id.x<0.||id.x>=cols||id.y<0.||id.y*cols+id.x>=count)return 0.;
+    float size=cell*zoom/slope,tone=toneOf(id);
+    float vis=clamp((log2(size*2.)-3.)/3.,0.,1.);vis=vis*vis*(3.-2.*vis);
+    return tile(id,fract(g),size)*mix(tone*.42,.55+.45*tone,vis);
+  }
+  /* o globo é a própria parede de álbuns vista de longe: o mesmo quadradinho cresce do começo ao fim do zoom.
+     a terra é olhada no centro de cada um; o mar vai acendendo aos poucos, cada álbum na sua hora */
+  float scene(vec2 p,float slope){
+    float c=cell/sub,w=smoothstep(.45,2.55,deep);
+    vec2 wp=cam+(p-view*.5)/zoom,id=floor(wp/c),mid=((id+.5)*c-cam)*zoom+view*.5;
+    vec2 ctr=(vec2(view.x*.5,view.y*.5-56.)-cam)*zoom+view*.5;
+    float R=165.*min(view.x/390.,view.y/700.)*exp(deep);
+    vec2 v=vec2(mid.x-ctr.x,ctr.y-mid.y)/R;
+    float rr=dot(v,v),inside=step(rr,1.),z=sqrt(max(0.,1.-rr)),la0=radians(-8.);
+    float lat=asin(clamp(z*sin(la0)+v.y*cos(la0),-1.,1.));
+    float lon=radians(lon0)+atan(v.x,z*cos(la0)-v.y*sin(la0));
+    float on=inside*step(.5,texture2D(land,vec2(fract(lon/6.2831853+.5),.5-lat/3.14159265)).r);
+    float shade=mix(.35+.65*z,1.,w),tone=toneOf(id);
+    float gain=mix(.085*inside,.3+.45*tone,on)*shade,base=mix(5./255.*inside,26./255.*shade,on);
+    float f=smoothstep(0.,1.,w*1.9-.9*hash(id,7.));
+    float globe=tile(id,fract(wp/c),c*zoom/slope);
+    if(sub>1.)return mix(globe*gain+base,wall(p,slope),f);
+    float size=cell*zoom/slope,vis=clamp((log2(size*2.)-3.)/3.,0.,1.);vis=vis*vis*(3.-2.*vis);
+    float has=(id.x<0.||id.x>=cols||id.y<0.||id.y*cols+id.x>=count)?0.:1.;
+    return globe*mix(gain,has*mix(tone*.42,.55+.45*tone,vis),f)+base*(1.-f);
+  }
+  void main(){
+    vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/dpr;
+    /* bordas arredondadas, como a tela do iPhone */
+    vec2 e=abs(p-view*.5)-(view*.5-57.);
+    float edge=1.-smoothstep(-6.,4.,length(max(e,0.))+min(max(e.x,e.y),0.)-52.);
+    float slope=1.;
+    vec2 d=p-finger;float u=length(d)/70.;
+    if(amp>0.&&u<1.){float k=1.-1./(1.+.55*amp),w=1.-u*u;p=finger+d*(1.-k*w*w);slope=1.-k*w*(1.-5.*u*u);}
+    float col;
+    col=deep<2.6?scene(p,slope):wall(p,slope);
+    gl_FragColor=vec4(vec3(col*edge),1.);
+  }`;
+  const LAND='data:image/png;base64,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';
+  let U={};
+  function setup(){
+    const pr=gl.createProgram();
+    for(const [t,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));gl.attachShader(pr,s)}
+    gl.linkProgram(pr);gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    for(const n of ['res','view','cam','finger','dpr','zoom','cell','cols','count','amp','time','deep','lon0','sub','land'])U[n]=gl.getUniformLocation(pr,n);
+    // mapa da terra (branco = terra), embutido aqui: não baixa nada
+    const tx=gl.createTexture(),put=src=>{gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
+    const im=new Image();im.onload=()=>put(im);im.src=LAND;
+  }
+  if(gl){setup();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',setup)}
+
+  let on=false,count=1,W=1,H=1,dpr=1,cell=4,cols=1,z=1,cx=0,cy=0,vx=0,vy=0,amp=0,target=0,deep=0,spin=-70,home=false,fx=0,fy=0,raf=0,last=0;
+  // deep é o zoom inteiro, do globo (0) até a figura grande (far()). A parede e o globo crescem juntos;
+  // com poucos álbuns as figuras já são grandes, então a parede cresce menos que o globo
+  const wallZ=()=>Math.log(Math.max(1,78/cell)),far=()=>Math.max(2.6,wallZ());
+  function clamp(){
+    const rows=Math.ceil(count/cols),gw=cols*cell,gh=Math.max(H,rows*cell);
+    deep=Math.min(far(),Math.max(0,deep));z=Math.exp(deep*wallZ()/far());
+    cx=Math.min(gw-W/2/z,Math.max(W/2/z,cx));cy=Math.min(gh-H/2/z,Math.max(H/2/z,cy));
+  }
+  function layout(){
+    W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;dpr=Math.min(3,devicePixelRatio||1);
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    cols=Math.max(1,Math.ceil(Math.sqrt(count*W/H)));cell=W/cols;clamp();
+  }
+  function draw(t){
+    raf=on?requestAnimationFrame(draw):0;
+    if(!gl||document.hidden||$('#lock'))return; // atrás da tela de código não desenha: poupa bateria
+    const moving=Math.abs(amp-target)>.005||Math.abs(vx)+Math.abs(vy)>.02||pts.size||home||C?.go||vd;
+    if(!moving&&t-last<(deep<2.6?33:50))return; // parado: menos quadros, poupa bateria
+    const dt=Math.min(50,t-last||16);last=t;
+    if(deep<.3&&!matchMedia('(prefers-reduced-motion:reduce)').matches)spin=(spin+dt*.003*(1-deep/.3))%360; // vai parando de girar conforme aproxima
+    // soltou os dedos: o zoom continua um pouquinho e vai freando
+    if(vd&&pts.size<2){zoomAt(zx,zy,Math.exp(vd*dt),1);vd*=Math.exp(-dt/170);if(Math.abs(vd)<.00004||deep<=0||deep>=far())vd=0}
+    if(home){deep-=dt*.0052*Math.min(1,(deep+.03)/.9)*Math.min(1,(ho+=dt)/260);if(deep<.004){deep=0;home=false}clamp()}
+    amp+=(target-amp)*Math.min(1,dt/120);if(amp<.005&&!target)amp=0;
+    if(!pts.size&&(vx||vy)){cx+=vx*dt;cy+=vy*dt;const k=Math.exp(-dt/260);vx*=k;vy*=k;if(Math.abs(vx)+Math.abs(vy)<.02)vx=vy=0;clamp()}
+    card(t);
+    gl.viewport(0,0,cv.width,cv.height);
+    gl.uniform2f(U.res,cv.width,cv.height);gl.uniform2f(U.view,W,H);gl.uniform2f(U.cam,cx,cy);gl.uniform2f(U.finger,fx,fy);
+    gl.uniform1f(U.dpr,dpr);gl.uniform1f(U.zoom,z);gl.uniform1f(U.cell,cell);gl.uniform1f(U.cols,cols);gl.uniform1f(U.count,count);
+    gl.uniform1f(U.amp,amp);
+    gl.uniform1f(U.deep,deep);gl.uniform1f(U.lon0,spin);
+    gl.uniform1f(U.sub,cell<6?1:Math.pow(2,Math.ceil(Math.log2(cell/(4.6*Math.min(W/390,H/700)))))); // poucos álbuns ou tela grande: quadradinhos mais finos no globo
+    gl.uniform1i(U.land,0);gl.uniform1f(U.time,(t/1000)%3600);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  /* ---------- cartão do álbum ---------- */
+  let C=null,tapTm; // C: cartão aberto {de, para, câmera, p de 0 a 1}
+  // qual figura está neste ponto da tela (só com a parede ampliada o bastante para o dedo acertar)
+  function hit(x,y){
+    const s=cell*z;if(deep<2.1||s<26)return null;
+    const gx=Math.floor((cx+(x-W/2)/z)/cell),gy=Math.floor((cy+(y-H/2)/z)/cell),i=gy*cols+gx;
+    if(gx<0||gx>=cols||gy<0||i>=count)return null;
+    return {i,x:((gx+.5)*cell-cx)*z+W/2,y:((gy+.5)*cell-cy)*z+H/2,s:s*.8,wx:(gx+.5)*cell,wy:(gy+.5)*cell};
+  }
+  // copia a figura exatamente como está na parede
+  function figure(h){
+    const Z=77.5/cell;gl.viewport(0,0,cv.width,cv.height);
+    gl.uniform2f(U.cam,h.wx,h.wy);gl.uniform1f(U.zoom,Z);gl.uniform1f(U.amp,0);gl.uniform1f(U.deep,9);gl.drawArrays(gl.TRIANGLES,0,3);
+    pvf.width=pvf.height=Math.round(62*dpr);
+    pvf.getContext('2d').drawImage(cv,Math.round((W/2-31)*dpr),Math.round((H/2-31)*dpr),pvf.width,pvf.height,0,0,pvf.width,pvf.height);last=0;
+  }
+  function open(h,html,label){
+    pvt.innerHTML=html;pvc.setAttribute('aria-label',label);pv.classList.add('on');figure(h);
+    const ch=pvc.offsetHeight,floor=nums.getBoundingClientRect().top-12,lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+    // se o cartão não cabe em volta da figura, a parede desliza só o necessário
+    const x=lim(h.x,96,W-96),y=lim(h.y,64+47,floor-ch+47);
+    vx=vy=0;target=0;C={h,x0:h.x,y0:h.y,x,y,cx,cy,ch,p:0,to:1,go:1,t:0,done:null};place(0);
+  }
+  function close(done){if(!C||C.to===0)return;C.to=0;C.go=1;C.t=0;C.done=done||null}
+  function card(t){
+    if(!C?.go)return;
+    if(!C.t){C.t=t;C.from=C.p}
+    const k=Math.min(1,(t-C.t)/(C.to?360:230));C.p=C.from+(C.to-C.from)*k;place(C.p);
+    if(k===1){C.go=0;if(!C.to){const d=C.done;cx=C.cx;cy=C.cy;C=null;pv.classList.remove('on');nums.style.opacity='';d?.()}}
+  }
+  function place(p){
+    const e=1-Math.pow(1-p,3),x=C.x0+(C.x-C.x0)*e,y=C.y0+(C.y-C.y0)*e,q=1-e;
+    cx=C.cx-(x-C.x0)/z;cy=C.cy-(y-C.y0)/z; // a parede acompanha a figura
+    pvd.style.opacity=.8*e;nums.style.opacity=1-.6*e;
+    pvc.style.transform=`translate(${x-84}px,${y-47}px)`;
+    pvc.style.clipPath=`inset(${16*q}px ${53*q}px ${(C.ch-78)*q}px ${53*q}px round ${2+14*e}px)`;
+    pvb.style.opacity=Math.min(1,p*6);
+    pvf.style.transform=`scale(${(C.h.s+(62-C.h.s)*e)/62})`;
+    const w=Math.max(0,Math.min(1,(p-.3)/.5));pvt.style.opacity=w;pvt.style.transform=`translateY(${6*(1-w)}px)`;
+  }
+  function wipe(){if(!C)return;cx=C.cx;cy=C.cy;C=null;pv.classList.remove('on');nums.style.opacity=''}
+  pv.addEventListener('click',e=>{e.stopPropagation();if(pvc.contains(e.target))api.onOpen?.(C?.h.i);else close()});
+  addEventListener('keydown',e=>{if(!C)return;if(e.key==='Escape')close();if(e.key==='Enter')api.onOpen?.(C.h.i)});
+  /* ---------- dedos ---------- */
+  const pts=new Map();let gap=0,mid=null,moved=0,lastTap=0,lastMove=0;
+  const two=()=>{const [a,b]=[...pts.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+  let vd=0,zx=0,zy=0,ho=0; // velocidade do zoom e onde os dedos estavam
+  function zoomAt(x,y,f,keep){ // o ponto embaixo dos dedos fica parado, no globo e na parede
+    if(!keep)vd=0;
+    const wx=cx+(x-W/2)/z,wy=cy+(y-H/2)/z;home=false;deep+=Math.log(f||1);clamp();
+    if(z>1){cx=wx-(x-W/2)/z;cy=wy-(y-H/2)/z}clamp();
+  }
+  cv.addEventListener('pointerdown',e=>{
+    try{cv.setPointerCapture(e.pointerId)}catch(x){}
+    clearTimeout(tapTm);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});vx=vy=0;home=false;vd=0;
+    if(pts.size===1){moved=0;if(deep<.05){fx=e.clientX;fy=e.clientY;target=1}}
+    else if(pts.size===2){target=0;mid=two();gap=mid.d;moved=99}
+  });
+  cv.addEventListener('pointermove',e=>{
+    const p=pts.get(e.pointerId);if(!p)return;
+    const dx=e.clientX-p.x,dy=e.clientY-p.y,dt=Math.max(8,e.timeStamp-lastMove);lastMove=e.timeStamp;
+    p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+    if(pts.size>=2){const m=two();cx-=(m.x-mid.x)/z;cy-=(m.y-mid.y)/z;const f=m.d/(gap||m.d),v0=vd;zoomAt(m.x,m.y,f);vd=v0*.6+Math.log(f)/dt*.4*(pts.size>1?2:1);zx=m.x;zy=m.y;mid=m;gap=m.d}
+    else if(deep<.05){fx=p.x;fy=p.y}
+    else{cx-=dx/z;cy-=dy/z;vx=-dx/z/dt;vy=-dy/z/dt;clamp()}
+  });
+  const up=e=>{
+    if(!pts.delete(e.pointerId))return;
+    if(pts.size>1){mid=two();gap=mid.d} // tirou o 3º dedo: segue daqui, sem pulo
+    if(!pts.size){target=0;
+      if(e.timeStamp-lastMove>80)vx=vy=vd=0;
+      if(moved<8){if(e.timeStamp-lastTap<300){vx=vy=0;home=true;ho=0;vd=0}
+        else if(e.type==='pointerup'){const x=e.clientX,y=e.clientY;tapTm=setTimeout(()=>{const h=on&&!pts.size&&!C&&hit(x,y);if(h)api.onTap?.(h)},280)} // espera para saber se vem o 2º toque
+        lastTap=e.timeStamp}}
+  };
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY/300))},{passive:false});
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  addEventListener('resize',()=>{if(on){wipe();layout();fit()}});
+
+  // números compridos em tela estreita: a letra encolhe só o necessário para nada encostar nem sair da tela
+  function fit(){
+    const b=[...nums.querySelectorAll('b')];let s=15;
+    const tight=()=>{const k=[...nums.children].map(e=>e.getBoundingClientRect()),w=k.reduce((a,r)=>a+r.width,0);return w+7*(k.length-1)>nums.clientWidth-28};
+    b.forEach(e=>{e.style.fontSize=''});
+    while(s>10&&tight()){s-=.5;b.forEach(e=>{e.style.fontSize=s+'px'})}
+  }
+  const api={open,close,hit,
+    show(n,items){
+      const changed=Math.max(1,n)!==count||!on;count=Math.max(1,n);
+      if(!on){if(api.keep)api.keep=false;else{deep=vx=vy=vd=0;home=false}} // o Início abre no globo; voltando de um álbum, no mesmo ponto da parede
+      nums.innerHTML=items.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');
+      on=true;document.body.classList.add('mzv');
+      if(changed){wipe();layout()}
+      fit();
+      if(!raf)raf=requestAnimationFrame(draw);
+    },
+    hide(){on=false;clearTimeout(tapTm);wipe();pts.clear();target=amp=0;document.body.classList.remove('mz','mzv')},
+    els:[cv,shade,nums]
+  };
+  return api;
+})();
+
+// tocar numa figura da parede: cartão com nome, artista e desde quando você ouve. Tocar no cartão abre o álbum
+let pvKey='';
+mosaico.onTap=h=>{
+  const o=group(ALLX,albKey)[h.i];if(!o)return;pvKey=o.k;
+  const n=statIdx('album').get(o.k)?.n||0,f=playTimes(albKey,'a').get(o.k)?.f;
+  const line=n?`${num(n)} ${n===1?'play':'plays'} desde ${new Date(f).getFullYear()}`:'Você ainda não ouviu';
+  mosaico.open(h,`<p class="n">${esc(o.p[3])}</p><p class="a">${esc(albArt(o.p))}</p><p class="s">${line}</p>`,`${o.p[3]}, de ${albArt(o.p)}. ${line}. Abrir álbum`);
+};
+mosaico.onOpen=()=>{const o=group(ALLX,albKey).find(x=>x.k===pvKey);if(!o)return mosaico.close();PLACE.delete(where());mosaico.keep=true;song=artist='';album=o.k;limit=60;render();scrollTo(0,0);enter()};
+// o mosaico só aparece no Início, fora das páginas de artista, álbum e música
+function mosaicoSync(){
+  // saindo do Início: o globo continua na tela, deslizando junto, até a troca terminar
+  if(sw&&sw.from==='Início'&&ALL.length){document.body.classList.remove('mz');return}
+  if(tab!=='Início'||song||album||artist||!ALL.length)return mosaico.hide();
+  const dm=durMap(),mins=Math.round(ALL.reduce((a,p)=>a+(dm.get(skn(p))||0),0)/6e4);
+  const al=group(ALLX,albKey).length;
+  // no máximo três partes no tempo (1A 4M 6D), como no design
+  mosaico.show(al,[['Tempo',durTxt(mins).split(' ').slice(0,3).join(' ')],['Plays',num(ALL.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(al)],['Artistas',num(group(ALLX,artKey).length)]]);
+  document.body.classList.toggle('mz',!sw);
+}
 
 /* ---------- telas ---------- */
 let tab='Início',query='',limit=60;
@@ -1239,7 +1557,7 @@ function topHTML(){
   if(song||album||artist)return '';
   return `<h1 class="tt">${tab==='Início'?'htcs':tab}</h1>`;
 }
-// barra de baixo: sete ícones na pílula e a busca no círculo separado
+// barra de baixo: uma pílula só, com os oito ícones (a busca é o último)
 const BAR=[['Início','<path d="M3.5 11.2 12 3.8l8.5 7.4"/><path d="M5.5 9.6V18.5a1.7 1.7 0 0 0 1.7 1.7h9.6a1.7 1.7 0 0 0 1.7-1.7V9.6"/><path d="M9.7 20.2v-5.2a1 1 0 0 1 1-1h2.6a1 1 0 0 1 1 1v5.2"/>'],
   ['Artistas','<circle cx="10" cy="7" r="4.2"/><path d="M10.2 20.8H4.2a1.2 1.2 0 0 1-1.2-1.2v-1.4a7 7 0 0 1 9.6-6.5"/><path d="M17.1 12.2L18.4 15.1L21.6 15.4L19.2 17.6L19.9 20.7L17.1 19.1L14.3 20.7L15.0 17.6L12.6 15.4L15.8 15.1z" stroke-width="1.6"/>'],
   ['Álbuns','<rect x="4.5" y="8.8" width="15" height="12" rx="2.6"/><path d="M6.7 5.8h10.6M8.9 3h6.2"/>'],
@@ -1252,9 +1570,9 @@ function updBar(){
   const b=$('#bar');
   if(!b.firstChild){
     const bt=([t,svg])=>`<button type="button" data-tab="${t}" aria-label="${t}" title="${t}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></button>`;
-    b.innerHTML=`<div class="bp bm">${BAR.slice(0,-1).map(bt).join('')}</div><div class="bp bs">${bt(BAR.at(-1))}</div>`;
+    b.innerHTML=`<div class="bp bm">${BAR.map(bt).join('')}</div>`;
   }
-  const bi=BAR.findIndex(x=>x[0]===tab),bm=b.querySelector('.bm');bm.classList.toggle('no',bi<0||bi>6);if(bi>=0&&bi<7)bm.style.setProperty('--i',bi);
+  const bi=BAR.findIndex(x=>x[0]===tab),bm=b.querySelector('.bm');bm.classList.toggle('no',bi<0);if(bi>=0)bm.style.setProperty('--i',bi);
   b.querySelectorAll('button').forEach(x=>{const on=x.dataset.tab===tab;x.classList.toggle('on',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
 }
 // busca no diário inteiro: tela própria, aberta pela lupa
@@ -1273,7 +1591,7 @@ const OPT_DEF={capas:false,fotos:false};
 const optOn=k=>S.cfg['o_'+k]??OPT_DEF[k];
 function applyOpts(){const b=document.body.classList;b.toggle('nocv',!optOn('capas'));b.toggle('noart',!optOn('fotos'))}
 function renderOpts(m){
-  const T=[['capas','Mostrar capas','Desligado: só nome, artista e plays.'],['fotos','Foto dos artistas','Desligado: só o nome.']];
+  const T=[['capas','Mostrar capas','Desligado: só nome e artista.'],['fotos','Foto dos artistas','Desligado: só o nome.']];
   const row=(id,l,body,extra='',def=false)=>`<details class="opx" data-sec="${id}" ${(OPEN[id]??def)?'open':''}><summary>${l}${extra}</summary>${body}</details>`;
   m.innerHTML=`<div class="ol">Visual</div><div class="opts">${T.map(([k,l,d])=>`<div class="opt"><div><div class="ot" id="ol-${k}">${l}</div><div class="mu">${d}</div></div><button type="button" role="switch" aria-checked="${optOn(k)}" aria-labelledby="ol-${k}" data-opt="${k}" class="sw${optOn(k)?' on':''}"><i></i></button></div>`).join('')}</div>
   <div class="ol">Ordem</div><div class="opts"><div class="opt"><span class="ot">Ordenar por</span>${sortSel()}</div></div>
@@ -1314,7 +1632,7 @@ function artistCard(a,n){
 }
 function render(){
   closeMenu();applyOpts();
-  $('#top').innerHTML=topHTML();updBar();
+  $('#top').innerHTML=topHTML();updBar();mosaicoSync();
   const m=$('#main');
   if(song){renderSong(m);return}
   if(album){renderAlbum(m);return}
@@ -1327,9 +1645,7 @@ function render(){
   if(!ALL.length){m.innerHTML=`<div class="card">Ainda não há nada aqui. <button class="go" data-tab="Opções">Importar histórico ou entrar na conta</button></div>`;return}
   const plays=ALL;
   if(tab==='Início'){
-    const dmi=durMap(),mins=Math.round(plays.reduce((a,p)=>a+(dmi.get(skn(p))||0),0)/6e4);
-    // números no mesmo padrão (rótulo em cima, número embaixo)
-    m.innerHTML=statBlock([],[['Tempo',durTxt(mins)],['Plays',num(plays.length)],['Músicas',num(group(ALLX,songKey).length)],['Álbuns',num(group(ALLX,albKey).length)],['Artistas',num(group(ALLX,artKey).length)]]);
+    m.innerHTML='';
     warm();
   }else if(tab==='Estatísticas'){
     // os gráficos e, embaixo dos cartões do carro, a retrospectiva (mês, ano ou período)
@@ -1389,8 +1705,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if
 const nPlays=n=>n?num(n)+(n===1?' play':' plays'):'na biblioteca';
 // uma linha do modo lista: capa, nome, linha de baixo, plays e ⋮
 const lrow=(attr,kind,k,ck,name,sub,n,cls='')=>`<div class="row lr${cls}" ${attr}="${esc(k)}">${ck?cover(ck,name):''}<div class="tx"><span title="${esc(name)}">${esc(name)}</span>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div>${n===null?'':`<span class="mu np">${nPlays(n)}</span>`}${menuBtn(kind,k)}</div>`;
-const songLine=o=>{const p=o.p,t=baseTitle(p[2]);return lrow('data-song','song',o.k,p[3]?akn(p):o.k,t,p[1],o.n)};
-const albLine=o=>lrow('data-alb','album',o.k,o.k,o.p[3],albArt(o.p),o.n);
+const songLine=o=>{const p=o.p,t=baseTitle(p[2]);return lrow('data-song','song',o.k,p[3]?akn(p):o.k,t,p[1],null)};
+const albLine=o=>lrow('data-alb','album',o.k,o.k,o.p[3],albArt(o.p),null); // plays: no menu ⋮
 const artLine=([a,n])=>{const k=norm(a);return lrow('data-art','artist',k,'@'+k,a,'',null,' art')};
 // modo cartões: retângulo como as abas, sem foto e sem plays; nome em até 2 linhas e, embaixo, o artista
 // palavra única comprida (BROCKHAMPTON) ganha letra um pouco menor, para não quebrar no meio
@@ -1398,70 +1714,84 @@ const crd=(attr,kind,k,name,sub,cv)=>`<div class="cd" ${attr}="${esc(k)}"><div c
 const albCd=o=>crd('data-alb','album',o.k,o.p[3],albArt(o.p),cover(o.k,o.p[3]));
 const artCd=([a])=>crd('data-art','artist',norm(a),a,'',cover('@'+norm(a),a));
 const items=(list,card,line,cd,v=view==='grid'&&!optOn('capas')?'cards':view)=>v==='list'?list.map(line).join(''):v==='cards'?`<div class="grid cards">${list.map(cd).join('')}</div>`:`<div class="grid">${list.map(card).join('')}</div>`;
+// ---------- busca que acha nomes diferentes: sem acento, com números no lugar de letras (CA7RIEL, A$AP, P!nk) e com erro de digitação ----------
+const FX={'ø':'o','æ':'ae','œ':'oe','ł':'l','ß':'ss','ð':'d','đ':'d','ı':'i'},LEET={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','8':'b','9':'g','$':'s','!':'i','@':'a','€':'e','¥':'y','|':' '};
+const plain=t=>String(t).normalize('NFKD').replace(/\p{M}+/gu,'').toLowerCase().replace(/[øæœłßðđı]/g,c=>FX[c]).replace(/['\u2019]/g,'');
+const words=t=>t.replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const FC=new Map();
+// jeitos de escrever um nome: "ca7riel" → "ca7riel", "catriel" (7 = t) e "cariel" (sem o número)
+function forms(t){
+  let f=FC.get(t);if(f)return f;
+  const p=plain(t);f=[words(p)];
+  if(/[0-9$!@€¥]/.test(p)){
+    const mix=fn=>words(p.split(/([\s|]+)/).map(w=>/\p{L}/u.test(w)&&/[0-9$!@€¥]/.test(w)||/^[$¥€]+$/.test(w)?fn(w):w).join(''));
+    for(const x of [mix(w=>w.replace(/[0-9$!@€¥]/g,c=>LEET[c]||c)),mix(w=>w.replace(/[0-9$!@€¥]/g,''))])if(x&&!f.includes(x))f.push(x)}
+  if(FC.size>150000)FC.clear();FC.set(t,f);return f;
+}
+function query1(q){let w=words(plain(q)).split(' ').filter(Boolean);const k=w.filter(x=>!/^(e|and|y)$/.test(x));if(k.length)w=k;return {raw:norm(q),w,j:w.join('')}}
+// a partir do começo de cada palavra, tudo junto: "acdc" acha "AC/DC"
+function starts(f){const w=f.split(' ');return w.map((_,i)=>w.slice(i,i+6))}
+function hitName(Q,t){
+  if(!Q.raw||norm(t).includes(Q.raw))return true;
+  if(!Q.w.length)return false;
+  return forms(t).some(f=>Q.w.every(x=>f.includes(x))||Q.j.length>2&&starts(f).some(w=>w.join('').startsWith(Q.j)));
+}
+// quantas letras erradas entre o que você digitou e o nome (trocada, faltando, sobrando ou invertida)
+function missName(Q,t,max){
+  const q=Q.j,n=q.length;let best=max+1;
+  for(const f of forms(t))for(const w of starts(f)){
+    const x=w.join('').slice(0,n+max),ends=new Set();let e=0;for(const y of w)ends.add(e+=y.length);
+    let a=null,b=Array.from({length:n+1},(_,i)=>i);
+    for(let i=1;i<=x.length;i++){const c=[i];let lo=i;
+      for(let j=1;j<=n;j++){let v=Math.min(b[j]+1,c[j-1]+1,b[j-1]+(x[i-1]===q[j-1]?0:1));
+        if(a&&i>1&&j>1&&x[i-1]===q[j-2]&&x[i-2]===q[j-1])v=Math.min(v,a[j-2]+1);
+        c[j]=v;if(v<lo)lo=v}
+      if((i>=n||ends.has(i))&&c[n]<best)best=c[n];
+      if(lo>max)break;a=b;b=c}
+    if(best<=1)return best}
+  return best;
+}
+// primeiro o que bate; se achou pouco, completa com os parecidos (os mais próximos primeiro)
+function find(list,q,textOf){
+  const Q=query1(q);if(!Q.raw)return {hit:list,near:[]};
+  const raw=[],more=[],rest=[];for(const o of list){const t=textOf(o);(norm(t).includes(Q.raw)?raw:hitName(Q,t)?more:rest).push(o)}
+  const hit=raw.concat(more); // o que está escrito igualzinho vem primeiro
+  const n=Q.j.length,max=n<4?0:n<7?1:2;let near=[];
+  if(max&&hit.length<5)near=rest.map(o=>[missName(Q,textOf(o),max),o]).filter(x=>x[0]<=max).sort((a,b)=>a[0]-b[0]).slice(0,20).map(x=>x[1]);
+  return {hit,near};
+}
 function renderSongs(plays){
-  const q=norm(songQuery),list=sortItems(group(plays,songKey).filter(o=>o.k.includes(q)),{key:o=>o.k,name:o=>baseTitle(o.p[2]),n:o=>o.n,keyFn:songKey,id:'s'});
+  const F=find(group(plays,songKey),songQuery,o=>o.k),list=sortItems(F.hit,{key:o=>o.k,name:o=>baseTitle(o.p[2]),n:o=>o.n,keyFn:songKey,id:'s'}).concat(F.near);
   $('#scnt').textContent=`${num(list.length)} ${list.length===1?'música':'músicas'}`;
   $('#sres').innerHTML=items(list.slice(0,limit),songCard,songLine,o=>crd('data-song','song',o.k,baseTitle(o.p[2]),o.p[1],cover(o.p[3]?akn(o.p):o.k,baseTitle(o.p[2]))))+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
-// as listas terminam sempre num item inteiro e, junto com o que vem embaixo delas, longe da sombra da barra: nada sai cortado no print
-const SHADE=18,CLEAR=18; // altura da sombra acima da barra e respiro até ela
+// a lista que fecha a tela (Músicas, Álbuns, Artistas e as páginas) vai até embaixo e rola por trás da barra.
+// não mexe na altura enquanto nada mudou, para não atrapalhar quem está rolando
 function fitBoxes(){
-  if(!$('#bar .bp'))return; // a tela ainda não foi desenhada
-  const end=$('.end'),main=$('#main'),free=$('#bar .bp').getBoundingClientRect().top-SHADE;
-  end.style.display='';
-  const bottom=()=>main.lastElementChild?main.lastElementChild.getBoundingClientRect().bottom+scrollY:0;
-  document.querySelectorAll('.sb').forEach(b=>{
-    b.style.maxHeight='';
-    if(!b.offsetParent)return; // escondida (seção fechada)
-    const its=b.querySelectorAll(':scope>.row,:scope>.r2,:scope .grid>*');if(!its.length)return;
-    const br=b.getBoundingClientRect(),y0=br.top-b.scrollTop,top=Math.round(its[0].getBoundingClientRect().top-y0);
-    const sg=!!b.closest('[data-sec="sg"]'); // músicas do artista e do álbum: 4 ou mais
-    // espaço que sobra na tela, já contando os títulos que vêm depois da lista
-    const room=free-CLEAR-(br.top+scrollY)-(main.contains(b)?bottom()-(br.bottom+scrollY):0);
-    const lim=room>120?room:470,min=sg?4:1;
-    let h=0,n=0;
-    for(const x of its){const e=x.getBoundingClientRect().bottom-y0;
-      if(e>h+1){if(n>=min&&e>lim)break;h=e;n++}} // n conta fileiras
-    b.style.scrollPaddingTop=top+'px';h=Math.floor(h)-(b.querySelector('.grid')?0:3);
-    if(b.scrollHeight>h+2)b.style.maxHeight=h+'px';
+  const bar=$('#bar .bp');if(!bar)return; // a tela ainda não foi desenhada
+  const end=$('.end'),main=$('#main'),free=bar.getBoundingClientRect().top-12;
+  const topOf=e=>{let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y}; // não muda com animação nem rolagem
+  const last=main.lastElementChild;let fill=false;
+  main.querySelectorAll('.sb').forEach(b=>{
+    if(!b.offsetParent||b.closest('details'))return; // escondida, ou dentro de uma seção que abre e fecha
+    const top=topOf(b),pad=b.classList.contains('fill')?parseFloat(getComputedStyle(b).paddingBottom):0,h=b.scrollHeight-pad;
+    const isLast=topOf(last)+last.offsetHeight-top-b.offsetHeight<2,H=Math.floor(innerHeight-top);
+    const f=isLast&&top+h>free&&H>=260; // com pouco espaço (celular deitado), a página inteira rola
+    const mh=f?H+'px':'none';
+    b.classList.toggle('fill',f);if(b.style.maxHeight!==mh)b.style.maxHeight=mh;
+    fill||=f;
   });
-  // o htcs do fim da página: se o resto coube e só ele ficaria atrás da barra, não aparece
-  const eb=end.getBoundingClientRect().bottom+scrollY-parseFloat(getComputedStyle(end).paddingBottom);
-  // ... e se couber só rolando, também não: ele aparece sempre na mesma altura ou não aparece
-  if(bottom()<=free&&(eb>free||document.documentElement.scrollHeight>innerHeight+1))end.style.display='none';
+  // o htcs do fim da página: some quando a lista ocupa a tela, ou quando só ele ficaria atrás da barra
+  if(fill){end.style.display='none';return}
+  end.style.display='';
+  const bottom=last?topOf(last)+last.offsetHeight:0,eb=topOf(end)+end.offsetHeight-parseFloat(getComputedStyle(end).paddingBottom);
+  if(bottom<=free&&(eb>free||document.documentElement.scrollHeight>innerHeight+1))end.style.display='none';
 }
-// primeira tela inteira: acha o primeiro item que a barra cortaria e esconde dali para baixo até a pessoa rolar
-const ATOM='.kpi,.sx>div,.cd,.alb,.row,.r2,.opt,.opx>summary,.fm label,.fm button,.gtop,.rnav,.ol,.rhd,.chart,.hb,.gbig,.nchips,h2,.drop,.card .two,.card p,.sb>p,.cnt',HEAD='.ol,.rhd,h2,.rh';
-function fold(){
-  let f=$('#fold');if(!f){f=document.createElement('div');f.id='fold';f.setAttribute('aria-hidden','true');document.body.append(f)}
-  const bar=$('#bar .bp');if(!bar||sw)return;
-  const lim=bar.getBoundingClientRect().top-12,vt=$('#view').getBoundingClientRect(),off=vt.top+scrollY,lx=vt.left;
-  const box=e=>{const r=e.getBoundingClientRect();return {e,t:r.top+scrollY-off,b:r.bottom+scrollY-off,l:r.left-lx,w:r.width}};
-  // o gráfico encolhe um pouco, se com isso couber inteiro
-  document.querySelectorAll('.chart .bars').forEach(x=>{const h=+(x.dataset.h||=parseFloat(x.style.height));x.style.height=h+'px';
-    const over=box(x.closest('.chart')).b-(lim-6);if(over>0&&h-over>=90)x.style.height=Math.floor(h-over)+'px'});
-  const L=[...document.querySelectorAll('#main '+ATOM.split(',').join(',#main '))].filter(e=>e.offsetParent&&(e.matches('summary')||!e.closest('details:not([open])'))&&!(e.matches('h2')&&e.closest('.rhd,.chart,.hero'))&&!e.parentElement.closest('.chart')).map(box)
-    // dentro de uma janelinha que rola, só conta o que está à vista
-    .filter(a=>{const s=a.e.closest('.sb');if(!s||s===a.e)return a.b>a.t;const q=box(s);return a.t<q.b-2&&a.b>q.t+2}).sort((a,b)=>a.t-b.t||a.b-b.b);
-  const i=L.findIndex(a=>a.b>lim);
-  if(i<0||L[i].t>innerHeight){f.dataset.need='';f.classList.remove('on');return}
-  let y=L[i].t,prev=L.slice(0,i).filter(a=>a.b<=y+1),card='';
-  // título sem nada embaixo não fica sozinho
-  while(prev.length&&prev.at(-1).e.matches(HEAD)){y=prev.pop().t}
-  const c=L[i].e.closest('.card:not(.chart)'),p=prev.at(-1);
-  if(c){const q=box(c);
-    if(p&&c.contains(p.e)&&!p.e.matches(HEAD)){y=p.b;card='card2';f.style.setProperty('--l',q.l+'px');f.style.setProperty('--w',q.w+'px')}
-    else y=Math.min(y,q.t);
-  }else if(p)y=Math.min(y,p.e.matches('.row,.opt')?p.b-1:p.b+1);
-  f.style.setProperty('--y',y+'px');f.className=card;f.dataset.need='1';f.classList.toggle('on',scrollY<4);
-}
-addEventListener('scroll',()=>{const f=$('#fold');if(f)f.classList.toggle('on',!!f.dataset.need&&scrollY<4)},{passive:true});
-{let fq=0;const go=()=>{cancelAnimationFrame(fq);fq=requestAnimationFrame(()=>{fitBoxes();fold();scanCovers()})};
+{let fq=0;const go=()=>{cancelAnimationFrame(fq);fq=requestAnimationFrame(()=>{fitBoxes();scanCovers()})};
  new MutationObserver(go).observe(document.body,{childList:true,subtree:true});
  addEventListener('resize',go);document.addEventListener('toggle',go,true);}
 function renderAlbums(plays){
-  const q=norm(query);
-  const list=sortItems(group(plays,albKey).filter(o=>o.k.includes(q)),{key:o=>o.k,name:o=>o.p[3],n:o=>o.n,keyFn:albKey,id:'a'});
+  const F=find(group(plays,albKey),query,o=>o.k),list=sortItems(F.hit,{key:o=>o.k,name:o=>o.p[3],n:o=>o.n,keyFn:albKey,id:'a'}).concat(F.near);
   const c=$('#alcnt');if(c)c.textContent=`${num(list.length)} ${list.length===1?'álbum':'álbuns'}`;
   $('#res').innerHTML=items(list.slice(0,limit),o=>albumCard(o.k,albArt(o.p),o.p[3]),albLine,albCd)+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
@@ -1764,7 +2094,7 @@ document.addEventListener('click',e=>{
   OPEN.tb=b.dataset.tb;const t=b.parentElement;
   [...t.children].forEach((x,i)=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);if(on)t.style.setProperty('--i',i)});
   document.querySelectorAll('.panes>[data-sec]').forEach(p=>{p.hidden=p.dataset.sec!==OPEN.tb});
-  fitBoxes();fold();scanCovers();
+  fitBoxes();scanCovers();
 });
 // entrada suave ao abrir uma página
 function enter(){if(!calm.matches)$('#view').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}
@@ -1937,9 +2267,8 @@ function renderArtists(m){
 function renderArtistList(){
   const ix=statIdx('artist'),count={get:k=>ix.get(k)?.n};
   // todos os artistas do diário (os que você ouviu, de qualquer fonte) + os da planilha
-  const all=allNames(),q=norm(artistQuery);
-  const list=sortItems(all.map(a=>[a,count.get(norm(a))||0]).filter(([a])=>norm(a).includes(q))
-    .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),{key:([a])=>norm(a),name:([a])=>a,n:([,n])=>n,keyFn:artKey,id:'r'});
+  const F=find(allNames().map(a=>[a,count.get(norm(a))||0]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),artistQuery,([a])=>a);
+  const list=sortItems(F.hit,{key:([a])=>norm(a),name:([a])=>a,n:([,n])=>n,keyFn:artKey,id:'r'}).concat(F.near);
   $('#acnt').textContent=`${num(list.length)} ${list.length===1?'artista':'artistas'}`;
   $('#alist').innerHTML=items(list.slice(0,limit),([a,n])=>artistCard(a,n),artLine,artCd)
     +(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
@@ -2361,8 +2690,8 @@ const songRows=list=>{const dm=durMap();return list.map(o=>`<div class="row op">
 const albumCards=(list,own=false)=>`<div class="grid">${list.map(o=>albumCard(o.k,own?'':albArt(o.p),o.p[3])).join('')}</div>`;
 function renderFind(m){
   if(!term){m.innerHTML='';return}
-  const q=norm(term),has=i=>o=>norm(o.p[i]).includes(q);
-  const ar=group(ALLX,artKey).filter(o=>o.k.includes(q)),so=group(ALLX,songKey).filter(has(2)),al=group(ALLX,albKey).filter(has(3));
+  const q=norm(term),all=(l,t)=>{const F=find(l,term,t);return F.hit.concat(F.near)};
+  const ar=all(group(ALLX,artKey),o=>o.k),so=all(group(ALLX,songKey),o=>o.p[2]),al=all(group(ALLX,albKey),o=>o.p[3]);
   if(!ar.length&&!so.length&&!al.length){
     m.innerHTML=`<div class="card">Nada com “${esc(term)}” no seu diário.${Object.keys(S.artists).some(k=>k.includes(q))?'<div class="mu">Mas há um nome parecido na sua planilha de artistas.</div>':''}</div>`;return}
   m.innerHTML=(ar.length?`<h2>Artistas (${num(ar.length)})</h2>${ar.slice(0,10).map(o=>`<div class="row op">${artistLink(o.name)}${menuBtn('artist',o.k)}</div>`).join('')}`:'')
@@ -2567,6 +2896,18 @@ function renderSong(m){
   ${heard.length?`<h2 class="sh">Estatísticas</h2><div class="sb solo">${itemStats(heard,1,null,dur)}</div>`:'<div class="card" style="margin-top:12px">Está na sua biblioteca, mas você ainda não ouviu.</div>'}`;
   ensureCover(ck,al?albArt(pa)+' '+al:p0[1]+' '+name,al?'album':'song');
 }
+// lugar em cada tela (rolagem e quantos itens estavam abertos): "Voltar" e "Ver mais" não mandam para o começo
+const PLACE=new Map(),where=()=>[tab,artist,album,song].join('\u0001');
+const scrolls=()=>({pos:[...document.querySelectorAll('#main .sb')].map(b=>b.scrollTop),y:scrollY});
+function putBack(p){fitBoxes();document.querySelectorAll('#main .sb').forEach((b,i)=>{b.scrollTop=p.pos[i]||0});scrollTo(0,p.y)}
+function seeMore(){
+  const get=()=>[...document.querySelectorAll('#main .sb')].map(b=>[...b.querySelectorAll('.row,.grid>*')]);
+  const id=e=>{const x=e.matches('[data-song],[data-alb],[data-art]')?e:e.querySelector('[data-song],[data-alb],[data-art]');return x&&(x.dataset.song||x.dataset.alb||x.dataset.art)};
+  const p=scrolls(),old=get();limit+=120;render();
+  // os itens que já estavam na tela são reaproveitados: as capas não piscam
+  get().forEach((l,b)=>l.forEach((e,i)=>{const o=old[b]?.[i];if(o&&id(o)===id(e))e.replaceWith(o)}));
+  putBack(p);
+}
 document.addEventListener('toggle',e=>{if(e.target.dataset?.sec)OPEN[e.target.dataset.sec]=e.target.open},true);
 document.addEventListener('click',async e=>{
   const pk=e.target.closest('#lock [data-pk]');if(pk)return pinKey(pk.dataset.pk);
@@ -2575,6 +2916,8 @@ document.addEventListener('click',async e=>{
   {const row=e.target.closest('.row.op');
    if(row&&!e.target.closest('button,a,input,select,textarea,form,[data-menu]')){
      const l=row.querySelector('[data-song],[data-art],[data-alb]');if(l){l.click();return}}}
+  if(e.target.closest('[data-art],[data-alb],[data-song]')&&!e.target.closest('[data-menu],#pop'))PLACE.set(where(),{limit,tb:OPEN.tb,...scrolls()});
+  if(e.target.closest('#bar [data-tab]')){PLACE.clear();mosaico.keep=false}
   if(e.target.closest('[data-art],[data-alb],[data-song],[data-back],[data-tab],[data-lookup]'))for(const k in OPEN)delete OPEN[k];
   const act=e.target.closest('#pop [data-act]');
   if(act){const m=menuTarget,a=act.dataset.act;
@@ -2594,7 +2937,7 @@ document.addEventListener('click',async e=>{
     setSess(null);shadow=null;sSet('');try{localStorage.removeItem('mbx-lock')}catch(x){}showLock();return}
   if('autodur' in d)return autoDurations();
   if(d.art){album=song='';artist=d.art;limit=60;render();scrollTo(0,0);enter()}
-  else if('back' in d){if(song)song='';else if(album)album='';else if(artist)artist='';render();enter()}
+  else if('back' in d){if(song)song='';else if(album)album='';else if(artist)artist='';const p=PLACE.get(where());if(p){limit=p.limit;if(p.tb)OPEN.tb=p.tb}render();if(p)putBack(p);enter()}
   else if(d.lookup){album=artist=song=term='';tab='Adicionar';render();
     const f=$('#find');f.q.value=d.lookup;search(f)}
   else if(d.pick)pick(+d.pick);
@@ -2602,7 +2945,7 @@ document.addEventListener('click',async e=>{
   else if(d.tab){swStop();album=artist=song=term='';tab=d.tab;limit=60;msg('');render();scrollTo(0,0);enter();if(tab==='Buscar')$('#find-all')?.focus()}
   else if(d.song){song=d.song;render();scrollTo(0,0);enter()}
   else if(d.alb){song='';album=d.alb;render();scrollTo(0,0);enter()}
-  else if('more' in d){limit+=120;render()}
+  else if('more' in d)seeMore()
   else if('backup' in d){
     saveFile('backup-diario-musical.json',new Blob([JSON.stringify(S)],{type:'application/json'}));
   }
@@ -2623,10 +2966,10 @@ document.addEventListener('change',async e=>{
 document.addEventListener('input',e=>{
   if(e.target.id==='find-all'){clearTimeout(timer);const v=e.target.value.trim();
     timer=setTimeout(()=>{term=v;limit=60;const b=$('#findres');if(b)renderFind(b)},200)}
-  if(e.target.id==='sq'){songQuery=e.target.value;limit=60;renderSongs(ALLX)}
-  if(e.target.id==='aq'){artistQuery=e.target.value;limit=60;renderArtistList()}
-  if(e.target.id==='q'){query=e.target.value;limit=60;
-    renderAlbums(ALLX)}
+  const soon=f=>{clearTimeout(timer);limit=60;timer=setTimeout(f,180)}; // espera a pessoa parar de digitar
+  if(e.target.id==='sq'){songQuery=e.target.value;soon(()=>{if($('#sres'))renderSongs(ALLX)})}
+  if(e.target.id==='aq'){artistQuery=e.target.value;soon(()=>{if($('#alist'))renderArtistList()})}
+  if(e.target.id==='q'){query=e.target.value;soon(()=>{if($('#res'))renderAlbums(ALLX)})}
 });
 /* ---------- arrastar pro lado troca de tela ---------- */
 // sw = troca em andamento. A tela que sai vai inteira (com o que você digitou) para #ghost; a que entra é desenhada em #main.
@@ -2645,7 +2988,8 @@ function swBegin(to){
   tab=to;limit=60;render();scrollTo(0,0);place(0);
 }
 // quem se mexe e a partir de onde
-const layers=()=>sw?[[sw.g,0],[$('#view'),sw.dir*innerWidth]]:[[$('#view'),0]];
+// (o globo do Início é uma camada à parte: vai junto com a tela dele)
+const layers=()=>sw?[[sw.g,0],[$('#view'),sw.dir*innerWidth],...(sw.from==='Início'||tab==='Início'?mosaico.els.map(e=>[e,sw.from==='Início'?0:sw.dir*innerWidth]):[])]:[[$('#view'),0]];
 function place(x){for(const [el,o] of layers())el.style.transform=tx(x+o)}
 // solta com mola: continua na velocidade do dedo e vai freando até o destino, sem passar do ponto. v em px por segundo
 const SPRING=16;
@@ -2666,7 +3010,7 @@ function swEnd(ok,x=0,v=0){sw.ok=ok;glide(x,ok?-sw.dir*innerWidth:0,v)}
 function grab(){if(!mv)return 0;const x=mv.at();mv.as.forEach(a=>{a.onfinish=null;a.cancel()});mv=null;place(x);return x}
 function swStop(){
   if(mv){mv.as.forEach(a=>{a.onfinish=null;a.cancel()});mv=null}
-  $('#view').style.transform='';
+  $('#view').style.transform='';mosaico.els.forEach(e=>{e.style.transform=''});
   const o=sw;sw=null;
   if(o){
     if(!o.ok){tab=o.from;$('#top').replaceChildren(...o.t.childNodes);$('#main').replaceChildren(...o.m.childNodes);updBar()}
@@ -2674,11 +3018,12 @@ function swStop(){
   }
   if(!gs?.on)document.documentElement.classList.remove('swiping');
   if(o&&!o.ok)scrollTo(0,o.y);
+  if(o)mosaicoSync();
 }
 function goPage(t){swBegin(t);swEnd(true)}
 let gs=null; // gesto atual
 function gStart(x,y,el,mouse){
-  gs=null;if($('#lock')||$('#pop')||!el?.closest||!onPage())return;
+  gs=null;if($('#lock')||$('#pop')||!el?.closest||el.closest('#mz,#pv')||!onPage())return;
   if(mouse&&el.closest('input,select,textarea'))return;
   if(el===document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))return;
   // gráfico comprido: o dedo rola o gráfico, não a tela
