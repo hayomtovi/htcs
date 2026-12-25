@@ -734,6 +734,32 @@ html.snp .end{display:block!important}
 #sres,#res,#alist{margin-top:20px}
 #sres .grid.cards,#res .grid.cards,#alist .grid.cards{gap:8px}
 
+/* cartões sem os pontinhos: o menu abre segurando o dedo (ou com o botão direito). O botão ⋮ continua lá, invisível, para o teclado e o VoiceOver */
+#main .cd .dots{position:absolute;right:0;top:0;height:100%;opacity:0;pointer-events:none}
+#main .cd .dots:focus-visible{opacity:1}
+#main .sb .cd .tx,#main .cd .tx{padding-right:44px}
+#main :is(.cd,.alb,.lr,.row.op){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* realce só na cor: mudar o tamanho mexe na parada da rolagem e a lista dá um pulinho */
+#main .cd:active,#main .alb:active{transform:none}
+#main .hold,#main .held{background-color:#262626;transition:background-color .3s}
+
+/* menu de um item: fundo desfocado, cartão pequeno com a capa e as opções embaixo, tudo no centro e na mesma largura */
+#pop.ctx{inset:0;z-index:30;min-width:0;padding:24px;border:0;border-radius:0;background:#000000a6;box-shadow:none;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;touch-action:none;-webkit-user-select:none;user-select:none}
+.ctx .ch2,.ctx .cm{width:272px;flex:none;background:#1c1c1c;border-radius:16px;overflow:hidden}
+.ctx .ch2{display:flex;align-items:center;gap:12px;padding:12px;height:76px}
+.ctx .ch2 .cv{flex:none;width:48px;font-size:17px;border-radius:7px}.ctx .ch2.rdd .cv{border-radius:50%}
+.ctx .ch2 .tx{flex:1;min-width:0;font-size:12.5px;line-height:1.3;color:#8f8f8f}
+.ctx .ch2 .tx>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx .ch2 .tx>b{font-size:15px;line-height:1.3;font-weight:700;color:#ececec}
+.ctx .ch2 .tx i{font-style:normal}
+.ctx .cm{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#pop.ctx .cm button{position:relative;display:flex;align-items:center;gap:14px;width:100%;height:48px;padding:0 16px;border:0;border-radius:0;background:none;color:#e2e2e2;font-size:15px;text-align:left}
+#pop.ctx .cm button span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pop.ctx .cm button+button::before{content:'';position:absolute;top:0;left:50px;right:16px;height:1px;background:#ffffff14}
+#pop.ctx .cm button:active{background:#ffffff14}
+#pop.ctx .cm .ico{flex:none;width:20px;height:20px;stroke-width:1.8;color:#b4b4b4}
+
 /* ---------- Listas ---------- */
 /* banner: a mesma imagem e o mesmo enquadramento no cartão, na página e na prévia. x e y (0 a 100) valem para qualquer altura */
 .lb{position:relative;overflow:hidden;border-radius:var(--r);background:#1c1c1c var(--grip)}
@@ -832,6 +858,12 @@ html.snp .end{display:block!important}
 #lsh .lw em{flex:none;width:28px;height:28px;margin-right:2px;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-style:normal}
 #lsh .lw em svg{width:15px;height:15px;stroke-width:2.4}
 #lsh .lw.on em{background:#dedede;color:#111}
+#lsh .lw.or{position:relative;background:#141414;touch-action:pan-y}
+#lsh .lw .gr{flex:none;width:48px;height:58px;padding:0;border:0;background:none;color:#8a8a8a;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+#lsh .lw .gr svg{width:20px;height:20px}
+#lsh .orde .lw.or{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+#lsh .orde .lw.or.up{z-index:2;transition:none;background:#262626;border-radius:12px;box-shadow:0 8px 24px #000a}
+.lb2{display:grid;grid-template-columns:1fr 1fr;gap:var(--g)}.lb2+.tabs{margin-top:4px}
 #lsh .bg>p{color:var(--mu);font-size:14px;padding:8px 4px;margin:0}
 #lsh button:focus-visible,#lsh .ed:focus-visible{outline:2px solid #979797;outline-offset:2px}
 </style></style>
@@ -2534,8 +2566,9 @@ function render(){
   if(artist){renderArtist(m);return}
   if(tab==='Opções')return renderOpts(m);
   if(tab==='Importar'){tab='Opções';return renderOpts(m)}
-  if(tab==='Artistas')return renderArtists(m);
+  if(tab==='Artistas'){if(view!=='list'&&ALL.length&&!$('#lock'))setTimeout(holdTip,400);return renderArtists(m)}
   if(tab==='Buscar'){if(list&&!S.lists[list])list='';return list?renderList(m):sub1==='add'?renderAdd(m):sub1?renderSub(m):renderSearch(m)}
+  if(ALL.length&&view!=='list'&&['Álbuns','Músicas'].includes(tab)&&!$('#lock'))setTimeout(holdTip,400);
   if(!ALL.length){m.innerHTML=`<div class="card">Ainda não há nada aqui. <button class="go" data-tab="Opções">Importar histórico ou entrar na conta</button></div>`;return}
   const plays=ALL;
   if(tab==='Início'){
@@ -3725,18 +3758,39 @@ function playInfo(kind,k){
   const {n=0,ms=0}=statIdx(kind).get(k)||{},mins=Math.round(ms/6e4),tempo=!ms?'':mins<60?` · ${num(mins)} min`:` · ${num(Math.floor(mins/60))} h ${mins%60} min`;
   return n?`<b>${num(n)}</b> ${n>1?'plays':'play'}${tempo}`:'Nenhum play';
 }
+const MI=Object.fromEntries(Object.entries({
+  now:'<path d="M4.5 12.5l5 5L19.5 7"/>',lists:'<path d="M4 6.5h16M4 12h9M4 17.5h9M17.5 13v7M14 16.5h7"/>',ren:'<path d="M4.5 19.5l1-4L16 5a2.1 2.1 0 0 1 3 3L8.500 18.500z"/>',
+  cover:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9.300" r="1.500"/><path d="M4.500 17l4.800-4.300 3.200 2.800 3-2.600 4 3.600"/>',ban:'<rect x="3.500" y="5" width="17" height="14" rx="3"/><path d="M3.500 11.500h17"/>',
+  del:'<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 11.300a1.500 1.500 0 0 0 1.500 1.400h6.400a1.500 1.500 0 0 0 1.500-1.400L17.500 7"/>',lun:'<circle cx="12" cy="12" r="8.500"/><path d="M8.500 12h7"/>',plus:'<path d="M12 5v14M5 12h14"/>',none:''
+}).map(([k,v])=>[k,`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${v}</svg>`]));
+const mrow=(act,ic,t,x='')=>`<button type="button" data-act="${act}"${x}>${MI[ic]}<span>${esc(t)}</span></button>`;
 function openMenu(btn){
-  menuTarget={kind:btn.dataset.menu,k:btn.dataset.k};menuOwner=btn;
-  const m=document.createElement('div');m.id='pop';
-  const mine=inList()&&btn.closest('#main'),gone=mine&&menuTarget.kind!=='list'&&!ALLX.some(matcher(menuTarget.kind,menuTarget.k));
-  if(menuTarget.kind==='list'||gone){
-    m.innerHTML=gone?'<button type="button" data-act="lun">✕ Tirar da lista</button>':'<button type="button" data-act="ledit" class="ls">✎ Editar lista</button><button type="button" data-act="ldel">✕ Excluir lista</button>';
-    document.body.append(m);return placePop(m,btn)}
-  // no topo do menu: plays e tempo. Na página da música isso já aparece nas Estatísticas, então não repete
-  m.innerHTML=`${menuTarget.kind==='song'&&menuTarget.k===song?'':`<div class="info">${playInfo(menuTarget.kind,menuTarget.k)}</div>`}${menuTarget.kind==='artist'?'':'<button type="button" data-act="now">✓ Acabei de escutar</button>'}<button type="button" data-act="lists" class="ls">＋ Adicionar a uma lista</button>${menuTarget.kind==='album'?'<button type="button" data-act="ren" class="ls">✎ Mudar nome</button>':''}<button type="button" data-act="cover" class="ls">▣ Trocar capa</button>${btn.closest('.hero')?'<button type="button" data-act="ban">◧ Trocar banner</button>':''}${mine?'<button type="button" data-act="lun">✕ Tirar da lista</button>':'<button type="button" data-act="del">✕ Excluir</button>'}`;
+  const kind=btn.dataset.menu,k=btn.dataset.k;menuTarget={kind,k};menuOwner=btn;
+  const m=document.createElement('div');m.id='pop';m.className='ctx';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  const mine=inList()&&btn.closest('#main'),L=kind==='list'&&S.lists[k],o=!L&&group(ALLX,{album:albKey,song:songKey,artist:artKey}[kind]).find(o=>o.k===k),
+    c=L?{c:L.banner,n:L.name,s:lcount(L)}:o?lsCard(kind,o):{c:kind==='artist'?'@'+k:k,n:mine&&S.lists[list].items.find(x=>x.kind===kind&&x.k===k)?.n||artName(k)||S.artists['$'+k]||k,s:''},gone=mine&&!L&&!o;
+  m.setAttribute('aria-label',c.n);
+  const rows=L?[mrow('ledit','ren','Editar lista'),mrow('ldel','del','Excluir lista')]:gone?[mrow('lun','lun','Tirar da lista')]:[
+    kind!=='artist'&&mrow('now','now','Acabei de escutar'),mrow('lists','lists','Adicionar a uma lista'),kind==='album'&&mrow('ren','ren','Mudar nome'),mrow('cover','cover','Trocar capa'),
+    btn.closest('.hero')&&mrow('ban','ban','Trocar banner'),mine?mrow('lun','lun','Tirar da lista'):mrow('del','del','Excluir')].filter(Boolean);
+  m.innerHTML=`<div class="ch2${kind==='artist'?' rdd':''}">${c.c?cover(c.c,c.n):''}<div class="tx"><b>${esc(c.n)}</b>${c.s?`<i>${esc(c.s)}</i>`:''}${L||gone?'':`<i>${playInfo(kind,k).replace(/<\/?b>/g,'')}</i>`}</div></div><div class="cm">${rows.join('')}</div>`;
   document.body.append(m);
-  placePop(m,btn);
+  if(!calm.matches){m.animate([{opacity:0},{opacity:1}],{duration:160});for(const x of m.children)x.animate([{transform:'scale(.92)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.2,1.2,.4,1)'})}
 }
+/* segurar o dedo num cartão ou numa linha abre o menu dele; no Mac, também o botão direito */
+{const SEL='#main :is(.cd,.alb,.lr,.row.op)';let h=null,done=false,until=0;
+ const off=()=>{if(!h)return;clearTimeout(h.t);h.el.classList.remove('hold');h=null};
+ const open=el=>{const b=el.querySelector('[data-menu]');if(!b)return false;closeMenu();if(/^Segure o dedo/.test($('#msg').textContent))msg('');openMenu(b);el.classList.add('held');
+   const mo=new MutationObserver(()=>{if(!$('#pop')){el.classList.remove('held');mo.disconnect()}});mo.observe(document.body,{childList:true});return true};
+ document.addEventListener('pointerdown',e=>{off();done=false;if(e.button||!e.isPrimary||e.target.closest?.('.dots'))return;const el=e.target.closest?.(SEL);if(!el||!el.querySelector('[data-menu]'))return;
+   h={el,x:e.clientX,y:e.clientY,t:setTimeout(()=>{const x=el;off();if(x.isConnected&&open(x))done=true},430)};if(el.matches('.cd'))el.classList.add('hold')});
+ document.addEventListener('pointermove',e=>{if(h&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>10)off()});
+ for(const t of ['pointerup','pointercancel'])document.addEventListener(t,()=>{off();if(done){done=false;until=performance.now()+150}});
+ // soltar o dedo depois de abrir o menu não abre a página do item
+ document.addEventListener('click',e=>{if(performance.now()<until){until=0;e.stopPropagation();e.preventDefault()}},true);
+ document.addEventListener('contextmenu',e=>{const el=e.target.closest?.(SEL);if(!el||!el.querySelector('[data-menu]'))return;e.preventDefault();if(!$('#pop')){off();open(el)}});}
+// aviso, uma vez por aparelho, de que o menu mudou de lugar
+function holdTip(){try{if(localStorage.getItem('htcs-tip'))return;localStorage.setItem('htcs-tip','1')}catch(e){return}msg('Segure o dedo em um cartão para abrir o menu.')}
 function placePop(m,btn){
   const r=btn.getBoundingClientRect();
   m.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-m.offsetHeight-8))+'px';
@@ -4078,6 +4132,7 @@ let sub1='';const inSub=()=>tab==='Buscar'&&!!sub1&&!song&&!album&&!artist;const
 let list='',LS=null,lastUn=null; // list = lista aberta; LS = folha de criar, editar ou adicionar
 const inList=()=>tab==='Buscar'&&!!list&&!song&&!album&&!artist;
 const listAll=()=>Object.entries(S.lists).sort((a,b)=>(b[1].t||0)-(a[1].t||0));
+const SVGO='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg>';
 const SVGP='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',SVGC='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const lcount=L=>[['album','álbum','álbuns'],['song','música','músicas'],['artist','artista','artistas']].map(([t,a,b])=>{const n=L.items.filter(x=>x.kind===t).length;return n&&nOf(n,a,b)}).filter(Boolean).join(' · ')||'Lista vazia';
 // o banner é grande: pede a capa em tamanho maior; se ela não existir, usa a normal
@@ -4107,16 +4162,17 @@ function renderLists(m){
   const l=listAll();
   m.innerHTML=`${subTop('Listas')}<button type="button" class="lnew" data-lnew>${SVGP}Nova lista</button>`+(l.length
     ?`<div class="sb lcs"><div class="grid cards lg">${l.map(([id,L])=>`<button type="button" class="lb lc" data-list="${esc(id)}">${bimg(L)}${lname(L)}</button>`).join('')}</div></div>`
-    :'<div class="card" style="margin-top:8px">Suas listas aparecem aqui. Crie uma em Nova lista, ou toque no ⋮ de qualquer música, álbum ou artista e escolha “Adicionar a uma lista”.</div>');
+    :'<div class="card" style="margin-top:8px">Suas listas aparecem aqui. Crie uma em Nova lista, ou segure o dedo em qualquer música, álbum ou artista e escolha “Adicionar a uma lista”.</div>');
 }
 function renderList(m){
   const L=S.lists[list],of=(kind,fn)=>{const its=L.items.filter(x=>x.kind===kind);if(!its.length)return [[],''];
     const ix=new Map(group(ALLX,fn).map(o=>[o.k,o])),ok=[],no=[];for(const x of its){const o=ix.get(x.k);o?ok.push(o):no.push(x)}
     return [ok,no.map(x=>`<div class="row lr"><div class="tx"><span>${esc(x.n||x.k)}</span><span class="mu">Fora do diário</span></div>${menuBtn(kind,x.k)}</div>`).join('')]};
   const [al,al0]=of('album',albKey),[so,so0]=of('song',songKey),[ar,ar0]=of('artist',artKey),im=bimg(L);
+  const ord=['album','song','artist'].some(t=>L.items.filter(x=>x.kind===t).length>1);
   const T=[(al.length||al0)&&['la','Álbuns',(al.length?albumCards(al):'')+al0],(so.length||so0)&&['lm','Músicas',so.map(songLine).join('')+so0],(ar.length||ar0)&&['lt','Artistas',ar.map(o=>artLine([o.name,o.n])).join('')+ar0]].filter(Boolean);
   m.innerHTML=`${im?`<div class="bd own lbd" aria-hidden="true">${imgTag(S.covers[L.banner])}</div>`:''}<button data-back>← Voltar</button><div class="lb pg">${im}${lname(L)}${menuBtn('list',list)}</div>
-  ${L.desc?`<p class="ldesc">${esc(L.desc)}</p>`:''}<button type="button" class="lnew" data-ladd>${SVGP}Adicionar</button>
+  ${L.desc?`<p class="ldesc">${esc(L.desc)}</p>`:''}${ord?'<div class="lb2">':''}<button type="button" class="lnew" data-ladd>${SVGP}Adicionar</button>${ord?`<button type="button" class="lnew" data-lord>${SVGO}Reordenar</button></div>`:''}
   ${T.length?tabsHTML(T):'<div class="card" style="margin-top:8px">Lista vazia. Toque em Adicionar para escolher músicas, álbuns e artistas do seu diário.</div>'}`;
 }
 const lkeep=()=>{const p=scrolls(),tb=$('#main .tabs .on')?.dataset.tb;if(tb)OPEN.tb=tb;render();putBack(p)}; // redesenha no mesmo ponto
@@ -4145,9 +4201,8 @@ function lsay(id,t){
 // no menu ⋮: escolher a lista
 function listChoices(){
   const m=$('#pop'),t=menuTarget;if(!m)return;
-  m.style.maxHeight='60vh';m.style.maxWidth='280px';m.style.overflowY='auto';
-  m.innerHTML=`<div class="info">Adicionar a…</div>${listAll().map(([id,L])=>`<button type="button" class="ls" data-act="lto" data-id="${esc(id)}">${lhas(L,t)>=0?'✓ ':''}${esc(L.name)}</button>`).join('')}<button type="button" class="ls" data-act="lnew">＋ Nova lista</button>`;
-  placePop(m,menuOwner);
+  const c=m.querySelector('.cm');
+  c.innerHTML=listAll().map(([id,L])=>mrow('lto',lhas(L,t)>=0?'now':'none',L.name,` data-id="${esc(id)}"`)).join('')+mrow('lnew','plus','Nova lista');c.scrollTop=0;
 }
 async function listDel(id){
   const L=S.lists[id];if(!L||!await ask(`Excluir “${L.name}”?`,'Só a lista é apagada. As músicas, os álbuns e os artistas continuam no diário.',{ok:'Excluir'}))return;
@@ -4160,7 +4215,7 @@ function lsOpen(mode,id='',add=null){
   document.body.append(b);document.body.style.overflow='hidden';lsDraw();
   if(!calm.matches)b.firstChild.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
-function lsClose(){const b=LS?.back,r=LS?.mode==='add';LS=null;$('#lsh')?.remove();document.body.style.overflow='';if(r&&inList())lkeep();else b?.focus?.({preventScroll:true})}
+function lsClose(){const b=LS?.back,r=['add','ord'].includes(LS?.mode);LS=null;$('#lsh')?.remove();document.body.style.overflow='';if(r&&inList())lkeep();else b?.focus?.({preventScroll:true})}
 function lsDraw(){
   const b=$('#lsh'),d=LS.d;
   if(LS.mode==='edit'){
@@ -4174,6 +4229,12 @@ function lsDraw(){
       <textarea id="lsd" placeholder="Descrição (opcional)" aria-label="Descrição" maxlength="600">${esc(d.desc)}</textarea></div>
       <div class="bf"><button type="button" data-lx>Cancelar</button><button type="button" class="ok" data-lsave>Salvar</button></div></div>`;
     return;
+  }
+  if(LS.mode==='ord'){
+    const c=t=>S.lists[LS.id].items.filter(x=>x.kind===t).length,K=[['album','Álbuns','la'],['song','Músicas','lm'],['artist','Artistas','lt']].filter(x=>c(x[0])>1),tb=$('#main .tabs .on')?.dataset.tb;
+    LS.kind=(K.find(x=>x[2]===tb)||K[0])[0];b.setAttribute('aria-label','Reordenar');
+    b.innerHTML=`<div class="bx tall"><div class="bt1"><span>Reordenar</span><button type="button" data-lx>Pronto</button></div>${K.length>1?`<div class="sg" style="--n:${K.length}">${K.map(([k,t])=>`<button type="button" data-lt="${k}">${t}</button>`).join('')}</div>`:''}<div class="bg"></div></div>`;
+    return lsOrd();
   }
   const pick=LS.mode==='pick',mine=pick&&lsMine().length,K=[mine&&['mine','Da lista'],['album','Álbuns'],!pick&&['song','Músicas'],['artist','Artistas']].filter(Boolean);
   if(!K.some(x=>x[0]===LS.kind))LS.kind=K[0][0];
@@ -4196,6 +4257,34 @@ function lsList(){
   const F=LS.q&&find(src,LS.q,k==='mine'?x=>x.n+' '+x.s:o=>o.k);LS.l=F?F.hit.concat(F.near):src;LS.n=0;g.scrollTop=0;
   g.innerHTML=LS.l.length?(LS.mode==='pick'?'<div class="bgg"></div>':''):'<p>Nada encontrado no seu diário.</p>';if(LS.l.length)lsMore();
 }
+// reordenar: arrasta pela alça da direita; no teclado, setas para cima e para baixo
+function lsOrd(){
+  const g=$('#lsh .bg'),ix=new Map(group(ALLX,{album:albKey,song:songKey,artist:artKey}[LS.kind]).map(o=>[o.k,o]));
+  document.querySelectorAll('#lsh [data-lt]').forEach(x=>{const on=x.dataset.lt===LS.kind;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+  g.innerHTML=S.lists[LS.id].items.filter(x=>x.kind===LS.kind).map(it=>{const o=ix.get(it.k),x=o?lsCard(it.kind,o):{k:it.k,c:it.kind==='artist'?'@'+it.k:it.k,n:it.n||it.k,s:'Fora do diário'};
+    return `<div class="lw or${it.kind==='artist'?' rdd':''}" data-ok="${esc(it.k)}">${cover(x.c,x.n)}<div class="tx"><span>${esc(x.n)}</span>${x.s?`<span class="mu">${esc(x.s)}</span>`:''}</div><button type="button" class="gr" aria-label="Mover ${esc(x.n)}">${SVGO}</button></div>`}).join('');
+  g.scrollTop=0;
+}
+function lsOrdSave(){
+  const L=S.lists[LS.id],m=new Map(L.items.filter(x=>x.kind===LS.kind).map(x=>[x.k,x])),q=[...document.querySelectorAll('#lsh .or')].map(x=>m.get(x.dataset.ok)).filter(Boolean);
+  if(q.length!==m.size)return; // a lista mudou em outro aparelho enquanto você arrastava
+  let i=0;S.lists[LS.id]={...L,items:L.items.map(x=>x.kind===LS.kind?q[i++]:x),t:Date.now()};save('lists');
+}
+{let d=null;
+ const draw=()=>{if(!d)return;const {g,row,rows,i0,h}=d,dy=Math.max(-i0*h,Math.min((rows.length-1-i0)*h,d.y-d.y0+g.scrollTop-d.s0));
+   d.to=Math.round(i0+dy/h);row.style.transform=`translateY(${dy}px)`;
+   rows.forEach((r,j)=>{if(r!==row)r.style.transform=j>i0&&j<=d.to?`translateY(${-h}px)`:j<i0&&j>=d.to?`translateY(${h}px)`:''})};
+ // perto da borda, a lista rola sozinha
+ const roll=()=>{if(!d)return;const r=d.g.getBoundingClientRect(),v=d.y<r.top+56?(d.y-r.top-56)/6:d.y>r.bottom-56?(d.y-r.bottom+56)/6:0;if(v){d.g.scrollTop+=Math.max(-10,Math.min(10,v));draw()}d.raf=requestAnimationFrame(roll)};
+ const end=ok=>{if(!d)return;const {g,row,rows,i0,to,raf}=d;d=null;cancelAnimationFrame(raf);g.classList.remove('orde');row.classList.remove('up');rows.forEach(r=>{r.style.transform=''});
+   if(ok&&to!==i0&&LS){to>i0?rows[to].after(row):rows[to].before(row);lsOrdSave()}};
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('#lsh .gr');if(!b||e.button||d)return;e.preventDefault();
+   const row=b.closest('.or'),g=row.parentElement,rows=[...g.children];try{b.setPointerCapture(e.pointerId)}catch(x){}
+   d={id:e.pointerId,g,row,rows,i0:rows.indexOf(row),h:row.offsetHeight,y0:e.clientY,y:e.clientY,s0:g.scrollTop,to:rows.indexOf(row)};g.classList.add('orde');row.classList.add('up');roll()});
+ document.addEventListener('pointermove',e=>{if(d&&e.pointerId===d.id){d.y=e.clientY;draw()}});
+ document.addEventListener('pointerup',e=>{if(d&&e.pointerId===d.id)end(true)});document.addEventListener('pointercancel',e=>{if(d&&e.pointerId===d.id)end(false)});
+ document.addEventListener('keydown',e=>{const b=e.target.closest?.('#lsh .gr'),row=b?.closest('.or');if(!row||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();
+   const n=e.key==='ArrowUp'?row.previousElementSibling:row.nextElementSibling;if(!n)return;e.key==='ArrowUp'?n.before(row):n.after(row);b.focus();lsOrdSave()});}
 function lsMore(){
   const pick=LS.mode==='pick',g=$('#lsh .bg'),L=S.lists[LS.id],l=LS.l.slice(LS.n,LS.n+=60).map(o=>LS.kind==='mine'?o:lsCard(LS.kind,o));
   (pick?g.firstChild:g).insertAdjacentHTML('beforeend',l.map(x=>{const r=x.kind==='artist'?' rdd':'';
@@ -4239,7 +4328,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-undol]')&&lastUn){const {id,i,it}=lastUn,L=S.lists[id];lastUn=null;msg('');if(!L||lhas(L,it)>=0)return;
     const items=[...L.items];items.splice(i,0,it);S.lists[id]={...L,items,t:Date.now()};save('lists');if(inList())lkeep();return}
   const sh=e.target.closest('#lsh');
-  if(sh){if(!LS)return;if(e.target===sh)return LS.mode==='add'?lsClose():undefined; // tocar fora não joga fora o que você escreveu
+  if(sh){if(!LS)return;if(e.target===sh)return ['add','ord'].includes(LS.mode)?lsClose():undefined; // tocar fora não joga fora o que você escreveu
     const t=e.target.closest('button');if(!t)return;const d=t.dataset;
     if('lx' in d)return lsClose();
     if('lp' in d){LS.mode='pick';LS.q='';LS.kind='mine';return lsDraw()}
@@ -4247,14 +4336,15 @@ document.addEventListener('click',e=>{
     if('lmid' in d)return lsPos({x:50,y:50});
     if('lno' in d){LS.d.banner='';return lsDraw()}
     if('lsave' in d)return lsSave();
-    if(d.lt){LS.kind=d.lt;return lsList()}
+    if(d.lt){LS.kind=d.lt;return LS.mode==='ord'?lsOrd():lsList()}
     if(d.lc){if(!okImg(S.covers[d.lc]))return msg('Essa ainda está sem imagem. Espere um pouquinho ou escolha outra.');
       if(d.lc!==LS.d.banner)LS.d.bpos=bposOf();LS.d.banner=d.lc;LS.mode='edit';return lsDraw()}
     if(d.lk){const on=ltoggle(LS.id,{kind:d.lkind,k:d.lk});t.classList.toggle('on',on);t.setAttribute('aria-pressed',on);t.querySelector('em').innerHTML=on?SVGC:SVGP}
     return}
-  const t=e.target.closest('[data-list],[data-lnew],[data-ladd],[data-goadd],[data-hub]');if(!t)return;
+  const t=e.target.closest('[data-list],[data-lnew],[data-ladd],[data-lord],[data-goadd],[data-hub]');if(!t)return;
   if('lnew' in t.dataset)return lsOpen('edit');
   if('ladd' in t.dataset)return lsOpen('add',list);
+  if('lord' in t.dataset)return lsOpen('ord',list);
   PLACE.set(where(),{limit,...scrolls()});for(const k in OPEN)delete OPEN[k];
   if('goadd' in t.dataset)sub1='add';else if(t.dataset.hub){const h=t.dataset.hub;if(h==='Estatísticas'||h==='Opções')tab=h;else sub1=h}else list=t.dataset.list;limit=60;render();scrollTo(0,0);enter();
 });
