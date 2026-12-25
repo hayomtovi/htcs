@@ -550,12 +550,19 @@ main:has(>.vbar)>input[type=search]{margin:0}
 
 /* ---------- barra de baixo: o fundo desliza até o ícone ---------- */
 #bar{gap:var(--g)}
-#bar .bp{position:relative;padding:4px;border-color:transparent;background:#1a1a1ae0}
+#bar .bp{position:relative;padding:4px;border:0;background:linear-gradient(#ffffff1c,#ffffff0a 45%,#ffffff12),#1414146b;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);
+  box-shadow:inset 0 0 0 .5px #ffffff24,inset 0 1px .5px #ffffff38,inset 0 -1px .5px #ffffff14,0 8px 24px #0008}
 #bar .bm{flex:0 1 440px}
-#bar .bm::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/8);border-radius:999px;background:#ffffff24;
-  transform:translateX(calc(var(--i,0)*100%));transition:transform .34s cubic-bezier(.3,1.25,.4,1),opacity .2s}
-#bar .bm.no::before{opacity:0}
-#bar .bm button.on{background:none}
+/* a gota de vidro (.lq) e os ícones acesos (.lqi), que só aparecem dentro dela. Quem mexe nas duas é o gota(), no script */
+#bar .lq{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;transition:opacity .2s;will-change:transform,width,height;
+  background:linear-gradient(#ffffff2e,#ffffff17 50%,#ffffff24);box-shadow:inset 0 0 0 .5px #ffffff2e,inset 0 1px 1px #ffffff40,inset 0 -1px 1px #ffffff1c,0 2px 10px #0005}
+#bar .lqi{position:absolute;inset:0;padding:4px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));pointer-events:none;color:#f2f2f2;transition:opacity .2s}
+#bar .lqi span{display:flex;align-items:center;justify-content:center}
+#bar .bm.no .lq,#bar .bm.no .lqi{opacity:0}
+#bar .bm button.on{background:none;color:#8a8a8a}
+#bar .bm button:active{opacity:1}
 #bar svg{width:21px;height:21px}
 
 /* telas bem estreitas */
@@ -1005,7 +1012,7 @@ async function unlocked(j,v){
     // 1º o pacote do globo (pequeno), que já aparece; o diário desce enquanto isso
     const mP=getKV('snap','meta');mP.catch(()=>{});
     const pk=mosaico.packOpen(()=>opening).catch(e=>{console.warn('pacote',e);return false});pk.then(ok=>{if(!ok||!opening)return;$('#lock')?.classList.add('see');
-      document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='Início'));$('#bar .bm')?.style.setProperty('--i',0)});
+      document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='Início'));gota.to(0)});
     await Promise.race([pk,sleep(1800)]);
     let ok=false;try{ok=await snapOpen(mP)}catch(e){console.warn('retrato',e)}
     if(!ok){shadow=null;await sync(true)}
@@ -1483,7 +1490,7 @@ const mosaico=(()=>{
   #mz,#mzg,#mzn{display:none;position:fixed;left:0;right:0}
   body.mzv #mz,body.mzv #mzg,body.mzv #mzn{display:block}
   #mz{cursor:grab;top:0;width:100%;height:100%;height:100lvh;z-index:1;touch-action:none;background:#000;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  #mzg{bottom:0;height:calc(var(--barh) + var(--barb) + 106px);z-index:2;pointer-events:none;background:linear-gradient(#0000,#000000f7 46%)}
+  #mzg{bottom:0;height:calc(var(--barh) + var(--barb) + 106px);z-index:2;pointer-events:none;background:linear-gradient(#0000,#000000e0 42%,#000000b8)}
   body.mzv #mzn{display:flex}
   #mzn{justify-content:space-between;z-index:8;pointer-events:none;margin:auto;padding:0 14px;max-width:440px;width:calc(100% - 40px);
     bottom:calc(var(--barh) + var(--barb) + 9px);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;text-align:center;white-space:nowrap}
@@ -1651,11 +1658,13 @@ const mosaico=(()=>{
   const turn=(a,b)=>{spin=((spin+a)%360+360)%360;tilt=Math.max(-75,Math.min(75,tilt+b))};
   const GR=()=>165*Math.min(W/390,H/700); // raio do globo, em pontos da tela
   let ox=0,oy=0; // o globo desliza um pouco quando o cartão não cabe
-  const X0=()=>W/2+ox,Y0=()=>H/2-56+oy;
+  let midY=0; // meio do espaço livre: do alto visível até os números. No Safari a tela (lvh) é maior do que a parte à vista
+  const X0=()=>W/2+ox,Y0=()=>midY+oy;
   function clamp(){deep=Math.min(far(),Math.max(0,deep));z=Math.exp(deep)}
   function layout(){
     W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;dpr=Math.min(3,devicePixelRatio||1);if(W*H*dpr*dpr>5.5e6)dpr=Math.sqrt(5.5e6/W/H);
     cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    const nt=nums.getBoundingClientRect().top;midY=nt>0?nt/2-cv.getBoundingClientRect().top:H/2-56;
     geo=4.2*Math.min(W/390,H/700);cell=(G?G.d[0]:.019)*GR();dirty=true;clamp();
   }
   function draw(t){
@@ -1968,7 +1977,7 @@ const mosaico=(()=>{
     while(thN<12&&!thQ.length&&thBg<count){const i=thBg++,u=elig&&!elig[i]?'':need(i);if(u)thGet(permTag[i].k,u)}
   }
   // o que está à vista, do meio para fora
-  function inView(f){const l=[],mx=W/2,my=H/2-56;
+  function inView(f){const l=[],mx=W/2,my=midY;
     for(let i=0;i<count;i++){const id=cellOf[i];if(!(id>=0))continue;const p=toScreen(dirOf(id));if(p[2]>.06&&p[0]>-20&&p[0]<W+20&&p[1]>-20&&p[1]<H+20&&f(i))l.push([(p[0]-mx)*(p[0]-mx)+(p[1]-my)*(p[1]-my),i])}
     return l.sort((p,q)=>p[0]-q[0]).map(p=>p[1])}
   let mipT=0,askAt='';
@@ -2290,11 +2299,65 @@ function updBar(){
   const b=$('#bar');
   if(!b.firstChild){
     const bt=([t,svg])=>`<button type="button" data-tab="${t}" aria-label="${t}" title="${t}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></button>`;
-    b.innerHTML=`<div class="bp bm">${BAR.map(bt).join('')}</div>`;
+    b.innerHTML=`<div class="bp bm"><i class="lq"></i>${BAR.map(bt).join('')}<div class="lqi" aria-hidden="true">${BAR.map(([,svg])=>`<span><svg class="ico" viewBox="0 0 24 24">${svg}</svg></span>`).join('')}</div></div>`;
+    gota.init(b.firstChild);
   }
-  const bi=BAR.findIndex(x=>x[0]===tab),bm=b.querySelector('.bm');bm.classList.toggle('no',bi<0);if(bi>=0)bm.style.setProperty('--i',bi);
+  const bi=BAR.findIndex(x=>x[0]===tab),bm=b.querySelector('.bm');bm.classList.toggle('no',bi<0);if(bi>=0)gota.to(bi);
   b.querySelectorAll('button').forEach(x=>{const on=x.dataset.tab===tab;x.classList.toggle('on',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
 }
+/* a gota da barra: segue o dedo com mola, estica conforme a velocidade e, ao soltar, encaixa no ícone mais perto.
+   x = meio da gota, em casas (0 = primeiro ícone); up = quanto ela está "levantada" pelo dedo (0 a 1) */
+const gota=(()=>{
+  const N=BAR.length;let bm,lq,li,ic=[],W=0,H=0,cur=0,x=null,v=0,goal=0,up=0,raf=0,last=0,d=null,skip=0,tm=0;
+  const cw=()=>(W-8)/N,lim=a=>Math.max(0,Math.min(N-1,a));
+  const size=()=>{W=bm.clientWidth;H=bm.clientHeight};
+  function paint(){
+    const c=cw(),st=Math.min(.5,Math.abs(v)*.035),w=c*(1+.26*up+st),h=(H-8)*(1+.07*up-.1*st);
+    // perto das pontas a gota encosta na borda, sem sair da barra
+    const l=Math.max(2,Math.min(W-2-w,4+(x+.5)*c-w/2)),t=(H-h)/2;
+    lq.style.width=w+'px';lq.style.height=h+'px';lq.style.transform=`translate3d(${l}px,${t}px,0)`;
+    li.style.clipPath=`inset(${t}px ${W-l-w}px ${t}px ${l}px round ${h/2}px)`;
+    ic.forEach((p,i)=>{const k=up*.16*Math.max(0,1-Math.abs(i-x)),s=k>.002?`scale(${1+k})`:'';p.forEach(e=>{e.style.transform=s})}); // lente
+  }
+  function step(t){
+    let dt=Math.min(.05,(t-last)/1000||.016);last=t;
+    const K=d?620:330,C=d?44:27,on=d?1:0;
+    for(;dt>0;dt-=.004){const q=Math.min(.004,dt);v+=(K*(goal-x)-C*v)*q;x+=v*q}
+    up+=(on-up)*.2;
+    if(Math.abs(goal-x)<.002&&Math.abs(v)<.02&&Math.abs(on-up)<.01){x=goal;v=0;up=on;raf=0}else raf=requestAnimationFrame(step);
+    paint();
+  }
+  function run(){
+    if(!W)size();if(!W)return;
+    if(x===null||calm.matches){x=goal;v=up=0;paint();return}
+    if(!raf){last=performance.now();raf=requestAnimationFrame(step)}
+  }
+  const at=e=>lim((e.clientX-bm.getBoundingClientRect().left-4)/cw()-.5);
+  function end(e,ok){
+    if(!d||e.pointerId!==d.id)return;const o=d;d=null;
+    if(!ok)goal=cur;
+    else if(o.on){
+      skip=performance.now()+80; // o clique que vem junto com o arraste não conta
+      const i=Math.round(at(e));goal=i;if(i!==cur)bm.querySelectorAll('button')[i].click();
+    }else{goal=Math.round(at(e));clearTimeout(tm);tm=setTimeout(()=>{if(!d){goal=cur;run()}},400)} // toque simples: o clique do botão troca a aba
+    run();
+  }
+  return{
+    init(el){
+      bm=el;lq=bm.querySelector('.lq');li=bm.querySelector('.lqi');
+      const a=bm.querySelectorAll('button svg'),b=li.querySelectorAll('svg');ic=[...a].map((e,i)=>[e,b[i]]);
+      bm.addEventListener('pointerdown',e=>{if(d||e.button||$('#lock'))return;size();d={id:e.pointerId,x0:e.clientX,on:false};goal=Math.round(at(e));run()});
+      bm.addEventListener('pointermove',e=>{
+        if(!d||e.pointerId!==d.id)return;
+        if(!d.on){if(Math.abs(e.clientX-d.x0)<6)return;d.on=true;try{bm.setPointerCapture(d.id)}catch(x){}}
+        goal=at(e);run()});
+      addEventListener('pointerup',e=>end(e,true));addEventListener('pointercancel',e=>end(e,false));
+      bm.addEventListener('click',e=>{if(e.isTrusted&&performance.now()<skip){e.stopPropagation();e.preventDefault()}},true);
+      new ResizeObserver(()=>{size();if(x!==null&&W)paint();else run()}).observe(bm);
+    },
+    to(i){cur=i;if(!d){goal=i;if(bm)run()}}
+  };
+})();
 // busca no diário inteiro: tela própria, aberta pela lupa
 function renderSearch(m){
   m.innerHTML=`<input type="search" id="find-all" class="pill" placeholder="Artista, música ou álbum" aria-label="Buscar no diário" value="${esc(term)}"><div id="findres"></div>`;
@@ -4010,7 +4073,7 @@ function swStop(){
 function goPage(t){swBegin(t);swEnd(true)}
 let gs=null; // gesto atual
 function gStart(x,y,el,mouse){
-  gs=null;if($('#lock')||$('#pop')||!el?.closest||el.closest('#mz,#pv')||!onPage())return;
+  gs=null;if($('#lock')||$('#pop')||!el?.closest||el.closest('#mz,#pv,#bar')||!onPage())return;
   if(mouse&&el.closest('input,select,textarea'))return;
   if(el===document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))return;
   // gráfico comprido: o dedo rola o gráfico, não a tela
