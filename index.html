@@ -331,7 +331,6 @@ header:has(.top:empty){padding-top:env(safe-area-inset-top)}
 .hero h2{font:700 26px/1.05 var(--disp)!important;text-transform:uppercase}
 /* capas e fotos só quando ligadas em Opções */
 .nocv .cv:not([data-cv^="@"]),.noart .cv[data-cv^="@"]{display:none!important}
-.nocv [data-view="grid"]{display:none!important}
 /* Opções */
 .opts{border-top:1px solid var(--ln)}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--ln)}
@@ -348,6 +347,7 @@ header:has(.top:empty){padding-top:env(safe-area-inset-top)}
 #lock .lt{font:700 34px/1 var(--disp);letter-spacing:-.5px}
 #lock .kp button{background:var(--card);color:var(--tx);font-family:var(--disp)}
 #lock .kp .nb{background:none;font-family:inherit}
+.opening #lock .kp{opacity:.25;pointer-events:none}
 .end{font:11px var(--mono);letter-spacing:2px;color:var(--mu);text-transform:uppercase}
 .cnt select,.opt select{font:400 16px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:none}
 .opt .srt{width:auto!important;flex:0 1 auto;order:0!important;min-width:0}
@@ -632,6 +632,27 @@ main>.sx:first-child{margin-top:0}
 #bsh .bk.on .cv{box-shadow:0 0 0 2px #141414,0 0 0 4px #dedede}
 #bsh .bk.on span.t{color:var(--tx)}
 #bsh .bk:has(.cv:not(.has)){opacity:.45}
+#pop.cp{padding:10px;width:274px}
+#pop.cp input{width:100%;height:38px;min-height:38px;margin:0 0 10px;padding:0 12px;border-radius:9px;background:#262626}
+#pop .cg{display:grid;grid-template-columns:repeat(5,44px);grid-auto-rows:44px;gap:8px;height:200px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
+#pop .cg::-webkit-scrollbar{display:none}
+#pop .cg button{width:44px;height:44px;min-height:0;padding:0;border-radius:7px;scroll-snap-align:start}
+#pop .cg .cv{display:flex!important;width:44px;height:44px;border-radius:7px;font-size:16px}
+#pop .cg .rdd .cv{border-radius:50%}
+#pop.cp input,#pop.cp .cg{margin-top:0}
+#pop.cp input:focus{outline:0;border-color:transparent;box-shadow:none;background:#2e2e2e}
+#pop.cp .cg{margin:0;padding:0}
+#pop .cg .on{position:relative}#pop .cg .on::after{content:'';position:absolute;inset:0;border:2px solid #dedede;border-radius:7px}#pop .cg .rdd.on::after{border-radius:50%}
+#pop .cg p{grid-column:1/-1;margin:0;padding:10px 2px;color:var(--mu);font-size:14px}
+#ask{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:24px;background:#000b}
+#ask .bx{width:100%;max-width:340px;background:#1a1a1a;border-radius:20px;padding:22px 18px 18px;box-shadow:0 12px 48px #000}
+#ask h3{margin:0 0 8px;font-size:17px;line-height:1.25;font-weight:700;color:var(--tx);overflow-wrap:anywhere;text-align:center}
+#ask p{margin:0 0 18px;font-size:14px;line-height:1.45;color:#8a8a8a;text-align:center;overflow-wrap:anywhere}
+#ask input{width:100%;margin:0 0 14px;background:#242424;border-radius:12px;text-align:center}
+#ask .bf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ask .bf button{height:46px;border:0;border-radius:12px;background:#262626;color:var(--tx);padding:0 8px}
+#ask .bf button[type=submit]{background:#3a3a3a;font-weight:700}
+#ask button:focus-visible,#bsh button:focus-visible{outline:2px solid #979797;outline-offset:2px}
 #bsh .bf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 #bsh .bf button{height:46px;border:0;border-radius:12px;background:#222}
 #bsh .bf button[data-bsave]{background:#3a3a3a;font-weight:700}
@@ -643,14 +664,21 @@ main:has(.sb.fill:not([hidden])){padding-bottom:0}
 .cd>.cv{height:100%}.cd .dots{height:100%}
 /* Artistas, Álbuns e Músicas: cartão baixinho, com a foto do mesmo tamanho dele */
 .sb .grid.cards{gap:6px}
-.sb .grid.cards .cd{height:calc(44px + var(--e,0px));padding-left:12px;border-radius:10px}
-.sb .cd>.cv{width:calc(44px + var(--e,0px))}
-.sb .cd .tx{padding-right:8px}
-.sb .cd .nm{font-size:12.5px;line-height:1.2}.sb .cd .nm.sm{font-size:11.5px}
-.sb .cd:has(.mu) .nm{-webkit-line-clamp:1!important}
-.sb .cd .mu{font-size:11px;line-height:1.25;margin-top:1px}
-.sb .cd .dots{width:32px;font-size:17px}
-.sb .row.lr{min-height:0;height:calc(56px + var(--e,0px));padding:0}
+.sb .grid.cards .cd{height:calc(46px + var(--e,0px));min-height:0;padding:0 0 0 12px;border-radius:10px}
+.sb .cd>.cv{width:calc(46px + var(--e,0px));height:100%}
+.sb .cd .tx{padding-right:6px}
+/* nomes: a letra é escolhida em fitNames; .nfm = medindo, .nfd = pronto */
+.sb .cd .nm,.sb .alb .tl .t,.sb .lr .tx>span:first-child{-webkit-box-orient:vertical;letter-spacing:-.1px}
+.nfm{display:block!important;overflow:visible!important;overflow-wrap:normal!important;white-space:normal!important}
+.nfd{display:-webkit-box!important;-webkit-box-orient:vertical;overflow:hidden!important;overflow-wrap:break-word!important;white-space:normal!important}
+.sb .cd .mu{font-size:11px;line-height:1.2;margin-top:1px}
+.sb .cd .dots{width:32px;font-size:17px;height:auto;align-self:stretch}
+/* quadradinhos: o nome usa a largura toda da coluna e o ⋮ fica ao lado da capa; toda fileira com a mesma altura */
+.sb .alb .tl{position:static;padding:0;margin-top:6px}.sb .alb .tl .t{flex:1}
+.sb .alb .tl .dots{top:-6px;right:-6px}
+.sb .alb.art .tl{padding:0}.sb .alb.art .tl .t{text-align:center}
+.grid:not(.cards){grid-auto-rows:1fr}
+.sb .row.lr{min-height:0;height:calc(58px + var(--e,0px));padding:0}
 .sb .row.op{padding-top:calc(7px + var(--e,0px)/2);padding-bottom:calc(7px + var(--e,0px)/2)}
 .alb{padding-bottom:max(0px,var(--e,0px))}
 .alb .cv{width:calc(46px + min(0px,var(--e,0px)));font-size:16px}.alb.art .cv{margin:0 auto}
@@ -717,7 +745,7 @@ function saveFile(name,blob){
 
 /* ---------- armazenamento (IndexedDB, só neste navegador) ---------- */
 let db=null;
-const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},lib:{},tid:{},cvx:{},genre:{},agen:{},car:{},scm:{},len:{},lest:{},alt:{},geo:{},ban:{}}; // ban: página → de qual capa ou foto sai o fundo desfocado
+const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},lib:{},tid:{},cvx:{},genre:{},agen:{},car:{},scm:{},len:{},lest:{},alt:{},geo:{},ban:{},cvm:{}}; // ban: página → de qual capa ou foto sai o fundo desfocado
 // // geo: artista → [latitude, longitude, 2], ou '' se não foi encontrado (sem o 2, ou 0: busca antiga, é refeita)
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('diario-musical',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
@@ -731,7 +759,7 @@ function save(...keys){keys.forEach(k=>SYNC.includes(k)&&dirty.add(k));const p=s
 // Cole aqui os dados do seu projeto no Supabase (Project Settings → API):
 const SB_URL='https://jcxdfqreokagtnviqoxp.supabase.co';   // ex.: 'https://abcdxyz.supabase.co'
 const SB_KEY='sb_publishable_K8dPcBKllPHYrYoZsjS4hQ_u-lVPSWi';   // a chave "anon public" ou "publishable"
-const SYNC=['plays','ratings','covers','cfg','artists','deleted','lib','genre','agen','car','tid','cvx','len','lest','geo','ban'];
+const SYNC=['plays','ratings','covers','cfg','artists','deleted','lib','genre','agen','car','tid','cvx','len','lest','geo','ban','cvm'];
 const sbOn=()=>!!(SB_URL&&SB_KEY);
 let sess=null;try{sess=JSON.parse(localStorage.getItem('mbx-sess'))}catch(e){}
 // shadow = como cada item estava na última vez que bateu com a nuvem (para saber o que mudou)
@@ -765,9 +793,9 @@ async function rest(path,opts={},retry=true){
 }
 function saveShadow(){if(!db)return Promise.resolve();return new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(shadow,'shadow');t.oncomplete=t.onerror=t.onabort=()=>res()})}
 const queueSync=(ms=1500)=>{clearTimeout(syncTimer);syncTimer=setTimeout(sync,ms)};
-const sSet=(t,bad=false)=>{sState=t;sBad=bad;updSyncBox()};
-async function sync(){
-  if(!sbOn()||!sess||!db||$('#lock'))return;
+const sSet=(t,bad=false)=>{sState=t;sBad=bad;updSyncBox();if(t&&opening)lockMsg(t.replace('Recebendo da nuvem…','Abrindo seu diário…'))};let opening=false;
+async function sync(force){
+  if(!sbOn()||!sess||!db||($('#lock')&&force!==true))return;
   if(syncing){syncAgain=true;return}
   syncing=true;
   try{
@@ -797,7 +825,7 @@ async function sync(){
     if(rows.length)await saveShadow();
     // 2) recebe o que mudou nos outros aparelhos
     const changed=new Set(),from=shadow.pull,PAGE=1000;let max=from,got=0;
-    const url='kv?select=store,k,v,deleted,updated_at&order=updated_at.asc,store.asc,k.asc'+(from?'&updated_at=gte.'+encodeURIComponent(from):'');
+    const url='kv?select=store,k,v,deleted,updated_at&store=not.in.(snap,mz,countries)&order=updated_at.asc,store.asc,k.asc'+(from?'&updated_at=gte.'+encodeURIComponent(from):'');
     const page=async(off,count)=>{
       const r=await rest(url,{headers:{Range:`${off}-${off+PAGE-1}`,'Range-Unit':'items',...(count?{Prefer:'count=exact'}:{})}});
       return {list:await r.json(),total:parseInt((r.headers.get('Content-Range')||'').split('/')[1])};
@@ -826,16 +854,65 @@ async function sync(){
         for(let off=PAGE,list=first.list;list.length===PAGE;off+=PAGE){list=(await page(off)).list;apply(list);sSet(`Recebendo da nuvem… ${num(got)} itens`)}
       }
     }
-    shadow.pull=max;await saveShadow();
+    shadow.pull=max;await saveShadow();snCh+=rows.length+(got>1?got:0);
     if(changed.size){await saveLocal(...changed);softRender()}
     lastSync=Date.now();sSet('');oldCountries();
   }catch(e){console.error(e);SYNC.forEach(k=>dirty.add(k));sSet('Não sincronizou: '+sbError(e.message),true)}
   syncing=false;updSyncBox();
   if(syncAgain){syncAgain=false;queueSync(300)}
+  else if(!sBad)snapSoon();
 }
+/* ---------- retrato do diário ---------- */
+// o diário inteiro, compactado, num arquivo só na nuvem. Um aparelho vazio (ou uma aba anônima) abre dele em segundos,
+// em vez de baixar item por item; depois a sincronização normal traz só o que mudou desde o retrato
+let snCh=0,snMeta,snT=0,snTm=0,snBusy=false;
+const canZip=typeof CompressionStream!=='undefined'&&typeof DecompressionStream!=='undefined';
+const toB64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=no;f.readAsDataURL(b)});
+const unB64=t=>{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const zip=async t=>toB64(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).blob());
+const unzipT=async(...p)=>new Response(new Blob(p.map(unB64)).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+const putKV=(store,list)=>rest('kv?on_conflict=user_id,store,k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(list.map(([k,v])=>({user_id:sess.user.id,store,k,v,deleted:false})))});
+const getKV=async(store,k)=>(await (await rest(`kv?select=v&store=eq.${store}&deleted=eq.false&k=eq.${encodeURIComponent(k)}`)).json())[0]?.v;
+async function pool(n,list,fn){let i=0;await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{while(i<list.length)await fn(list[i++])}))}
+function snapSoon(){clearTimeout(snTm);if(!canZip||!ALL.length||snBusy)return;
+  snTm=setTimeout(snapSave,Math.max(12000,snT+6e5-Date.now()))}
+async function snapSave(){
+  if(snBusy||syncing||dirty.size||!sess||!shadow?.pull||$('#lock')||document.hidden)return;
+  snBusy=true;const uid=sess.user.id;
+  try{
+    if(snMeta===undefined)snMeta=await getKV('snap','meta')||null;
+    // só refaz quando muita coisa mudou, ou quando o retrato ficou velho
+    if(snMeta&&snCh<800&&Date.parse(shadow.pull)-Date.parse(snMeta.pull)<3*864e5)return;
+    const pull=shadow.pull,out=['{"data":{'];let a=0;
+    for(const st of SYNC){const d=shadow.data[st];if(!d)continue;out.push(a++?',':'',JSON.stringify(st),':{');let b=0;for(const k in d)out.push(b++?',':'',JSON.stringify(k),':',d[k]);out.push('}')}
+    out.push('},"old":',JSON.stringify(OLDC),'}');
+    const n0=snCh,z=await zip(out.join('')),slot=snMeta?.slot==='a'?'b':'a',parts=[];for(let i=0;i<z.length;i+=6e5)parts.push([slot+parts.length,z.slice(i,i+6e5)]);
+    await pool(3,parts,p=>putKV('snap',[p]));if(sess?.user.id!==uid)return;
+    const m={slot,n:parts.length,len:z.length,pull};await putKV('snap',[['meta',m]]);snMeta=m;snCh-=n0;snT=Date.now();
+  }catch(e){console.warn('retrato',e);snT=Date.now()}finally{snBusy=false}
+}
+async function snapOpen(){
+  if(!canZip)return false;
+  const m=snMeta=await getKV('snap','meta')||null;if(!m)return false;
+  const P=[];let done=0;
+  await pool(6,Array.from({length:m.n},(_,i)=>i),async i=>{P[i]=await getKV('snap',m.slot+i);lockMsg(`Abrindo seu diário… ${Math.round(++done/m.n*100)}%`)});
+  const z=P.join('');if(z.length!==m.len)return false;
+  // cada pedaço tem tamanho múltiplo de 4, então dá para abrir um por um
+  const j=JSON.parse(await unzipT(...P));
+  const sh={user:sess.user.id,pull:m.pull,data:{}};
+  for(const st of SYNC){const d=j.data[st]||{},x=sh.data[st]={};for(const k in d)x[k]=JSON.stringify(d[k]);S[st]=d}
+  OLDC=j.old||{};shadow=sh;dirty.clear();
+  if(Object.keys(OLDC).length)try{localStorage.setItem('mbx-paises',sess.user.id)}catch(e){}
+  saveLocal(...Object.keys(S)).then(saveShadow).then(putOldC);
+  return true;
+}
+// jeito de ver e ordem das listas também ficam na conta
+const savePrefs=()=>{S.cfg.pview=view;S.cfg.psort=sortBy;save('cfg')};
+function loadPrefs(){if(VIEWS.includes(S.cfg.pview))view=S.cfg.pview;if(SORTS.some(x=>x[0]===S.cfg.psort))sortBy=S.cfg.psort;
+  try{localStorage.setItem('htcs-view2',view);localStorage.setItem('htcs-sort',sortBy)}catch(e){}}
 // atualiza a tela com o que chegou, sem apagar o que você está digitando
 function softRender(){
-  rebuild();if(BN){BN.wait=true;return} // escolhendo o banner: atualiza a tela depois
+  rebuild();if(CP){CP.wait=true;return}if(BN){BN.wait=true;return} // escolhendo o banner: atualiza a tela depois
   const a=document.activeElement;
   if(tab==='Adicionar'||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&true))return;
   render();
@@ -870,7 +947,7 @@ function showLock(t=''){
       <div class="kp">${[1,2,3,4,5,6,7,8,9].map(k).join('')}<span></span>${k(0)}<button type="button" class="nb" data-pk="del">Apagar</button></div>`;
     document.body.append(l);
   }
-  closeMenu();if(BN){BN.wait=false;banShow(BN.old);banClose()}swStop();pin='';pinFirst='';updDots();lockMsg(t||'Digite seu código');document.body.style.overflow='hidden';
+  closeMenu();askEnd?.(false);if(BN){BN.wait=false;banShow(BN.old);banClose()}swStop();pin='';pinFirst='';updDots();lockMsg(t||'Digite seu código');document.body.style.overflow='hidden';
 }
 function hideLock(){$('#lock')?.remove();setTimeout(()=>coverFill(),4000);document.body.style.overflow=''}
 function lockMsg(t){const e=$('#lock .lm');if(e)e.textContent=t}
@@ -889,7 +966,7 @@ async function tryPin(code){
     const v=await hex('htcs-lock|'+SB_URL+'|'+code);
     let saved='';try{saved=localStorage.getItem('mbx-lock')||''}catch(e){}
     // já desbloqueado antes neste aparelho com esse código: abre na hora, mesmo sem internet
-    if(sess&&saved===v){hideLock();updSyncBox();queueSync(0);return}
+    if(sess&&saved===v){hideLock();mosaico.cloud();updSyncBox();queueSync(0);return}
     lockMsg('Conferindo…');
     const c=await creds(code);
     if(pinFirst){
@@ -915,7 +992,15 @@ async function unlocked(j,v){
   // outra pessoa (outro código) neste aparelho: limpa o que é da anterior e baixa o diário certo
   if(owner&&owner!==sess.user.id){for(const k of Object.keys(S))S[k]={};await saveLocal(...Object.keys(S));OLDC={};putOldC();rebuild()}
   try{localStorage.setItem('mbx-owner',sess.user.id)}catch(e){}
-  shadow=null;hideLock();render();
+  shadow=null;
+  if(!ALL.length){ // aparelho vazio ou aba anônima: abre já com tudo, sem mostrar a tela pela metade
+    S.cfg={};opening=true;lockMsg('Abrindo seu diário…');document.body.classList.add('opening');
+    let ok=false;try{ok=await snapOpen()}catch(e){console.warn('retrato',e)}
+    if(!ok){shadow=null;await sync(true)}
+    opening=false;document.body.classList.remove('opening');
+    if(ALL.length||ok){rebuild();loadPrefs();if(autoImp){autoImp=false;tab='Início'}}
+  }
+  hideLock();render();mosaico.cloud();
   await sync();
   if(ALL.length&&autoImp&&tab==='Opções'){autoImp=false;tab='Início';render()}
 }
@@ -1157,13 +1242,13 @@ async function parseScOwn(trackFiles,userFiles){
 }
 // play manual que a importação também trouxe (mesma música, mesmo dia): fica só o importado, para não contar duas vezes.
 // é um para um: 2 manuais e 1 importado no mesmo dia → sai 1 manual e fica 1
-function dedupManual(){
+function dedupManual(had){ // had: o que já estava antes desta importação (já foi conferido, não conta de novo)
   const day=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
   const imp=new Map(),man=new Map();
   for(const [key,p] of Object.entries(S.plays)){
     const k=skn(p)+'|'+day(p[0]);
     if(p[5]==='m'){if(!man.has(k))man.set(k,[]);man.get(k).push(key)}
-    else imp.set(k,(imp.get(k)||0)+1);
+    else if(!had.has(key))imp.set(k,(imp.get(k)||0)+1);
   }
   let n=0;
   for(const [k,keys] of man){const c=imp.get(k)||0;for(const key of keys.slice(0,c)){delete S.plays[key];n++}}
@@ -1172,6 +1257,7 @@ function dedupManual(){
 async function importFiles(list){
   try{
     msg('Lendo arquivos… (históricos grandes levam um tempinho)');
+    const had=new Set(Object.keys(S.plays));
     const files=[];for(const f of list)await collect(f.name,f,files);
     let n=0,found=0;libCount=0;
     for(const f of files) if(/(Streaming_?History.*|endsong.*)\.json$/i.test(f.name)){found++;n+=parseSpotify(JSON.parse(await f.blob.text()))}
@@ -1187,14 +1273,14 @@ async function importFiles(list){
         S.car[x['Event ID']]={t,ms:+x['Play Duration']||0,n:+x['Play Count']||0,cp:/carplay/i.test(x['Action Context']||'')}}
       await save('car')}
     if(!found)return msg('Não achei arquivos de histórico do Spotify, do Apple Music ou do SoundCloud aí.');
-    const dup=dedupManual();
+    const dup=dedupManual(had);
     rebuild();
     // capas achadas por busca de nome (podem estar erradas) dão lugar à capa exata pelo código da música
     for(const k of CVID.keys())if(S.covers[k]&&/mzstatic\.com/.test(S.covers[k])&&!S.cvx[k])delete S.covers[k];
-    await save('plays','lib','tid','covers','deleted');render();setTimeout(autoDurations,3000);
+    await save('plays','lib','tid','covers','deleted');render();setTimeout(()=>autoDurations(),3000);
     // já busca todas as capas pelo código (150 por pedido), sem esperar aparecerem na tela; elas sincronizam com o celular
     for(const k of CVID.keys())if(!k.startsWith('@'))queueCover(k);
-    msg(`${n.toLocaleString('pt-BR')} plays novos importados.`+scNote+(dup?` ${num(dup)} ${dup>1?'plays manuais já estavam':'play manual já estava'} no histórico e ${dup>1?'foram trocados':'foi trocado'} pelo importado.`:'')+(libCount?` Biblioteca: ${num(libCount)} músicas, ${num(group(LIB,albKey).length)} álbuns, ${num(group(LIB,artKey).length)} artistas.`:''));
+    msg(`${num(n)} ${n===1?'play novo importado':'plays novos importados'}.`+scNote+(dup?` ${num(dup)} ${dup>1?'plays manuais já estavam':'play manual já estava'} no histórico e ${dup>1?'foram trocados':'foi trocado'} pelo importado.`:'')+(libCount?` Biblioteca: ${num(libCount)} músicas, ${num(group(LIB,albKey).length)} álbuns, ${num(group(LIB,artKey).length)} artistas.`:''));
   }catch(e){console.error(e);msg('Erro na importação: '+e.message)}
 }
 
@@ -1322,7 +1408,7 @@ function mergeAlbums(){
   for(const g of names.values()){
     if(g.size<2)continue;
     let left=[...g.values()].sort((a,b)=>b.n-a.n);const sets=[];
-    for(const v of left){v.ar=splitArtists(v.a);v.c=okImg(S.covers[v.k])?S.covers[v.k]:''}
+    for(const v of left){v.ar=splitArtists(v.a);{const u=S.cfg['cm|'+v.k]?S.cfg['co|'+v.k]:S.covers[v.k];v.c=okImg(u)?u:''}}
     for(;;){ // o artista que aparece em mais versões do disco junta todas elas
       const cnt=new Map();for(const v of left)for(const a of v.ar){const o=cnt.get(a.k)||{k:a.k,name:a.n,c:0};o.c++;cnt.set(a.k,o)}
       const hub=[...cnt.values()].sort((a,b)=>b.c-a.c)[0];if(!hub||hub.c<2)break;
@@ -1366,12 +1452,7 @@ const mosaico=(()=>{
   body:has(#lock) #msg{display:none!important}
   body.mz #msg:not(:empty){bottom:calc(var(--barh) + var(--barb) + 56px);width:max-content}
   /* capas de verdade sobre as figuras, quando a parede está de perto (em cores) */
-  #mzc,#mze{display:none;position:fixed;pointer-events:none;z-index:1}
-  body.mzv #mzc,body.mzv #mze{display:block}
-  #mzc{inset:0;height:100lvh;overflow:hidden}
-  #mzc>div{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
-  #mzc img{position:absolute;display:block;opacity:0;object-fit:cover}
-  #mzc img.ok{opacity:1;transition:opacity .3s}
+  #mze{display:none;position:fixed;pointer-events:none;z-index:1}
   #mze{inset:5px;height:calc(100lvh - 10px);border-radius:52px;box-shadow:0 0 8px 60px #000}
   #pvi{position:absolute;left:53px;top:16px;width:62px;height:62px;border-radius:2px;object-fit:cover}
   /* cartão do álbum: abre em volta da figura tocada */
@@ -1385,28 +1466,27 @@ const mosaico=(()=>{
   #pvt p{margin:0;font-size:12px;line-height:16px;color:#8a8a8a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #pvt .n{font-size:15px;line-height:20px;font-weight:600;color:#e2e2e2;letter-spacing:-.1px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
   #pvt .a{color:#a6a6a6}#pvt .s{margin-top:14px}
-  html.swiping #mz,html.swiping #mzc,html.swiping #mze,html.swiping #mzg,html.swiping #mzn{will-change:transform}`;
+  html.swiping #mz,html.swiping #mze,html.swiping #mzg,html.swiping #mzn{will-change:transform}`;
   document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
   const cv=document.createElement('canvas');cv.id='mz';cv.setAttribute('aria-hidden','true');
   const shade=document.createElement('div');shade.id='mzg';
   const nums=document.createElement('div');nums.id='mzn';
   const pv=document.createElement('div');pv.id='pv';
   pv.innerHTML='<div id="pvd"></div><div id="pvc" role="button" tabindex="0"><div id="pvb"></div><canvas id="pvf"></canvas><img id="pvi" alt="" hidden><div id="pvt"></div></div>';
-  const caps=document.createElement('div');caps.id='mzc';caps.setAttribute('aria-hidden','true');caps.innerHTML='<div><div></div></div>';
-  const capM=caps.firstChild,capB=capM.firstChild,edge=document.createElement('div');edge.id='mze';
-  document.body.append(cv,caps,edge,shade,nums,pv);
+  const edge=document.createElement('div');edge.id='mze';
+  document.body.append(cv,edge,shade,nums,pv);
   const pvd=pv.firstChild,pvc=pv.lastChild,pvb=pvc.children[0],pvf=pvc.children[1],pvi=pvc.children[2],pvt=pvc.children[3];
   const gl=cv.getContext('webgl',{antialias:false,alpha:false});
 
   const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-  const FS=`
+  const FS=`#extension GL_EXT_shader_texture_lod : enable
   #ifdef GL_FRAGMENT_PRECISION_HIGH
   precision highp float;
   #else
   precision mediump float;
   #endif
-  uniform vec2 res,view,cam,finger;uniform float dpr,zoom,cell,cols,rows,amp,time,deep,lon0,lat0,sub;
-  uniform sampler2D land,occ,atlas;
+  uniform vec2 res,view,cam,finger;uniform float dpr,zoom,cell,cols,rows,amp,time,deep,lon0,lat0,sub,hin,live,form,ink;
+  uniform sampler2D land,occ,atlas,hires;
   float hash(vec2 p,float k){vec3 q=fract(vec3(p.xyx)*(.1031+k*.0137));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
   float tile(vec2 id,vec2 l,float size){
     float aa=1./(size*dpr*.8);
@@ -1435,28 +1515,48 @@ const mosaico=(()=>{
     float lon=radians(lon0)+atan(v.x,z*cos(la0)-v.y*sin(la0));
     return q.x*step(.5,texture2D(land,vec2(fract(lon/6.2831853+.5),.5-lat/3.14159265)).r);
   }
-  /* parado: globo de formas geométricas. aproximando: cada álbum vira a própria capa, no mesmo lugar do mapa.
-     "occ" diz qual capa (r,g), se já carregou (b) e se existe álbum ali (a); as miniaturas ficam todas juntas em "atlas" */
+  /* escolhe à mão o tamanho da miniatura: sem riscos nas emendas */
+  vec3 pick(sampler2D t,vec2 uv,float lod){
+  #ifdef GL_EXT_shader_texture_lod
+    return texture2DLodEXT(t,uv,max(0.,lod)).rgb;
+  #else
+    return texture2D(t,uv).rgb;
+  #endif
+  }
+  /* parado: globo de formas geométricas. aproximando: os quadradinhos viram capa um por um, cada um na sua vez ("form", de 0 a 1).
+     cada lugar mostra sempre uma coisa ou a outra: a tela nunca apaga no meio do caminho e nunca aparecem duas imagens juntas.
+     "occ", uma casa por quadradinho: r,g = número da miniatura; b = 0 sem imagem, 1 miniatura, 2 imagem nítida; a = 0 fora, 1 mar, 2 terra, +4 tem álbum */
   vec3 scene(vec2 p,float slope){
     vec2 wp=cam+(p-view*.5)/zoom,q;
-    float w=smoothstep(.12,.6,deep),far=0.;vec3 near=vec3(0.);
-    if(w<1.){
-      float c=cell*sub;vec2 g=wp/c,id=floor(g);
-      float on=ground((id+.5)*c,q),shade=.35+.65*q.y,tone=toneOf(id);
-      far=tile(id,fract(g),c*zoom/slope)*mix(.085*q.x,.3+.45*tone,on)*shade+mix(5./255.*q.x,26./255.*shade,on);
-    }
-    if(w>0.){
-      vec2 g=wp/cell,id=floor(g),l=(fract(g)-.1)/.8,e=abs(l-.5)-.5;
-      float on=ground((id+.5)*cell,q),aa=1./(cell*zoom/slope*dpr*.8),base=mix(.012*q.x,.075,on);vec3 lum=vec3(base);
-      if(id.x>=0.&&id.x<cols&&id.y>=0.&&id.y<rows){
-        vec4 o=floor(texture2D(occ,(id+.5)/vec2(cols,rows))*255.+.5);
-        if(o.a>127.){lum=vec3(.15);
-          if(o.b>127.){float n=o.r+256.*o.g;
-            lum=texture2D(atlas,(vec2(mod(n,128.),floor(n/128.))+clamp(l,.02,.98))/128.).rgb;}}
+    vec3 far=vec3(0.);float w=1.;
+    if(form<1.){
+      float c=sub;vec2 g=wp/c,id=floor(g);
+      float h=.8*hash(id,9.);w=smoothstep(h,h+.2,form);
+      if(w<1.){
+        float on=ground((id+.5)*c,q),shade=.35+.65*q.y,tone=toneOf(id);
+        far=vec3(tile(id,fract(g),c*zoom/slope)*mix(.085*q.x,.3+.45*tone,on)*shade+mix(5./255.*q.x,26./255.*shade,on));
+        if(w<=0.)return far;
       }
-      near=lum*clamp(.5-max(e.x,e.y)/aa,0.,1.);
     }
-    return mix(vec3(far),near,w);
+    vec2 g=wp/cell,id=floor(g),l=(fract(g)-.08)/.84,e=abs(l-.5)-.5;
+    if(id.x<0.||id.x>=cols||id.y<0.||id.y>=rows)return far*(1.-w);
+    float px=cell*zoom/slope*dpr*.84,near=smoothstep(.3,1.3,deep);
+    vec4 o=floor(texture2D(occ,(id+.5)/vec2(cols,rows))*255.+.5);
+    float has=step(3.5,o.a),k=o.a-4.*has;
+    if(live<1.){float on=ground((id+.5)*cell,q);k=q.x+on;if(live<=0.)has=0.;}
+    /* de longe a terra é mais clara, na mesma claridade do globo parado */
+    vec3 lum=vec3(k>1.5?mix(.27,.15,near):k>.5?.022:0.);
+    if(has>.5&&o.b>.5){
+      float n=o.r+256.*o.g;vec2 u=clamp(l,.012,.988);vec3 c;
+      if(o.b>1.5)c=pick(hires,(vec2(mod(n,hin),floor(n/hin))+u)/hin,log2(4096./hin/px));
+      else c=pick(atlas,(vec2(mod(n,128.),floor(n/128.))+clamp(l,.02,.98))/128.,log2(32./px));
+      c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,ink); /* preto e branco; a cor fica só na janelinha */
+      lum=mix(lum,c,live);
+    }
+    if(deep<.45){ground((id+.5)*cell,q);lum*=mix(.35+.65*q.y,1.,smoothstep(.3,.45,deep));}
+    /* quadradinho minúsculo na tela: sem o vão preto em volta, que escurecia tudo */
+    lum*=mix(1.,clamp(.5-max(e.x,e.y)*px,0.,1.),smoothstep(3.,8.,px));
+    return mix(far,lum,w);
   }
   void main(){
     vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/dpr;
@@ -1471,20 +1571,20 @@ const mosaico=(()=>{
   }`;
   const LAND='data:image/png;base64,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';
   let U={},perm=null,permKey='',permTag=null,permRev=-1,permAt='',near=null,landAt=null;
-  let occTx=null,atTx=null;
+  let occTx=null,atTx=null,hiTx=null;
   const texp=(mn,mg)=>{for(const [p,v] of [[gl.TEXTURE_MIN_FILTER,mn],[gl.TEXTURE_MAG_FILTER,mg],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v)};
   const onTex=(n,tx,f)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);f();gl.activeTexture(gl.TEXTURE0)};
   function setup(){
     occTx=gl.createTexture();permKey='';
     onTex(1,occTx,()=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));texp(gl.NEAREST,gl.NEAREST)});
-    atTx=null;
+    atTx=hiTx=null;gl.getExtension('EXT_shader_texture_lod');
     const pr=gl.createProgram();
     for(const [t,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);
       if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));gl.attachShader(pr,s)}
     gl.linkProgram(pr);gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    for(const n of ['res','view','cam','finger','dpr','zoom','cell','cols','rows','amp','time','deep','lon0','lat0','sub','land','occ','atlas'])U[n]=gl.getUniformLocation(pr,n);
+    for(const n of ['res','view','cam','finger','dpr','zoom','cell','cols','rows','amp','time','deep','lon0','lat0','sub','hin','live','form','ink','land','occ','atlas','hires'])U[n]=gl.getUniformLocation(pr,n);
     // mapa da terra (branco = terra), embutido aqui: não baixa nada
     const tx=gl.createTexture(),put=src=>{gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
@@ -1493,27 +1593,31 @@ const mosaico=(()=>{
   }
   if(gl){setup();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',setup)}
 
-  let on=false,count=1,W=1,H=1,dpr=1,cell=4,cols=1,rows=1,z=1,cx=0,cy=0,vx=0,vy=0,amp=0,target=0,deep=0,spin=-70,tilt=-8,vs=0,vt=0,rest=0,home=false,fx=0,fy=0,raf=0,last=0;
+  let on=false,count=1,W=1,H=1,dpr=1,cell=4,cols=1,rows=1,cols0=1,geo=4,dirty=true,z=1,cx=0,cy=0,vx=0,vy=0,amp=0,target=0,deep=0,spin=-70,tilt=-8,vs=0,vt=0,rest=0,home=false,fx=0,fy=0,raf=0,last=0,drawn='',live=0,form=0;
   // deep é o zoom inteiro, do globo (0) até a figura grande (far()). A parede e o globo crescem juntos, na mesma medida
   const far=()=>Math.max(2.2,Math.log(78/cell));
   // de longe o dedo gira o globo; de perto, passeia pela parede
-  const globe=()=>deep<.8,turn=(a,b)=>{spin=((spin+a)%360+360)%360;tilt=Math.max(-80,Math.min(80,tilt+b))};
+  const globe=()=>deep<.8||GR()*z<W*.47,turn=(a,b)=>{spin=((spin+a)%360+360)%360;tilt=Math.max(-80,Math.min(80,tilt+b))};
+  const GR=()=>165*Math.min(W/390,H/700); // raio do globo, em pontos da tela
   function clamp(){
-    const gw=cols*cell,gh=Math.max(H,rows*cell);
     deep=Math.min(far(),Math.max(0,deep));z=Math.exp(deep);
-    cx=Math.min(gw-W/2/z,Math.max(W/2/z,cx));cy=Math.min(gh-H/2/z,Math.max(H/2/z,cy));
+    // enquanto o globo cabe na tela ele fica no centro, na largura e na altura. Só anda para o lado em que já passou da tela,
+    // e nunca para fora da Terra
+    const R=GR(),X=W/2,Y=H/2-56+56/z,lx=Math.max(0,R-W/2/z*.94),ly=Math.max(0,R-(H/2-64)/z*.94);
+    cx=Math.min(X+lx,Math.max(X-lx,cx));cy=Math.min(Y+ly,Math.max(Y-ly,cy));
+    const d=Math.hypot(cx-X,cy-Y),m=R*.93;if(d>m){cx=X+(cx-X)*m/d;cy=Y+(cy-Y)*m/d}
   }
   function layout(){
-    W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;dpr=Math.min(3,devicePixelRatio||1);
+    W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;dpr=Math.min(3,devicePixelRatio||1);if(W*H*dpr*dpr>5.5e6)dpr=Math.sqrt(5.5e6/W/H);
     cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
     // quadradinhos bem finos: assim cabem centenas de álbuns dentro de um país. Quanto mais álbuns, menores
-    const k=Math.min(W/390,H/700);cols=Math.ceil(W/(k*Math.max(1.7,Math.min(4.2,Math.sqrt(11400/count)))));cell=W/cols;rows=Math.ceil(H/cell);clamp();
+    const k=Math.min(W/390,H/700);cols=Math.ceil(W/(k*Math.max(1.3,Math.min(4.2,Math.sqrt(11400/count)))));cols0=cols;cell=W/cols;rows=Math.ceil(H/cell);geo=cell*Math.max(1,Math.round(4.2*k/cell));permKey='';dirty=true;clamp();
   }
   function draw(t){
     raf=on?requestAnimationFrame(draw):0;
     if(!gl||document.hidden||$('#lock'))return; // atrás da tela de código não desenha: poupa bateria
-    const moving=Math.abs(amp-target)>.005||Math.abs(vx)+Math.abs(vy)>.02||pts.size||home||C?.go||vd||capLeft||vs||vt;
-    if(!moving&&t-last<(deep<2.6?33:50))return; // parado: menos quadros, poupa bateria
+    const moving=Math.abs(amp-target)>.005||Math.abs(vx)+Math.abs(vy)>.02||pts.size||home||C?.go||vd||vs||vt||(deep>.05&&(live<1||form<1));
+    if(!moving&&t-last<33)return; // parado: menos quadros, poupa bateria
     const dt=Math.min(50,t-last||16);last=t;
     // girou com o dedo: continua no embalo e vai freando; um segundo depois volta a girar sozinho
     if(!pts.size&&(vs||vt)){turn(vs*dt,vt*dt);const k=Math.exp(-dt/520);vs*=k;vt*=k;if(Math.abs(vs)+Math.abs(vt)<.002)vs=vt=0;rest=0}
@@ -1524,63 +1628,107 @@ const mosaico=(()=>{
     if(home){deep-=dt*.0052*Math.min(1,(deep+.03)/.9)*Math.min(1,(ho+=dt)/260);if(deep<.004){deep=0;home=false}clamp()}
     amp+=(target-amp)*Math.min(1,dt/120);if(amp<.005&&!target)amp=0;
     if(!pts.size&&(vx||vy)){cx+=vx*dt;cy+=vy*dt;const k=Math.exp(-dt/260);vx*=k;vy*=k;if(Math.abs(vx)+Math.abs(vy)<.02)vx=vy=0;clamp()}
-    card(t);ensure();thumbs(t);
+    card(t);ensure();thumbs(t,moving);
+    const still=permAt===spin+'|'+tilt;live=still?Math.min(1,live+dt/220):Math.max(0,live-dt/90);if(!still&&live>0&&deep>.13&&permAt==='')live=0;
+    // as capas só entram depois de prontas; até lá o globo continua inteiro na tela
+    if(still&&form<=0)live=1;
+    const x01=Math.max(0,Math.min(1,(deep-.07)/.26)),goal=still||deep>=.33?x01*x01*(3-2*x01):0,df=dt/420;
+    form=form<goal?Math.min(goal,form+(permAt===''?0:df)):Math.max(goal,form-df);
+    const now=[cx,cy,z,W,H,amp,spin,tilt,live,form].join();if(deep>.3&&!dirty&&now===drawn)return;drawn=now;dirty=false;
     gl.viewport(0,0,cv.width,cv.height);
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform2f(U.view,W,H);gl.uniform2f(U.cam,cx,cy);gl.uniform2f(U.finger,fx,fy);
     gl.uniform1f(U.dpr,dpr);gl.uniform1f(U.zoom,z);gl.uniform1f(U.cell,cell);gl.uniform1f(U.cols,cols);gl.uniform1f(U.rows,rows);
     gl.uniform1f(U.amp,amp);
     gl.uniform1f(U.deep,deep);gl.uniform1f(U.lon0,spin);gl.uniform1f(U.lat0,tilt);
-    gl.uniform1i(U.land,0);gl.uniform1i(U.occ,1);gl.uniform1i(U.atlas,2);gl.uniform1f(U.sub,Math.max(1,Math.round(4.2*Math.min(W/390,H/700)/cell)));gl.uniform1f(U.time,(t/1000)%3600);
+    gl.uniform1i(U.land,0);gl.uniform1i(U.occ,1);gl.uniform1i(U.atlas,2);gl.uniform1i(U.hires,3);gl.uniform1f(U.hin,HN);gl.uniform1f(U.live,live);gl.uniform1f(U.form,form);gl.uniform1f(U.sub,geo);gl.uniform1f(U.time,(t/1000)%3600);
     gl.drawArrays(gl.TRIANGLES,0,3);
-    covers(t);
   }
   /* ---------- cada álbum no lugar de onde é o artista ---------- */
-  // quando você começa a aproximar, o globo já está parado: aí cada álbum vai para o quadradinho livre mais perto do lugar do artista,
-  // os mais ouvidos primeiro. Enche o país por dentro; o mar só entra quando a terra livre já está longe (ilhas, países pequenos).
-  // quem não tem lugar conhecido fica junto no meio do mar, longe da terra. Quem é do outro lado do mundo aparece girando o globo
+  // ao começar o zoom, cada álbum vai para um quadradinho DENTRO do país do artista, o mais perto possível da cidade dele.
+  // entram primeiro os mais ouvidos que têm capa. País cheio: terra vizinha, bem perto; os que não couberem ficam de fora do mapa
+  // (continuam nas abas). Nada vai para a água. Do outro lado do mundo: aparecem girando o globo
+  const CTY=(()=>{const b=atob('AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wB7tgIAA7YDAAK2GQD/AP8AZMsBAALLBQACyxEAAssGACS2BwABticA/wD/AFLLBQADyykADLYDAAK2AQAEtgUABLYxAP8A/wBGyz22BQABtkoACbYGAI9MAgD/AJ/LQrZhAIhMCABHTAIA/wBTy0S2YgB1TAIAAUwBAAFMBQAGTA8AAkwDADlMCgD/AE3LRrZjAD1ZAQABWQIAA1kBAAJZAwApTCYANkwNAP8AS8tGtmUAK1kHAAFZAQACWQQAAVkQACZMKAA0TBEA/wA2ywUADMtAtm0AKVkiACRMKgAyTBMAAkwDAP8AL8sMAAPLP7ZwAClZJAAiTCwAMEwdAP8AKssOAAHLPrZxAClZJgAiTCoAMEwfAAFMAQD/ABfLAQACywYABstLtnMAKVkoACJMKAAxTCIA/wAMywgAAcsLAATLSbZ1ACtZJgAkTCYAMEwBAAJMIgD/AAnLGAADy0O2dgAuWSYAJkwZAAFMBQACTAMAA0wGACdMAwACTCIAUkwBALDLHQADy0G2dAAyWSQAKEwEAAZMBAACTAEAAUwCAAFMAgAFTAIAAkwNACVMBQACTCoAAUwBAEZMAwCuy2K2dQAyWSMAP0wXACNMBwACTCwAK0wBAANMBgABTAcAB0wFAKzLYwABtnMANFkhAD1MGwAhTDcAKUwDAAFMEAACTAoAqstjAAO2cQA2WQEAAlkcADxMHgAeTAEAAUw4ACdMIgCoy2IABrZwADtZDAAEWQkAO0wfAB5MPAAlTCIAqMtgAA22bAA9WQkABlkHADpMIAAdTD8AI0wjAKfLYgANtmwAPVkGAEhMIAABTAMAEkxMAApMCgALTCMApctkAA22agBBWQIAR0woAAVMAQAHTAEAAUxiAAtMIQCly2cADLYJAAG2AQACtlsAikwgAAFMCQADTAMABExnAAtMHwCny2cAAcsBAB22UwCKTBoAB0x8AAVMAQAFTAEAAUwbADxMBQApEQIAO8tvABq2UACKTBQADEx/AANMJwA3TAgAIhEBAAERDQAzy3QAFrZNAFVZAQACWQIAAVkBAAFZAgABWQIAKkwTAA1MugAmTAoAHhEbACnLdwAVtksAVFkSACZMEwANTLwAJEwMABoRKwAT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XhIAC14JAMTHCOgTAP8An+IJACNeEQAOXgcAxccI6BIA/wCh4gcAI14RABBeBQDFxwroEAD/AKPiBQAjXhEAEl4DAMfHCegPAP8ApeICACReEQAUXgEAx8cJ6A8A/wDMXhAA3McK6A4A/wDOXg0A3scK6A8A/wDOXgsA4McJ6BAA/wALqAEAAagBAMBeCQDhxwjoEQD/AAqoBQDAXgcA4ccJ6BAA/wAKqAcAwF4FAOLHCegPAP8ACqgJAP8Ap8cI6A8A/wAKqAsA/wClxwjoDwAMFwQA+6gJAP8ApscI6A4ADBcGAPuoBwD/AKjHCegLAAwXCAD7qAUA/wCpxwnoCwALFwoA+6gBAAGoAQAG5AEA/wCkxwnoCgAKFwwA/wAD5AMA/wCixxUACRcLACcSAQDa5AUA/wCixxToAwAB6AEABRcJACcSAwDY5AcA/wCixxDoCQAFFwcAJxIFANbkCQD/AKLHDugLAAUXBQAnEgcA1uQHAP8ApMcN6AwABRcBACkSCQDW5AUA/wCmxwzoDQAvEgkA1uQDAP8AqMcP6AgAMRIHANjkAQD/AKrHAgABxwvoBwAzEgUA/wD/AInHCugGADUSAwD/AP8AjMcBAAHHBugDAAHoAQA3EgEA/wD/AJDHAQABxwIA/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AHc='),g=new Uint8Array(259200);let p=0;for(let i=0;i<b.length;i+=2){const n=b.charCodeAt(i+1);g.fill(b.charCodeAt(i),p,p+n);p+=n}return g})();
+  const cty=(la,lo)=>CTY[Math.max(0,Math.min(359,Math.floor((90-la)*2)))*720+Math.floor((((lo+180)%360+360)%360)*2)%720];
   const at=id=>perm&&id<perm.length?perm[id]:-1; // -1: quadradinho sem álbum
   function ensure(){
     if(deep<.02&&permRev!==api.rev?.())permKey='';
-    if(!api.place||!landAt||deep<.05||(deep<.8&&(pts.size===1||vs||vt)))return; // com o dedo girando o globo, espera
+    if(holes&&!pts.size&&!vd&&!C&&last-holeT>4000){holeT=last;permKey=''}
+    if(!api.place||!landAt||deep<.05||(globe()&&(pts.size===1||vs||vt)))return; // com o dedo girando o globo, espera
     const tag=api.tag(),rev=api.rev?.();
     // lugares novos que chegarem da internet só valem no próximo zoom: nada troca de lugar enquanto você olha
-    const key=[spin,tilt,count,cols,rows,W,H].join('|');if(perm&&key===permKey&&permTag===tag)return;
-    permKey=key;permTag=tag;permRev=rev;permAt=spin+'|'+tilt;arrange();capTag=null;
+    const key=[spin,tilt,count,cols0,W,H].join('|');if(perm&&key===permKey&&permTag===tag)return;
+    permKey=key;permTag=tag;permRev=rev;permAt=spin+'|'+tilt;arrange();
   }
-  const SEA=16; // um passo no mar "custa" 4 vezes um passo na terra (ao quadrado)
+  let kind=null,cellOf=null,elig=null,spare=null,holes=0,holeT=0;
   function arrange(){
-    const N=cols*rows,rad=Math.PI/180,gx=W/2,gy=H/2-56,R=165*Math.min(W/390,H/700),s0=Math.sin(tilt*rad),c0=Math.cos(tilt*rad);
-    if(!near){near=[];for(let y=-60;y<=60;y++)for(let x=-60;x<=60;x++){const d=x*x+y*y;if(d<=3600)near.push([x,y,d])}near.sort((a,b)=>a[2]-b[2])}
-    // o que tem em cada quadradinho: 0 fora do globo, 1 mar, 2 terra
-    const kind=new Uint8Array(N);
-    for(let id=0;id<N;id++){const x=((id%cols+.5)*cell-gx)/R,y=(gy-(Math.floor(id/cols)+.5)*cell)/R,q=x*x+y*y;if(q>1)continue;
-      const z=Math.sqrt(1-q),la=Math.asin(Math.max(-1,Math.min(1,z*s0+y*c0)))/rad,lo=spin+Math.atan2(x,z*c0-y*s0)/rad;kind[id]=landAt(la,lo)?2:1}
-    const out=new Int32Array(N).fill(-1),from=new Map(),lost=[];
-    for(let i=0;i<count;i++){
-      const g=api.place(i);if(!g){lost.push(i);continue}
-      const la=g[0]*rad,dl=(g[1]-spin)*rad,cl=Math.cos(la),z=s0*Math.sin(la)+c0*cl*Math.cos(dl);
-      if(z<.08)continue; // do outro lado do mundo
-      const tx=Math.floor((gx+R*cl*Math.sin(dl))/cell),ty=Math.floor((gy-R*(c0*Math.sin(la)-s0*cl*Math.cos(dl)))/cell),k=ty*cols+tx;
-      let o=from.get(k);if(!o)from.set(k,o=[0,0]);
-      // próximo quadradinho livre de cada tipo (0 terra, 1 mar), do mais perto para o mais longe
-      const next=j=>{for(;o[j]<near.length;o[j]++){const n=near[o[j]],x=tx+n[0],y=ty+n[1];if(x<0||x>=cols||y<0||y>=rows)continue;
-        const id=y*cols+x;if(out[id]<0&&kind[id]===2-j)return id}return -1};
-      // na beirada do globo o país aparece espremido: só ficam os que cabem perto; os outros aparecem girando até lá
-      const lim=Math.pow(60*Math.min(1,z*1.15),2),a=next(0),b=next(1);if(a<0&&b<0)continue;
-      const sea=a<0||(b>=0&&near[o[1]][2]*SEA+SEA<near[o[0]][2]);if(near[o[sea?1:0]][2]<=lim)out[sea?b:a]=i;
-    }
-    // sem lugar conhecido: um grupo só, na parte do mar mais longe da terra (e da borda do globo)
-    if(lost.length){
-      const D=new Uint16Array(N),ok=id=>kind[id]===1&&out[id]<0;
-      for(let id=0;id<N;id++){const x=id%cols;D[id]=!ok(id)?0:Math.min(999,x?D[id-1]+1:1,id>=cols?D[id-cols]+1:1)}
-      for(let id=N-1;id>=0;id--)if(D[id]){const x=id%cols;D[id]=Math.min(D[id],x<cols-1?D[id+1]+1:1,id<N-cols?D[id+cols]+1:1)}
-      let c=0;for(let id=1;id<N;id++)if(D[id]>D[c])c=id;
-      const X=c%cols,Y=(c-X)/cols,free=[];for(let id=0;id<N;id++)if(D[id]>1){const x=id%cols-X,y=Math.floor(id/cols)-Y;free.push([x*x+y*y,id])}
-      free.sort((a,b)=>a[0]-b[0]);
-      for(let j=0;j<lost.length&&j<free.length;j++)out[free[j][1]]=lost[j];
-    }
-    perm=out;
-    paint();
+    const rad=Math.PI/180,gx=W/2,gy=H/2-56,R=GR(),s0=Math.sin(tilt*rad),c0=Math.cos(tilt*rad),NR=95;
+    if(!near){near=[];for(let y=-NR;y<=NR;y++)for(let x=-NR;x<=NR;x++){const d=x*x+y*y;if(d<=NR*NR)near.push([x,y,d])}near.sort((a,b)=>a[2]-b[2])}
+    // só entra quem tem capa (quem ainda não tem ficaria como um buraco); sem capa nenhuma, entram todos
+    // cabem 16 mil miniaturas: ficam com elas os mais ouvidos que têm capa e lugar conhecido
+    let L=[];elig=new Uint8Array(count);spare=null;for(let i=0;i<count&&L.length<MAXT-200;i++){const u=api.cover(i);if(u&&!thFail.has(thURL(u))&&api.place(i)){L.push(i);elig[i]=1}}
+    if(!L.length)L=Array.from({length:count},(_,i)=>i);
+    // quantos são deste lado do mundo: a terra à vista não pode ter mais quadradinhos do que isso, senão sobra lugar vago
+    L=L.filter(i=>{const g=api.place(i);if(!g)return false;const la=g[0]*rad;return s0*Math.sin(la)+c0*Math.cos(la)*Math.cos((g[1]-spin)*rad)>=.06});
+    let N,own,freeL,size,x0,x1,y0,y1,land;
+    const scan=()=>{
+      // de cada quadradinho: 0 fora do globo, 1 mar, 2 terra; e de que país é a terra (ou a faixa de mar)
+      N=cols*rows;kind=new Uint8Array(N);own=new Uint8Array(N);freeL=new Int32Array(256);size=new Int32Array(256);land=0;
+      x0=Math.max(0,Math.floor((gx-R)/cell));x1=Math.min(cols-1,Math.ceil((gx+R)/cell));y0=Math.max(0,Math.floor((gy-R)/cell));y1=Math.min(rows-1,Math.ceil((gy+R)/cell));
+      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const u=((x+.5)*cell-gx)/R,v=(gy-(y+.5)*cell)/R,q=u*u+v*v;if(q>1)continue;const id=y*cols+x;
+        const z=Math.sqrt(1-q),la=Math.asin(Math.max(-1,Math.min(1,z*s0+v*c0)))/rad,lo=spin+Math.atan2(u,z*c0-v*s0)/rad,c=cty(la,lo),t=landAt(la,lo);
+        kind[id]=t?2:1;own[id]=c;if(t){land++;if(c){freeL[c]++;size[c]++}}}
+    };
+    const lim=14*Math.min(W/390,H/700);cols=cols0;cell=W/cols;rows=Math.ceil(H/cell);scan();
+    for(let t=0;t<40&&land>L.length&&cell<lim;t++){cols=Math.max(8,Math.min(cols-1,Math.floor(cols*.99*Math.sqrt(Math.max(L.length,1)/land))));cell=Math.min(W/cols,lim);cols=Math.ceil(W/cell);cell=W/cols;rows=Math.ceil(H/cell);scan()}
+        const out=new Int32Array(N).fill(-1),from=new Map();
+    cellOf=new Int32Array(count).fill(-1);
+    const put=(id,i)=>{out[id]=i;cellOf[i]=id};
+    // só se sabe o país: um quadradinho qualquer dele, sorteado sempre do mesmo jeito. Sabe a cidade: em volta dela, sem formar bolota
+    const pool=new Map(),bag=c=>{let l=pool.get(c);if(!l){l=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const id=y*cols+x;if(own[id]===c&&kind[id]===2)l.push(id)}
+      let sd=c*7919+13;for(let i=l.length-1;i>0;i--){sd=sd*16807%2147483647;const j=sd%(i+1),t=l[i];l[i]=l[j];l[j]=t}pool.set(c,l)}return l};
+    const rnd=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
+    const over=[];
+    const seat=i=>{
+      const g=api.place(i);if(!g)return;
+      const la=g[0]*rad,dl=(g[1]-spin)*rad,cl=Math.cos(la),z=s0*Math.sin(la)+c0*cl*Math.cos(dl);if(z<.06)return; // do outro lado do mundo
+      const c=cty(g[0],g[1]);
+      if(c&&freeL[c]&&api.vague(g)){const l=bag(c);while(l.length){const id=l.pop();if(out[id]<0){freeL[c]--;put(id,i);return}}}
+      const rr=26*Math.pow(rnd(i,1),1.6),an=6.283*rnd(i,2),jx=Math.round(rr*Math.cos(an)*Math.max(.25,z)),jy=Math.round(rr*Math.sin(an));
+      const tx=jx+Math.floor((gx+R*cl*Math.sin(dl))/cell),ty=jy+Math.floor((gy-R*(c0*Math.sin(la)-s0*cl*Math.cos(dl)))/cell),k=(ty*cols+tx)*256+c;
+      let o=from.get(k);if(!o)from.set(k,o=[0,0,0]);
+      const next=(j,ok,lim)=>{for(;o[j]<near.length;o[j]++){const n=near[o[j]];if(n[2]>lim)return -1;const x=tx+n[0],y=ty+n[1];if(x<0||x>=cols||y<0||y>=rows)continue;
+        const id=y*cols+x;if(out[id]<0&&ok(id))return id}return -1};
+      let id=-1;
+      if(c&&freeL[c]){id=next(0,x=>own[x]===c&&kind[x]===2,1e9);if(id>=0)freeL[c]--}
+      if(id>=0)return put(id,i);
+      // país lotado: espera todo mundo sentar e fica na terra livre mais perto dele. Nunca na água
+      over.push(i);
+    };
+    L.forEach(seat);
+    // quem não coube no próprio país vai para a terra livre mais perto dele. Nenhum álbum aparece duas vezes
+    const wait=new Map(),add=(m,c,i)=>{let l=m.get(c);if(!l)m.set(c,l=[]);l.push(i)};
+    for(const i of over){const g=api.place(i);add(wait,cty(g[0],g[1])||-1-i,i)}
+    const spotOf=i=>{const g=api.place(i),la=g[0]*rad,dl=(g[1]-spin)*rad,cl=Math.cos(la);
+      return Math.floor((gy-R*(c0*Math.sin(la)-s0*cl*Math.cos(dl)))/cell)*cols+Math.floor((gx+R*cl*Math.sin(dl))/cell)};
+    // cresce em volta de cada país, um passo por vez: devolve as casas livres na ordem de distância e de qual país cada uma está perto
+    const grow=has=>{
+      const lab=new Int32Array(N),q=[],out1=[];
+      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const id=y*cols+x;if(own[id]&&kind[id]===2&&has.has(own[id])){lab[id]=own[id];q.push(id)}}
+      for(const [c,l] of has)if(c<0||!size[c]){const id=spotOf(l[0]);if(id>=0&&id<N&&!lab[id]){lab[id]=c;q.push(id)}}
+      let n=0,end=q.length,step=0;
+      while(n<q.length){for(;n<end;n++){const id=q[n],x=id%cols,y=(id-x)/cols;if(kind[id]===2&&out[id]<0)out1.push(id,lab[id]);
+          for(const [a,b] of step&1?[[1,0],[-1,0],[0,1],[0,-1]]:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const X=x+a,Y=y+b;if(X<x0||X>x1||Y<y0||Y>y1)continue;const k=Y*cols+X;if(!lab[k]&&kind[k]){lab[k]=lab[id];q.push(k)}}}
+        end=q.length;step++}
+      return out1};
+    for(let t=0;t<40&&wait.size;t++){
+      const l=grow(wait);let n=0;
+      for(let k=0;k<l.length;k+=2){const w=wait.get(l[k+1]);if(w?.length){put(l[k],w.shift());n++}}
+      for(const [c,w] of wait)if(!w.length)wait.delete(c);
+      if(!n)break}
+    // pedacinhos isolados na beirada do globo
+    const left=[...wait.values()].flat();for(let id=0;id<N&&left.length;id++)if(kind[id]===2&&out[id]<0)put(id,left.shift());
+    holes=0;for(let id=0;id<N;id++)if(kind[id]===2&&out[id]<0)holes++;holeT=last;
+    perm=out;paint();
   }
   /* ---------- miniaturas ---------- */
   // uma folha só com até 16.384 miniaturas de 32×32 em cores; fica guardada no aparelho, então só baixa uma vez.
@@ -1593,89 +1741,149 @@ const mosaico=(()=>{
     atTx=gl.createTexture();onTex(2,atTx,()=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,4096,4096,0,gl.RGB,gl.UNSIGNED_SHORT_5_6_5,null);
       for(const t of TH.values())if(t.ok)putThumb(t.n);gl.generateMipmap(gl.TEXTURE_2D);texp(gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR)});
   }
+  const hs=t=>{let h=5381;for(let i=0;i<t.length;i++)h=h*33^t.charCodeAt(i);return (h>>>0).toString(36)};
+  let lin='',rev=0,clOK=false,clBusy=false,clT=0,clErr=0;const upPg=new Set(); // família e versão das miniaturas; páginas que ainda não subiram
   async function thLoad(){
-    try{const ix=await dbGet('tc-ix');if(ix){for(let g=0;g*256<ix.length;g++){const b=await dbGet('tc-'+g);if(!(b instanceof Uint16Array)||b.length!==262144)continue;TP[g]=b;
-      for(let n=g*256;n<Math.min(ix.length,(g+1)*256);n++)if(ix[n])TH.set(ix[n][0],{n,u:ix[n][1],ok:true})}}}catch(e){}
-    thOK=true;atNew=true;slot=null;if(atTx&&gl)atTx=null;
+    try{const x=await dbGet('td-ix');if(x){lin=x.lin;rev=x.rev;for(const g of x.up||[])upPg.add(g);for(let g=0;g*256<x.ix.length;g++){const b=await dbGet('td-'+g);if(!(b instanceof Uint16Array)||b.length!==262144)continue;TP[g]=b;
+      for(let n=g*256;n<Math.min(x.ix.length,(g+1)*256);n++)if(x.ix[n])TH.set(x.ix[n][0],{n,h:x.ix[n][1],up:x.ix[n][2]?x.ix[n][1]:'',ok:true})}}}catch(e){}
+    thOK=true;slot=null;permKey='';if(atTx&&gl)atTx=null;
   }
-  const thDirty=new Set();
-  function thSave(){ // guarda só as páginas que mudaram
-    if(!db||!thDirty.size)return;const ix=[];for(const [k,t] of TH)if(t.ok)ix[t.n]=[k,t.u];
-    try{const s=db.transaction('kv','readwrite').objectStore('kv');for(const g of thDirty)s.put(TP[g],'tc-'+g);s.put(ix,'tc-ix');thDirty.clear()}catch(e){}
+  const thDirty=new Set(),thIx=()=>{const ix=[];for(const [k,t] of TH)if(t.ok)ix[t.n]=[k,t.h,t.up===t.h?1:0];return Array.from(ix,x=>x||0)};
+  function thSave(){ // no aparelho: só as páginas que mudaram
+    if(!db||!thDirty.size)return;
+    try{const s=db.transaction('kv','readwrite').objectStore('kv');for(const g of thDirty)if(TP[g])s.put(TP[g],'td-'+g);s.put({lin,rev,ix:thIx(),up:[...upPg]},'td-ix');thDirty.clear()}catch(e){}
+  }
+  // cada página (256 miniaturas) vira uma imagem só de uns 100 KB
+  const pcv=document.createElement('canvas');pcv.width=4096;pcv.height=64;const pcx=pcv.getContext('2d',{willReadFrequently:true});
+  const spot=(n,f)=>{const X=n%128*32,Y=(n>>7&1)*32,o=(n&255)*1024;for(let y=0;y<32;y++)for(let x=0;x<32;x++)f(o+y*32+x,((Y+y)*4096+X+x)*4)};
+  function packPage(g){const im=pcx.createImageData(4096,64),d=im.data,b=TP[g];for(let n=0;n<256;n++)spot(n,(a,q)=>{const v=b[a];d[q]=(v>>11)*255/31;d[q+1]=(v>>5&63)*255/63;d[q+2]=(v&31)*255/31;d[q+3]=255});pcx.putImageData(im,0,0);return pcv.toDataURL('image/jpeg',.8).split(',')[1]}
+  async function openPage(g,b64){
+    const im=new Image();im.src='data:image/jpeg;base64,'+b64;await im.decode();pcx.drawImage(im,0,0);const d=pcx.getImageData(0,0,4096,64).data,b=new Uint16Array(262144);
+    for(let n=0;n<256;n++)spot(n,(a,q)=>{b[a]=(d[q]>>3)<<11|(d[q+1]>>2)<<5|d[q+2]>>3});TP[g]=b;
+  }
+  // abre as miniaturas que já estão na conta; sem elas (ou se este aparelho tem bem mais), sobe as daqui
+  async function cloud(){
+    if(clBusy||clOK||!sess||!canZip)return;clBusy=true;
+    try{
+      while(!thOK)await sleep(50);
+      const c=await getKV('mz','ix');
+      if(c&&!(c.lin===lin&&c.rev<=rev)&&c.n>=TH.size-300){
+        const ix=JSON.parse(await unzipT(c.z));lin=c.lin;rev=c.rev;TH.clear();TP.length=0;thSlots=ix.length;upPg.clear();slot=null;permKey='';
+        const by=[];ix.forEach((x,n)=>{if(x){const t={n,h:x[1],up:x[1],ok:false,wait:true};TH.set(x[0],t);(by[n>>8]||=[]).push([x[0],t])}});
+        clOK=true;pump();
+        await pool(5,Object.keys(by).map(Number),async g=>{
+          try{const p=await getKV('mz',c.lin+'-'+g);if(!p)throw 0;await openPage(g,p);thDirty.add(g);
+            for(const [k,t] of by[g]){t.wait=false;t.ok=true;if(atTx)onTex(2,atTx,()=>putThumb(t.n));const i=thIdx.get(k);if(i!==undefined)thNew.push([i,t.n])}}
+          catch(e){for(const [k,t] of by[g])t.wait=false} // essa página não veio: baixa as capas de novo
+          await sleep(0)});
+      }else if(!c||c.lin!==lin){const old=c?.lin;lin=Math.random().toString(36).slice(2,8);rev=0;for(const t of TH.values())t.up='';TP.forEach((p,g)=>upPg.add(g));clOld=old||'';clRev=c?.rev||0;clLin=old||'';clOK=true}
+      else clOK=true;
+      if(c&&c.lin===lin){clRev=c.rev;clLin=lin}
+    }catch(e){console.warn('miniaturas',e);clOK=true;clErr=9}finally{clBusy=false;pump()}
+  }
+  let clOld='',clRev=0,clLin='';
+  async function cloudSave(){
+    if(!clOK||clBusy||clErr>2||!sess||!upPg.size||syncing)return;clBusy=true;
+    try{
+      const c=await getKV('mz','ix');
+      if((c?.rev||0)!==clRev||(c?.lin||'')!==clLin){clErr=9;return} // outro aparelho mexeu: nesta sessão, só lê
+      const g=[...upPg].filter(x=>TP[x]).slice(0,14);
+      await pool(2,g,async x=>{const l=[...TH.values()].filter(t=>t.ok&&t.n>>8===x).map(t=>[t,t.h]),p=packPage(x);upPg.delete(x);try{await putKV('mz',[[lin+'-'+x,p]]);for(const [t,h] of l)t.up=h}catch(e){upPg.add(x);throw e}});
+      // só entram na lista as que já subiram
+      const ix=thIx().map(x=>x&&x[2]?[x[0],x[1]]:0);
+      rev=clRev+1;await putKV('mz',[['ix',{lin,rev,n:ix.filter(Boolean).length,z:await zip(JSON.stringify(ix))}]]);clRev=rev;clLin=lin;clErr=0;thDirty.add(g[0]||0);
+      if(clOld&&!upPg.size){const o=clOld;clOld='';rest('kv?store=eq.mz&k=like.'+o+'-*',{method:'DELETE'}).catch(()=>{})}
+    }catch(e){clErr++;console.warn('miniaturas',e)}finally{clBusy=false}
   }
   const tcv=document.createElement('canvas');tcv.width=tcv.height=32;const tcx=tcv.getContext('2d',{willReadFrequently:true});
   let thSlots=0;const thFail=new Set();
+  let thNew=[];
   function thGet(k,u){ // baixa uma miniatura
-    const im=new Image();im.crossOrigin='anonymous';im.decoding='async';thN++;
-    const end=()=>{clearTimeout(tm);im.onload=im.onerror=null;thN--;setTimeout(pump)},bad=()=>{thBad++;thFail.add(u);im.removeAttribute('src');end()},tm=setTimeout(bad,15000);
-    im.onerror=bad;im.onload=()=>{
+    thN++;load(u,im=>{thN--;
+      if(!im){thBad++;thFail.add(u);return pump()}
       try{tcx.drawImage(im,0,0,32,32);const d=tcx.getImageData(0,0,32,32).data;
-        let t=TH.get(k);if(!t){if(!thSlots)for(const x of TH.values())thSlots=Math.max(thSlots,x.n+1);if(thSlots>=MAXT)return end();TH.set(k,t={n:thSlots++})}
+        let t=TH.get(k);if(!t){if(!thSlots)for(const x of TH.values())thSlots=Math.max(thSlots,x.n+1);if(thSlots<MAXT)t={n:thSlots++};else{ // folha cheia: usa a casa de quem não está no mapa
+          if(!spare)spare=[...TH.keys()].filter(x=>{const i=thIdx.get(x);return i===undefined||!elig?.[i]});
+          const old=spare.pop(),e=TH.get(old);if(!e)return pump();TH.delete(old);const i=thIdx.get(old);if(i!==undefined)slot[i]=-1;t={n:e.n}}
+          TH.set(k,t)}t.wait=false;
         const pg=page(t.n),o=(t.n&255)*1024;for(let i=0;i<1024;i++)pg[o+i]=(d[i*4]>>3)<<11|(d[i*4+1]>>2)<<5|d[i*4+2]>>3;
-        t.u=u;t.ok=true;thGood++;thDirty.add(t.n>>8);if(atTx)onTex(2,atTx,()=>putThumb(t.n));atNew=occNew=true;
-        const i=thIdx.get(k);if(i!==undefined&&slot)slot[i]=t.n}
+        t.h=hs(u);t.ok=true;thGood++;thDirty.add(t.n>>8);upPg.add(t.n>>8);if(atTx)onTex(2,atTx,()=>putThumb(t.n));
+        const i=thIdx.get(k);if(i!==undefined)thNew.push([i,t.n])}
       catch(e){thBad++;thFail.add(u)}
-      end()};
-    im.src=u;
+      pump()});
   }
   let thIdx=new Map();
+  // imagens nítidas, só das que estão à vista de perto. No celular 256 de 256 pontos; no computador 1.024 de 128
+  let HN=32;const HI=new Map(),hiFree=[],hiFail=new Set();let hiN=0,hiQ=[],hiNew=[],hcv=null,hcx=null;
+  function hiUp(){HN=W<600?16:32;HI.clear();hiFree.length=0;hiNew=[];for(let n=HN*HN-1;n>=0;n--)hiFree.push(n);hcv=document.createElement('canvas');hcv.width=hcv.height=4096/HN;hcx=hcv.getContext('2d');
+    hiTx=gl.createTexture();onTex(3,hiTx,()=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,4096,4096,0,gl.RGB,gl.UNSIGNED_SHORT_5_6_5,null);gl.generateMipmap(gl.TEXTURE_2D);texp(gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR)})}
+  const hiURL=u=>{const p=HN===16?250:150;return /mzstatic\.com/.test(u)?u.replace(/\/\d+x\d+(bb|cc|sr)?/,`/${p}x${p}$1`):/dzcdn\.net|deezer\.com/.test(u)?u.replace(/\/\d+x\d+-/,`/${p}x${p}-`):/sndcdn\.com/.test(u)?u.replace('-t500x500.','-t300x300.'):u};
+  function hiGet(i){
+    const u=api.cover(i);if(!u||HI.has(i)||hiFail.has(u)||!hiFree.length)return;
+    const n=hiFree.pop(),tx=hiTx;HI.set(i,{n,ok:false});hiN++;
+    load(hiURL(u),im=>{hiN--;const h=HI.get(i);if(hiTx!==tx||h?.n!==n){return}
+      if(im)try{const q=4096/HN;hcx.drawImage(im,0,0,q,q);onTex(3,hiTx,()=>gl.texSubImage2D(gl.TEXTURE_2D,0,n%HN*q,Math.floor(n/HN)*q,gl.RGB,gl.UNSIGNED_SHORT_5_6_5,hcv));hiNew.push(i);return}catch(e){}
+      HI.delete(i);hiFree.push(n);hiFail.add(u)});
+  }
+  function hiDrop(i){const h=HI.get(i);if(!h?.ok)return;HI.delete(i);hiFree.push(h.n);mark(i)}
+  // imagem de outro site que o navegador deixe copiar para o mapa. Se o site das capas não deixar, pede a cópia a um serviço de imagens (weserv)
+  const hostBad={},hostOK={};
+  function load(u,done){
+    let host='';try{host=new URL(u).host.split('.').slice(-2).join('.')}catch(e){return done(null)}
+    const go=(src,direct)=>{const im=new Image();im.crossOrigin='anonymous';im.decoding='async';let end=false;
+      const fin=ok=>{if(end)return;end=true;clearTimeout(tm);im.onload=im.onerror=null;
+        if(ok){if(direct)hostOK[host]=1;return done(im)}
+        if(direct&&!hostOK[host]&&(hostBad[host]=(hostBad[host]||0)+1))return go(prox(u),false);done(null)};
+      const tm=setTimeout(()=>fin(false),15000);im.onload=()=>fin(true);im.onerror=()=>fin(false);im.src=src};
+    const prox=x=>'https://images.weserv.nl/?output=jpg&url='+encodeURIComponent(x);
+    if(hostBad[host]>5&&!hostOK[host])go(prox(u),false);else go(u,true);
+  }
+  // escreve no mapa como está um álbum agora
+  const px4=new Uint8Array(4);
+  function texel(i,id,m,o){const h=HI.get(i),n=slot[i],k=kind[id]+4;if(h?.ok){m[o]=h.n&255;m[o+1]=h.n>>8;m[o+2]=2}else if(n>=0){m[o]=n&255;m[o+1]=n>>8;m[o+2]=1}else m[o]=m[o+1]=m[o+2]=0;m[o+3]=k}
+  function mark(i){const id=cellOf?cellOf[i]:-1;if(!(id>=0)||!slot)return;texel(i,id,px4,0);onTex(1,occTx,()=>gl.texSubImage2D(gl.TEXTURE_2D,0,id%cols,Math.floor(id/cols),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px4));dirty=true}
   // qual miniatura é de cada álbum da lista
-  function slots(){if(slot&&thTag===permTag)return;thTag=permTag;slot=new Int32Array(count).fill(-1);thIdx=new Map();thBg=0;
+  function slots(){if(slot&&thTag===permTag)return;thTag=permTag;slot=new Int32Array(count).fill(-1);thIdx=new Map();thBg=0;thNew=[];HI.clear();hiNew=[];if(hiTx)hiUp();
     (permTag||[]).forEach((o,i)=>{if(i>=count)return;thIdx.set(o.k,i);const t=TH.get(o.k);if(t?.ok)slot[i]=t.n})}
   function paint(){
     slots();const N=perm.length,m=new Uint8Array(N*4);
-    for(let id=0;id<N;id++){const i=perm[id];if(i<0)continue;const n=slot[i],o=id*4;m[o+3]=255;if(n>=0){m[o]=n&255;m[o+1]=n>>8;m[o+2]=255}}
-    onTex(1,occTx,()=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cols,rows,0,gl.RGBA,gl.UNSIGNED_BYTE,m);texp(gl.NEAREST,gl.NEAREST)});occNew=false;
+    for(let id=0;id<N;id++){const i=perm[id],o=id*4;if(i<0)m[o+3]=kind[id];else texel(i,id,m,o)}
+    onTex(1,occTx,()=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cols,rows,0,gl.RGBA,gl.UNSIGNED_BYTE,m);texp(gl.NEAREST,gl.NEAREST)});dirty=true;
   }
-  const need=i=>{const u=api.cover(i);if(!u)return '';const x=thURL(u),t=TH.get(permTag[i].k);return t?.ok&&t.u===x||thFail.has(x)?'':x};
+  const need=i=>{const u=api.cover(i);if(!u)return '';const x=thURL(u),t=TH.get(permTag[i].k);return t?.wait||t?.ok&&t.h===hs(x)||thFail.has(x)?'':x};
   function pump(){
-    if(!on||!thOK||!permTag||document.hidden||!navigator.onLine||(thBad>40&&!thGood))return; // o servidor das capas não deixou ler: fica só com as capas grandes
-    while(thN<24&&thQ.length){const i=thQ.shift(),u=need(i);if(u)thGet(permTag[i].k,u)}
+    if(!on||!thOK||(!clOK&&sbOn())||!permTag||document.hidden||!navigator.onLine)return;
+    while(thN<32&&thQ.length){const i=thQ.shift(),u=need(i);if(u)thGet(permTag[i].k,u)}
     // sem nada à vista para baixar: as mais ouvidas, com calma
-    while(thN<6&&!thQ.length&&thBg<Math.min(count,MAXT)){const i=thBg++,u=need(i);if(u)thGet(permTag[i].k,u)}
+    while(thN<6&&!thQ.length&&thBg<count){const i=thBg++,u=elig&&!elig[i]?'':need(i);if(u)thGet(permTag[i].k,u)}
   }
-  function thumbs(t){
-    if(!atTx&&thOK)atlasUp();
-    if(t-thT>350){thT=t;
-      if(perm&&deep>.05){slots();const l=[],x0=Math.max(0,Math.floor((cx-W/2/z)/cell)),x1=Math.min(cols-1,Math.floor((cx+W/2/z)/cell)),y0=Math.max(0,Math.floor((cy-H/2/z)/cell)),y1=Math.min(rows-1,Math.floor((cy+H/2/z)/cell)),mx=cx/cell,my=cy/cell;
-        for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=perm[y*cols+x];if(i>=0&&slot[i]<0)l.push([(x-mx)*(x-mx)+(y-my)*(y-my),i])}
-        l.sort((a,b)=>a[0]-b[0]);thQ=l.slice(0,900).map(a=>a[1])}
-      else thQ=[];
-      pump();
-      if(occNew&&perm)paint();
-      if(atNew&&atTx){atNew=false;onTex(2,atTx,()=>gl.generateMipmap(gl.TEXTURE_2D))}
-      if(t-saveT>6000){saveT=t;thSave()}}
-  }
-  /* ---------- capas na parede ---------- */
-  // só as que estão à vista viram imagem (pequena, para não pesar); as que saem da tela são reaproveitadas
-  const seen=new Map(),spare=[];let capTag=null,capAt='',capT=0,capAsk=false,capNew=false,capOn=false,capLeft=false;
-  function drop(id,im){seen.delete(id);if(im){im.className='';im.removeAttribute('src');im.style.display='none';spare.push(im)}}
-  function flush(){for(const [id,im] of [...seen])drop(id,im)}
-  function covers(t){
-    const s=cell*z,o=api.cover&&api.capsOn?.()?Math.max(0,Math.min(1,(s-(W<600?28:thBad>40&&!thGood?26:40))/10)):0;
-    if(!o){if(capOn){capOn=false;caps.style.opacity=edge.style.opacity=0;flush()}return}
-    const tag=api.tag();if(tag!==capTag){capTag=tag;flush();capAt=''}
-    if(capNew){capNew=false;for(const [id,im] of [...seen])if(!im)seen.delete(id);capAt=''}
-    capOn=true;caps.style.opacity=o;edge.style.opacity=1;
-    const pos=cx+'|'+cy+'|'+z;
-    if(pos===capAt&&!capLeft){ // parou: procura as capas que faltam nas que estão à vista
-      if(!capAsk&&t-capT>600&&!C){capAsk=true;let n=0;for(const [id,im] of seen)if(!im&&n<40&&at(id)>=0&&api.want(at(id)))n++}
-      return}
-    capAt=pos;capT=t;capAsk=false;
-    const B=Math.max(78,cell),k=s/B,x0=Math.max(0,Math.floor((cx-W/2/z)/cell)),x1=Math.min(cols-1,Math.floor((cx+W/2/z)/cell)),
-      y0=Math.max(0,Math.floor((cy-H/2/z)/cell)),y1=Math.min(rows-1,Math.floor((cy+H/2/z)/cell));
-    capM.style.transform=`translate(${W/2-cx*z}px,${H/2-cy*z}px) scale(${k})`;
-    for(const [id,im] of [...seen]){const x=id%cols,y=(id-x)/cols;if(x<x0||x>x1||y<y0||y>y1)drop(id,im)}
-    let n=0;capLeft=false;
-    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-      const id=y*cols+x;if(seen.has(id))continue;
-      const u=at(id)<0?'':api.cover(at(id));if(!u){seen.set(id,null);continue}
-      if(n>=16){capLeft=true;continue} // poucas por quadro, para a rolagem não engasgar
-      n++;let im=spare.pop();
-      if(!im){im=new Image();im.alt='';im.decoding='async';im.onload=()=>{im.className='ok'};
-        im.onerror=()=>{if(im._u&&im.getAttribute('src')!==im._u)im.src=im._u;else im.style.display='none'}; // sem a versão pequena, usa a original
-        capB.append(im)}
-      im._u=u;im.style.cssText=`left:${(x+.1)*B-.5}px;top:${(y+.1)*B-.5}px;width:${.8*B+1}px;height:${.8*B+1}px`;im.src=small(u);seen.set(id,im)}
+  // o que está à vista, do meio para fora
+  function inView(f){const l=[],mx=cx/cell,my=cy/cell,a=Math.max(0,Math.floor((cx-W/2/z)/cell)),b=Math.min(cols-1,Math.floor((cx+W/2/z)/cell)),c=Math.max(0,Math.floor((cy-H/2/z)/cell)),d=Math.min(rows-1,Math.floor((cy+H/2/z)/cell));
+    for(let i=0;i<count;i++){const id=cellOf[i];if(id<0)continue;const x=id%cols,y=(id-x)/cols;if(x>=a&&x<=b&&y>=c&&y<=d&&f(i))l.push([(x-mx)*(x-mx)+(y-my)*(y-my),i])}
+    return l.sort((p,q)=>p[0]-q[0]).map(p=>p[1])}
+  let mipT=0,askAt='';
+  function thumbs(t,moving){
+    if(!atTx&&thOK){atlasUp();slot=null;permKey=''}
+    if(t-thT<300)return;thT=t;
+    if(!perm||deep<.13){thQ=[];pump()}
+    else{
+      slots();const s=cell*z;
+      if(!moving||!thQ.length){thQ=inView(i=>slot[i]<0);if(s<14)thQ.sort((a,b)=>a-b);thQ=thQ.slice(0,1500)}pump();
+      // de perto: imagens nítidas
+      if(s>=30&&W*H/s/s<HN*HN*.92||s>=60){
+        if(!hiTx)hiUp();
+        const v=inView(()=>true),vs1=new Set(v);
+        if(hiFree.length<v.length)for(const i of [...HI.keys()])if(!vs1.has(i))hiDrop(i);
+        for(const i of v){if(hiN>=16)break;hiGet(i)}
+        // parou aqui: procura a capa das que ainda não têm
+        const at1=cx+'|'+cy+'|'+z;if(!moving&&!C&&at1!==askAt){askAt=at1;let n=0;for(const i of v)if(n<40&&!api.cover(i)&&api.want(i))n++}
+      }
+    }
+    // com o dedo na tela não mexe na placa de vídeo; as novas entram todas juntas, meio segundo depois
+    if(!pts.size&&!vd&&t-mipT>(moving?1200:500)){mipT=t;
+      if(thNew.length&&atTx){onTex(2,atTx,()=>gl.generateMipmap(gl.TEXTURE_2D));slots();const l=thNew;thNew=[];for(const [i,n] of l)slot[i]=n;if(l.length>400&&perm&&kind)paint();else for(const [i] of l)mark(i)}
+      if(hiNew.length&&hiTx){onTex(3,hiTx,()=>gl.generateMipmap(gl.TEXTURE_2D));const l=hiNew;hiNew=[];for(const i of l){const h=HI.get(i);if(h){h.ok=true;mark(i)}}}
+      if(t-saveT>8000){saveT=t;thSave();if(t-clT>12000){clT=t;cloudSave()}}}
   }
   const small=u=>/mzstatic\.com/.test(u)?u.replace(/\/\d+x\d+(bb|cc|sr)?/,'/200x200$1'):/dzcdn\.net|deezer\.com/.test(u)?u.replace(/\/\d+x\d+-/,'/250x250-'):/sndcdn\.com/.test(u)?u.replace('-t500x500.','-t300x300.'):u;
   /* ---------- cartão do álbum ---------- */
@@ -1690,9 +1898,9 @@ const mosaico=(()=>{
   // copia a figura exatamente como está na parede
   function figure(h){
     const Z=77.5/cell;gl.viewport(0,0,cv.width,cv.height);
-    gl.uniform2f(U.cam,h.wx,h.wy);gl.uniform1f(U.zoom,Z);gl.uniform1f(U.amp,0);gl.uniform1f(U.deep,9);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.uniform2f(U.cam,h.wx,h.wy);gl.uniform1f(U.zoom,Z);gl.uniform1f(U.amp,0);gl.uniform1f(U.deep,9);gl.uniform1f(U.ink,1);gl.uniform1f(U.form,1);gl.uniform1f(U.live,1);gl.drawArrays(gl.TRIANGLES,0,3);gl.uniform1f(U.ink,0);
     pvf.width=pvf.height=Math.round(62*dpr);
-    pvf.getContext('2d').drawImage(cv,Math.round((W/2-31)*dpr),Math.round((H/2-31)*dpr),pvf.width,pvf.height,0,0,pvf.width,pvf.height);last=0;
+    pvf.getContext('2d').drawImage(cv,Math.round((W/2-31)*dpr),Math.round((H/2-31)*dpr),pvf.width,pvf.height,0,0,pvf.width,pvf.height);last=0;dirty=true;
   }
   function open(h,html,label){
     pvt.innerHTML=html;pvc.setAttribute('aria-label',label);pv.classList.add('on');figure(h);
@@ -1726,10 +1934,12 @@ const mosaico=(()=>{
   const pts=new Map();let gap=0,mid=null,moved=0,lastTap=0,lastMove=0;
   const two=()=>{const [a,b]=[...pts.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
   let vd=0,zx=0,zy=0,ho=0; // velocidade do zoom e onde os dedos estavam
-  function zoomAt(x,y,f,keep){ // o ponto embaixo dos dedos fica parado, no globo e na parede
-    if(!keep)vd=0;
-    const wx=cx+(x-W/2)/z,wy=cy+(y-H/2)/z;home=false;deep+=Math.log(f||1);clamp();
-    if(z>1){cx=wx-(x-W/2)/z;cy=wy-(y-H/2)/z}clamp();
+  let ax=0,ay=0,aT=-1e9,aN=0;
+  function zoomAt(x,y,f,keep){ // o globo cresce centralizado e, conforme passa da tela, vai para o ponto que você escolheu
+    if(!keep)vd=0;const t=performance.now();
+    if(t-aT>350||aN!==pts.size&&pts.size){ax=cx+(x-W/2)/z;ay=cy+(y-H/2)/z;const X=W/2,Y=H/2-56,d=Math.hypot(ax-X,ay-Y),m=GR()*.86;if(d>m){ax=X+(ax-X)*m/d;ay=Y+(ay-Y)*m/d}}aT=t;aN=pts.size;
+    home=false;deep+=Math.log(f||1);deep=Math.min(far(),Math.max(0,deep));z=Math.exp(deep);
+    cx=ax-(x-W/2)/z;cy=ay-(y-H/2)/z;clamp();
   }
   cv.addEventListener('pointerdown',e=>{
     try{cv.setPointerCapture(e.pointerId)}catch(x){}
@@ -1741,7 +1951,7 @@ const mosaico=(()=>{
     const p=pts.get(e.pointerId);if(!p)return;
     const dx=e.clientX-p.x,dy=e.clientY-p.y,dt=Math.max(8,e.timeStamp-lastMove);lastMove=e.timeStamp;
     p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
-    if(pts.size>=2){const m=two();cx-=(m.x-mid.x)/z;cy-=(m.y-mid.y)/z;const f=m.d/(gap||m.d),v0=vd;zoomAt(m.x,m.y,f);vd=v0*.6+Math.log(f)/dt*.4*(pts.size>1?2:1);zx=m.x;zy=m.y;mid=m;gap=m.d}
+    if(pts.size>=2){const m=two();const f=m.d/(gap||m.d),v0=vd;zoomAt(m.x,m.y,f);vd=v0*.6+Math.log(f)/dt*.4*(pts.size>1?2:1);zx=m.x;zy=m.y;mid=m;gap=m.d}
     else if(globe()){fx=p.x;fy=p.y;if(moved<6)return;target=0;
       const g=57.3/(165*Math.min(W/390,H/700)*Math.exp(deep)),a=-dx*g/Math.max(.35,Math.cos(tilt/57.3)),b=dy*g; // a terra acompanha o dedo
       turn(a,b);vs=vs*.5+a/dt*.5;vt=vt*.5+b/dt*.5}
@@ -1768,18 +1978,18 @@ const mosaico=(()=>{
     b.forEach(e=>{e.style.fontSize=''});
     while(s>10&&tight()){s-=.5;b.forEach(e=>{e.style.fontSize=s+'px'})}
   }
-  const api={open,close,hit,thLoad,
+  const api={open,close,hit,thLoad,cloud,
     show(n,items){
       const changed=Math.max(1,n)!==count||!on;count=Math.max(1,n);
       if(!on){if(api.keep)api.keep=false;else{deep=vx=vy=vd=vs=vt=0;tilt=-8;home=false}} // o Início abre no globo; voltando de um álbum, no mesmo ponto da parede
       nums.innerHTML=items.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');
       on=true;document.body.classList.add('mzv');
-      if(changed){wipe();layout()}
+      if(changed){wipe();layout();permKey=''}
       fit();
       if(!raf)raf=requestAnimationFrame(draw);
     },
     hide(){on=false;clearTimeout(tapTm);wipe();pts.clear();target=amp=0;document.body.classList.remove('mz','mzv')},
-    els:[cv,caps,edge,shade,nums],fresh(){capNew=true}
+    els:[cv,edge,shade,nums],fresh(){askAt=''}
   };
   return api;
 })();
@@ -1802,7 +2012,14 @@ function known(k){
   if(!KNW){KNW=new Map();for(const l of KLIST.split('\n')){const c=l.slice(0,2);for(const n of l.slice(3).split('|')){const x=lzName(n);if(!KNW.has(x))KNW.set(x,CC[c])}}}
   let r=KNC.get(k);if(r===undefined)KNC.set(k,r=KNW.get(lzName(k))||null);return r;
 }
-const KLIST=`BR:Caetano Veloso|Gilberto Gil|Gal Costa|Maria Bethânia|Chico Buarque|Milton Nascimento|Jorge Ben Jor|Jorge Ben|Tim Maia|Djavan|Elis Regina|Rita Lee|Os Mutantes|Mutantes|Novos Baianos|Tom Jobim|Antônio Carlos Jobim|João Gilberto|Vinicius de Moraes|Toquinho|Nara Leão|Baden Powell|Astrud Gilberto|Bebel Gilberto|Marcos Valle|Azymuth|Sérgio Mendes|Arthur Verocai|Cartola|Paulinho da Viola|Clara Nunes|Beth Carvalho|Alcione|Zeca Pagodinho|Martinho da Vila|Jorge Aragão|Fundo de Quintal|Arlindo Cruz|Dona Ivone Lara|Elza Soares|Tom Zé|Secos & Molhados|Ney Matogrosso|Raul Seixas|Belchior|Zé Ramalho|Alceu Valença|Geraldo Azevedo|Elba Ramalho|Fagner|Luiz Gonzaga|Dominguinhos|Lô Borges|Beto Guedes|Clube da Esquina|14 Bis|Flávio Venturini|Boca Livre|Guilherme Arantes|Roberto Carlos|Erasmo Carlos|Wanderléa|Cassiano|Hyldon|Banda Black Rio|Tony Tornado|Gerson King Combo|Sandra de Sá|Lulu Santos|Cazuza|Barão Vermelho|Legião Urbana|Os Paralamas do Sucesso|Titãs|Kid Abelha|Capital Inicial|Engenheiros do Hawaii|Ira!|RPM|Blitz|Ultraje a Rigor|Lobão|Marina Lima|Adriana Calcanhotto|Marisa Monte|Tribalistas|Arnaldo Antunes|Carlinhos Brown|Zélia Duncan|Cássia Eller|Nando Reis|Skank|Jota Quest|Pato Fu|Los Hermanos|Marcelo Camelo|Rodrigo Amarante|Mallu Magalhães|Charlie Brown Jr.|O Rappa|Planet Hemp|Marcelo D2|Chico Science & Nação Zumbi|Nação Zumbi|Mundo Livre S/A|Raimundos|Sepultura|Angra|CPM 22|NX Zero|Fresno|Pitty|Natiruts|Vanessa da Mata|Ana Carolina|Maria Rita|Maria Gadú|Céu|Tulipa Ruiz|Criolo|Emicida|Racionais MC's|Racionais Mc’s|Sabotage|MV Bill|Black Alien|BNegão|Rael|Projota|Rashid|Baco Exu do Blues|BaianaSystem|Djonga|BK'|BK|Filipe Ret|Matuê|Teto|Wiu|L7NNON|Orochi|Xamã|Veigh|KayBlack|Tasha & Tracie|Tasha|Tracie|Ebony|Ajuliacosta|Duquesa|MC Luanna|Karol Conká|Rico Dalasam|Linn da Quebrada|Liniker|Liniker e os Caramelows|Luedji Luna|Xênia França|Majur|Anelis Assumpção|Serena Assumpção|Itamar Assumpção|Curumin|Kiko Dinucci|Juçara Marçal|Metá Metá|Rômulo Fróes|Tim Bernardes|O Terno|Boogarins|Terno Rei|Carne Doce|Ana Frango Elétrico|Letrux|Letícia Novaes|Jadsa|Josyara|Marina Sena|Rosa Neon|FBC|Don L|Mateus Fazeno Rock|Febem|Fleezus|Cesrv|Rodrigo Ogi|Kamau|Jup do Bairro|Tagua Tagua|Castello Branco|Silva|Rubel|Dônica|Zé Ibarra|Bala Desejo|Dora Morelenbaum|Julia Mestre|Lucas Nunes|Tom Veloso|Moreno Veloso|Domenico Lancellotti|Kassin|Thiago Amud|Duda Beat|Johnny Hooker|Pabllo Vittar|Gloria Groove|Anitta|Ludmilla|IZA|Luísa Sonza|Jão|Vitor Kley|Anavitória|Melim|Tiago Iorc|Gaby Amarantos|Dona Onete|Banda Calypso|Joelma|Calcinha Preta|Ivete Sangalo|Daniela Mercury|Claudia Leitte|Banda Eva|Olodum|Timbalada|É O Tchan|Chiclete com Banana|Harmonia do Samba|Psirico|Léo Santana|Péricles|Exaltasamba|Thiaguinho|Sorriso Maroto|Ferrugem|Belo|Raça Negra|Só Pra Contrariar|Alexandre Pires|Menos É Mais|Grupo Revelação|Turma do Pagode|Marília Mendonça|Gusttavo Lima|Luan Santana|Jorge & Mateus|Henrique & Juliano|Maiara & Maraisa|Simone & Simaria|Zé Neto & Cristiano|Ana Castela|Zezé di Camargo & Luciano|Chitãozinho & Xororó|Leandro & Leonardo|Sandy & Junior|Sandy|Almir Sater|Renato Teixeira|Sérgio Reis|MC Kevin o Chris|MC Hariel|MC Ryan SP|MC IG|MC Cabelinho|MC Poze do Rodo|MC Livinho|MC Kevinho|MC Fioti|MC Carol|MC Marcinho|Claudinho & Buchecha|Valesca Popozuda|Tati Quebra Barraco|Bonde do Tigrão|Furacão 2000|DJ Marlboro|Dennis DJ|Pedro Sampaio|Pedro Santos|DJ Arana|DJ K|DJ Ramon Sucesso|DJ Anderson do Paraíso|Badsista|Mu540|Alok|Vintage Culture|Tropkillaz|Omulu|Rincon Sapiência|Mano Brown|Edi Rock|Dexter|RZO|Facção Central|SNJ|Tássia Reis|Drik Barbosa|Mc Tha|Mahmundi|Jaloo|Luiza Lian|Maglore|Francisco, el Hombre|Francisco El Hombre|Scalene|Supercombo|Far From Alaska|Cansei de Ser Sexy|CSS|Bonde do Rolê|Hermeto Pascoal|Egberto Gismonti|Naná Vasconcelos|Airto Moreira|Flora Purim|Eumir Deodato|Deodato|João Donato|Edu Lobo|Dori Caymmi|Dorival Caymmi|Nana Caymmi|Joyce|Joyce Moreno|Ivan Lins|João Bosco|Aldir Blanc|Gonzaguinha|Luiz Melodia|Jards Macalé|Sérgio Sampaio|Walter Franco|Odair José|Evinha|Trio Mocotó|Pedro Santos|Moacir Santos|Quarteto em Cy|MPB4|Os Tincoãs|Seu Jorge|Farofa Carioca|Lenine|Zeca Baleiro|Chico César|Otto|Siba|Cordel do Fogo Encantado|Mombojó|Mariana Aydar|Roberta Sá|Teresa Cristina|Moacyr Luz|Fafá de Belém|Simone|Zizi Possi|Leila Pinheiro|João Gomes|Xand Avião|Wesley Safadão|Falamansa|Mestrinho|Rastapé|Mastruz com Leite|Amado Batista|Reginaldo Rossi|Padre Marcelo Rossi|Aline Barros|Xuxa|Trem da Alegria|Balão Mágico|Mamonas Assassinas|Yago Oproprio|Budah|Os Garotin|Melly|Rachel Reis|Jovem Dionisio|Lagum|Gilsons|Alaíde Costa|Claudya|Sessa|Nyron Higor|Rogê|Papatinho|Costa Gold|Haikaiss|Poesia Acústica|Djavan|Vitor Ramil|Kleiton & Kledir|Nenhum de Nós|Cachorro Grande|Bidê ou Balde|Comunidade Nin-Jitsu
+const KLIST=`BR:Armandinho|BK|BK'|DENNIS|Strike|Choice|Jean Tassy|Jerry Smith|Chris MC|Class A|KVSH|Yunk Vino|Flor Gil|Leonardo|Juliette|Rebecca|MC Guime|MC's Jhowzinho & Kadinho|Cidinho & Doca|Gian & Giovani|Thaeme & Thiago|Deco & Luco|Mc's Zaac & Jerry|João Neto & Frederico
+US:Melanie Martinez|Chris Brown|WILLOW|Buddy|MAX|Steve Aoki|UMI|Moonchild|Brandy|REI AMI|Daryl Hall & John Oates|Selena Gomez & The Scene|Astronauts, etc.
+GB:Bakar|Nao|MARINA|Rina Sawayama|The Kooks|beabadoobee|Cat Stevens|M.I.A.|Belle & Sebastian
+CA:Emanuel|Tegan & Sara
+AU:Sticky Fingers|Babe Rainbow
+PR:Luis Fonsi|Chencho Corleone|Cosculluela
+ES:Beny Jr & El Guincho
+BR:Caetano Veloso|Gilberto Gil|Gal Costa|Maria Bethânia|Chico Buarque|Milton Nascimento|Jorge Ben Jor|Jorge Ben|Tim Maia|Djavan|Elis Regina|Rita Lee|Os Mutantes|Mutantes|Novos Baianos|Tom Jobim|Antônio Carlos Jobim|João Gilberto|Vinicius de Moraes|Toquinho|Nara Leão|Baden Powell|Astrud Gilberto|Bebel Gilberto|Marcos Valle|Azymuth|Sérgio Mendes|Arthur Verocai|Cartola|Paulinho da Viola|Clara Nunes|Beth Carvalho|Alcione|Zeca Pagodinho|Martinho da Vila|Jorge Aragão|Fundo de Quintal|Arlindo Cruz|Dona Ivone Lara|Elza Soares|Tom Zé|Secos & Molhados|Ney Matogrosso|Raul Seixas|Belchior|Zé Ramalho|Alceu Valença|Geraldo Azevedo|Elba Ramalho|Fagner|Luiz Gonzaga|Dominguinhos|Lô Borges|Beto Guedes|Clube da Esquina|14 Bis|Flávio Venturini|Boca Livre|Guilherme Arantes|Roberto Carlos|Erasmo Carlos|Wanderléa|Cassiano|Hyldon|Banda Black Rio|Tony Tornado|Gerson King Combo|Sandra de Sá|Lulu Santos|Cazuza|Barão Vermelho|Legião Urbana|Os Paralamas do Sucesso|Titãs|Kid Abelha|Capital Inicial|Engenheiros do Hawaii|Ira!|RPM|Blitz|Ultraje a Rigor|Lobão|Marina Lima|Adriana Calcanhotto|Marisa Monte|Tribalistas|Arnaldo Antunes|Carlinhos Brown|Zélia Duncan|Cássia Eller|Nando Reis|Skank|Jota Quest|Pato Fu|Los Hermanos|Marcelo Camelo|Rodrigo Amarante|Mallu Magalhães|Charlie Brown Jr.|O Rappa|Planet Hemp|Marcelo D2|Chico Science & Nação Zumbi|Nação Zumbi|Mundo Livre S/A|Raimundos|Sepultura|Angra|CPM 22|NX Zero|Fresno|Pitty|Natiruts|Vanessa da Mata|Ana Carolina|Maria Rita|Maria Gadú|Céu|Tulipa Ruiz|Criolo|Emicida|Racionais MC's|Racionais Mc’s|Sabotage|MV Bill|Black Alien|BNegão|Rael|Projota|Rashid|Baco Exu do Blues|BaianaSystem|Djonga|BK'|BK|Filipe Ret|Matuê|Teto|Wiu|L7NNON|Orochi|Xamã|Veigh|KayBlack|Tasha & Tracie|Tasha|Tracie|Ebony|Ajuliacosta|Duquesa|MC Luanna|Karol Conká|Rico Dalasam|Linn da Quebrada|Liniker|Liniker e os Caramelows|Luedji Luna|Xênia França|Majur|Anelis Assumpção|Serena Assumpção|Itamar Assumpção|Curumin|Kiko Dinucci|Juçara Marçal|Metá Metá|Rômulo Fróes|Tim Bernardes|O Terno|Boogarins|Terno Rei|Carne Doce|Ana Frango Elétrico|Letrux|Letícia Novaes|Jadsa|Josyara|Marina Sena|Rosa Neon|FBC|Don L|Mateus Fazeno Rock|Febem|Fleezus|Cesrv|Rodrigo Ogi|Kamau|Jup do Bairro|Tagua Tagua|Castello Branco|Silva|Rubel|Dônica|Zé Ibarra|Bala Desejo|Dora Morelenbaum|Julia Mestre|Lucas Nunes|Tom Veloso|Moreno Veloso|Domenico Lancellotti|Kassin|Thiago Amud|Duda Beat|Johnny Hooker|Pabllo Vittar|Gloria Groove|Anitta|Ludmilla|IZA|Luísa Sonza|Jão|Vitor Kley|Anavitória|Melim|Tiago Iorc|Gaby Amarantos|Dona Onete|Banda Calypso|Joelma|Calcinha Preta|Ivete Sangalo|Daniela Mercury|Claudia Leitte|Banda Eva|Olodum|Timbalada|É O Tchan|Chiclete com Banana|Harmonia do Samba|Psirico|Léo Santana|Péricles|Exaltasamba|Thiaguinho|Sorriso Maroto|Ferrugem|Belo|Raça Negra|Só Pra Contrariar|Alexandre Pires|Menos É Mais|Grupo Revelação|Turma do Pagode|Marília Mendonça|Gusttavo Lima|Luan Santana|Jorge & Mateus|Henrique & Juliano|Maiara & Maraisa|Simone & Simaria|Zé Neto & Cristiano|Ana Castela|Zezé di Camargo & Luciano|Chitãozinho & Xororó|Leandro & Leonardo|Sandy & Junior|Sandy|Almir Sater|Renato Teixeira|Sérgio Reis|MC Kevin o Chris|MC Hariel|MC Ryan SP|MC IG|MC Cabelinho|MC Poze do Rodo|MC Livinho|MC Kevinho|MC Fioti|MC Carol|MC Marcinho|Claudinho & Buchecha|Valesca Popozuda|Tati Quebra Barraco|Bonde do Tigrão|Furacão 2000|DJ Marlboro|Dennis DJ|Pedro Sampaio|Pedro Santos|DJ Arana|DJ K|DJ Ramon Sucesso|DJ Anderson do Paraíso|Badsista|Mu540|Alok|Vintage Culture|Tropkillaz|Omulu|Rincon Sapiência|Mano Brown|Edi Rock|Dexter|RZO|Facção Central|SNJ|Tássia Reis|Drik Barbosa|Mc Tha|Mahmundi|Jaloo|Luiza Lian|Maglore|Francisco, el Hombre|Francisco El Hombre|Scalene|Supercombo|Far From Alaska|Cansei de Ser Sexy|CSS|Bonde do Rolê|Hermeto Pascoal|Egberto Gismonti|Naná Vasconcelos|Airto Moreira|Flora Purim|Eumir Deodato|Deodato|João Donato|Edu Lobo|Dori Caymmi|Dorival Caymmi|Nana Caymmi|Joyce|Joyce Moreno|Ivan Lins|João Bosco|Aldir Blanc|Gonzaguinha|Luiz Melodia|Jards Macalé|Sérgio Sampaio|Walter Franco|Odair José|Evinha|Trio Mocotó|Pedro Santos|Moacir Santos|Quarteto em Cy|MPB4|Os Tincoãs|Seu Jorge|Farofa Carioca|Lenine|Zeca Baleiro|Chico César|Otto|Siba|Cordel do Fogo Encantado|Mombojó|Mariana Aydar|Roberta Sá|Teresa Cristina|Moacyr Luz|Fafá de Belém|Simone|Zizi Possi|Leila Pinheiro|João Gomes|Xand Avião|Wesley Safadão|Falamansa|Mestrinho|Rastapé|Mastruz com Leite|Amado Batista|Reginaldo Rossi|Padre Marcelo Rossi|Aline Barros|Xuxa|Trem da Alegria|Balão Mágico|Mamonas Assassinas|Yago Oproprio|Budah|Os Garotin|Melly|Rachel Reis|Jovem Dionisio|Lagum|Gilsons|Alaíde Costa|Claudya|Sessa|Nyron Higor|Rogê|Papatinho|Costa Gold|Haikaiss|Poesia Acústica|Djavan|Vitor Ramil|Kleiton & Kledir|Nenhum de Nós|Cachorro Grande|Bidê ou Balde|Comunidade Nin-Jitsu
 US:Frank Ocean|Tyler, The Creator|Kendrick Lamar|Kanye West|JAY-Z|Beyoncé|Solange|SZA|Childish Gambino|Travis Scott|Mac Miller|Earl Sweatshirt|Odd Future|Brockhampton|Steve Lacy|The Internet|Syd|Anderson .Paak|Thundercat|Flying Lotus|Kali Uchis|Lana Del Rey|Billie Eilish|Taylor Swift|Ariana Grande|Lady Gaga|Madonna|Michael Jackson|Prince|Stevie Wonder|Marvin Gaye|Bruno Mars|Katy Perry|Miley Cyrus|Olivia Rodrigo|Sabrina Carpenter|Chappell Roan|Doja Cat|Megan Thee Stallion|Cardi B|Nicki Minaj|Lil Nas X|Lizzo|Mitski|Phoebe Bridgers|Boygenius|Big Thief|Bon Iver|Sufjan Stevens|Beach House|Animal Collective|MGMT|The Strokes|Julian Casablancas|The Voidz|LCD Soundsystem|Vampire Weekend|Talking Heads|Nirvana|Pearl Jam|Foo Fighters|Red Hot Chili Peppers|Metallica|Green Day|Blink-182|Paramore|Linkin Park|System of a Down|The Doors|Bob Dylan|Bruce Springsteen|Johnny Cash|Elvis Presley|Aretha Franklin|Nina Simone|Miles Davis|John Coltrane|Louis Armstrong|Ella Fitzgerald|Billie Holiday|Frank Sinatra|OutKast|André 3000|A Tribe Called Quest|De La Soul|Wu-Tang Clan|Nas|2Pac|The Notorious B.I.G.|Eminem|Snoop Dogg|Dr. Dre|50 Cent|A$AP Rocky|Playboi Carti|Lil Uzi Vert|Future|Young Thug|21 Savage|Lil Wayne|Pharrell Williams|N.E.R.D|Clipse|Pusha T|J. Cole|Vince Staples|Denzel Curry|JPEGMAFIA|Danny Brown|Death Grips|Clairo|Dominic Fike|Omar Apollo|Khalid|Giveon|Brent Faiyaz|Summer Walker|Jhené Aiko|H.E.R.|Erykah Badu|D'Angelo|Lauryn Hill|Fugees|Alicia Keys|Mariah Carey|Whitney Houston|Britney Spears|Justin Timberlake|Usher|TLC|Destiny's Child|Aaliyah|Missy Elliott|Janet Jackson|Tina Turner|Earth, Wind & Fire|keshi|Macklemore & Ryan Lewis|Chance the Rapper|Noname|Smino|Saba|Jean Dawson|Kevin Abstract|Remi Wolf|Magdalena Bay|Caroline Rose|Weyes Blood|St. Vincent|Fiona Apple|Tom Waits|Pixies|Sonic Youth|R.E.M.|The Killers|Skrillex|Diplo|Major Lazer|Porter Robinson|Oneohtrix Point Never|Channel Tres|Yaeji|Ethel Cain|Addison Rae|2hollis|Mk.gee|Dijon|Geese|Cameron Winter
 GB:The Beatles|John Lennon|Paul McCartney|George Harrison|The Rolling Stones|Queen|Pink Floyd|Led Zeppelin|David Bowie|Elton John|Radiohead|Thom Yorke|The Smile|Oasis|Blur|Gorillaz|Damon Albarn|Arctic Monkeys|Alex Turner|The Last Shadow Puppets|Coldplay|Muse|The Cure|The Smiths|Morrissey|Joy Division|New Order|Depeche Mode|Massive Attack|Portishead|Tricky|Aphex Twin|Burial|James Blake|Jamie xx|The xx|Romy|Fred again..|Four Tet|Floating Points|Disclosure|Bicep|Overmono|Joy Orbison|Mount Kimbie|King Krule|Archy Marshall|Loyle Carner|Dave|Stormzy|Skepta|Little Simz|slowthai|Central Cee|J Hus|Jorja Smith|Sampha|Sault|Cleo Sol|Michael Kiwanuka|Amy Winehouse|Adele|Sade|Dua Lipa|Charli xcx|A. G. Cook|SOPHIE|PinkPantheress|FKA twigs|Harry Styles|One Direction|Ed Sheeran|Sam Smith|Florence + the Machine|Florence and the Machine|Florence & The Machine|Kate Bush|Black Sabbath|Ozzy Osbourne|Iron Maiden|The Clash|Sex Pistols|The Police|Sting|Eric Clapton|Fleetwood Mac|Genesis|Phil Collins|Yes|King Crimson|Brian Eno|Roxy Music|T. Rex|Bee Gees|Spice Girls|Jungle|Glass Animals|alt-J|Bring Me The Horizon|black midi|Black Country, New Road|Dry Cleaning|Wet Leg|Idles|Shygirl|Mura Masa|Labi Siffre|Nick Drake|Ezra Collective|Kokoroko|Nia Archives|Jai Paul|Lola Young|RAYE|Olivia Dean
 CA:Drake|The Weeknd|Justin Bieber|Joni Mitchell|Neil Young|Leonard Cohen|Arcade Fire|Grimes|BADBADNOTGOOD|Daniel Caesar|PARTYNEXTDOOR|Kaytranada|Mac DeMarco|Alvvays|Feist|Tate McRae|Shania Twain|Céline Dion|Avril Lavigne|Alanis Morissette|Broken Social Scene|Nelly Furtado|Charlotte Day Wilson|Crystal Castles|Caribou
@@ -1893,18 +2110,20 @@ const most=(m,min)=>{let b='',n=0;for(const [k,v] of m)if(v>n){b=k;n=v}return n>
 // lugar de um artista: o que a busca achou, conferido com a lista de conhecidos e com o gênero das músicas dele
 function artPlace(k,F){
   if(NOART.test(k))return null;
-  const g=Array.isArray(S.geo[k])?S.geo[k]:null,kn=oldCC(k)||known(k),b=F.br.get(k),c=b?most(b.cc,Math.max(1,b.n*.4)):'';
+  const g=Array.isArray(S.geo[k])?S.geo[k]:null,kn=known(k)||oldCC(k),b=F.br.get(k),c=b?most(b.cc,Math.max(1,b.n*.4)):'';
   if(kn)return g&&degs(g,kn)<(kn===CC.BR?26:kn===CC.US||kn===CC.CA||kn===CC.AU?32:14)&&(kn!==CC.BR||inBR(g))?g:kn;
   if(c==='BR')return g&&inBR(g)?g:CC.BR; // toca música brasileira e a busca apontou para fora: era outro com o mesmo nome
   return g||(c?CC[c]:null);
 }
+const CCX=new Set(Object.values(CC).map(g=>g[0]+','+g[1]));
+mosaico.vague=g=>CCX.has(g[0]+','+g[1]); // é o centro do país, não uma cidade
 let plC=null;
 mosaico.place=i=>{
   const L=group(ALLX,albKey);if(plC?.l!==L||plC.r!==geoRev)plC={l:L,r:geoRev,m:new Map()};
   if(plC.m.has(i))return plC.m.get(i);
   const o=L[i];let r=null;
   if(o){const F=albFacts(),f=F.by.get(o.k);
-    if(!NOART.test(norm(albArt(o.p))))r=splitArtists(albArt(o.p)).length>1?oldCC(norm(albArt(o.p)))||null:null; // dupla com país próprio na lista
+    if(!NOART.test(norm(albArt(o.p))))r=splitArtists(albArt(o.p)).length>1?known(norm(albArt(o.p)))||oldCC(norm(albArt(o.p)))||null:null; // dupla com país próprio na lista
     if(!r)for(const a of splitArtists(albArt(o.p)))if(r=artPlace(a.k,F))break;
     // coletânea ou artista sem lugar: vale quem aparece nas faixas; por último, o gênero do disco
     if(!r&&f)for(const [k] of [...f.ar].sort((a,b)=>b[1]-a[1]))if(r=artPlace(k,F))break;
@@ -2005,15 +2224,6 @@ function cover(k,name){
 function albumCard(k,ar,al){
   return `<div class="alb" data-alb="${esc(k)}">${cover(k,al)}<div class="tl"><div class="t" title="${esc(al)}">${esc(al)}</div>${menuBtn('album',k)}</div>${ar?`<div class="t mu">${esc(ar)}</div>`:''}</div>`;
 }
-// cartões no mesmo formato dos álbuns: capa, nome com ⋮ e linha de baixo
-function songCard(o){
-  const p=o.p,ck=p[3]?akn(p):o.k,t=baseTitle(p[2]);
-  return `<div class="alb" data-song="${esc(o.k)}">${cover(ck,t)}<div class="tl"><div class="t" title="${esc(t)}">${esc(t)}</div>${menuBtn('song',o.k)}</div><div class="t mu">${esc(p[1])}</div></div>`;
-}
-function artistCard(a,n){
-  const k=norm(a);
-  return `<div class="alb art" data-art="${esc(k)}">${cover('@'+k,a)}<div class="tl"><div class="t" title="${esc(a)}">${esc(a)}</div>${menuBtn('artist',k)}</div></div>`;
-}
 function render(){
   closeMenu();applyOpts();document.documentElement.classList.toggle('snp',tab==='Estatísticas'&&!song&&!album&&!artist);
   $('#top').innerHTML=topHTML();updBar();mosaicoSync();
@@ -2047,25 +2257,56 @@ function render(){
 }
 // a tela de Estatísticas faz muita conta: fica pronta de antemão, para o arraste não engasgar (refeita quando os plays mudam)
 let cvAll=null,warmTm;
-function coverFill(){if(cvAll===ALLX||!navigator.onLine||$('#lock'))return;cvAll=ALLX;for(const o of group(ALLX,albKey))if(CVID.get(o.k))queueCover(o.k)}
+// capas que faltam, em silêncio: as que têm código da Apple vão em lotes de 150; as outras, pela lista de discos de cada artista no Deezer
+let cfBusy=false;
+async function coverFill(){
+  if(cfBusy||cvAll===ALLX||!navigator.onLine||$('#lock')||!ALLX.length)return;cvAll=ALLX;cfBusy=true;
+  let ch=0,last=Date.now();
+  const keep=async f=>{if(ch&&(f||Date.now()-last>20000)){ch=0;last=Date.now();await save('covers','cvx','cvm')}};
+  try{
+    const miss=S.cvm,today=Math.floor(Date.now()/864e5),old=today-30;let nm0=0;const by=new Map();
+    for(const o of group(ALLX,albKey)){
+      if(S.covers[o.k]||cvMiss.has(o.k)||miss[o.k]>old)continue;
+      if(CVID.get(o.k)){queueCover(o.k);continue}
+      const a=splitArtists(albArt(o.p))[0];if(!a||NOART.test(a.k))continue;
+      let l=by.get(a.k);if(!l)by.set(a.k,l={n:a.n,l:[]});l.l.push(o)}
+    const q=[...by.values()],cl=t=>lzName(baseTitle(String(t||'').replace(/\s+-\s+(single|ep)$/i,''))),okU=u=>okImg(u)&&!/\/cover\/\//.test(u);
+    let bad=0,i=0;
+    await Promise.all(Array.from({length:5},async()=>{
+      while(i<q.length&&bad<15&&!document.hidden){const a=q[i++],want=lzName(a.n);
+        try{
+          const j=await deezer('search/album',{q:`artist:"${a.n.replace(/"/g,'')}"`,limit:100}),cat=new Map();bad=0;
+          for(const x of j?.data||[]){const n=lzName(x.artist?.name);if(n===want&&okU(x.cover_xl)){const t=cl(x.title);if(t&&!cat.has(t))cat.set(t,x.cover_xl)}}
+          for(const o of a.l){if(S.covers[o.k])continue;
+            const u=cat.get(cl(o.p[3]));
+            if(u){setCover(o.k,u,true);ch++}
+            else{const [ar,nm]=[a.n,o.p[3]];if(!await deezerCover(o.k,ar,nm)){miss[o.k]=today;nm0++}else ch++}}
+        }catch(e){bad++;await sleep(1500)}
+        await keep()}
+    }));
+    if(nm0)await save('cvm');
+    if(i<q.length)cvAll=null; // parou no meio: continua na próxima vez
+  }catch(e){console.warn('capas',e)}finally{await keep(true);cfBusy=false}
+}
 // a tela pronta de cada período fica guardada até os plays (ou os gêneros) mudarem
 let rbC=null;
 function bodyHTML(){
-  const key=[rMode,rMonth,rYear,rFrom,rTo,gMetric,durBusy,OPEN.nodur,Object.keys(S.car).length].join('|');
+  const key=[dkey(new Date()),rMode,rMonth,rYear,rFrom,rTo,gMetric,durBusy,OPEN.nodur,Object.keys(S.car).length].join('|');
   if(rbC?.gc!==GC)rbC={gc:GC,m:new Map()};
   let h=rbC.m.get(key);if(h===undefined)rbC.m.set(key,h=reportBody());return h;
 }
-function warm(){setTimeout(geoFill,2500);setTimeout(coverFill,4000);clearTimeout(warmTm);warmTm=setTimeout(()=>{if(ALL.length&&!sw&&!gs){pickR();bodyHTML()}},700)}
+function warmPlaces(i=0){const L=group(ALLX,albKey),end=performance.now()+6;while(i<L.length&&performance.now()<end)mosaico.place(i++);if(i<L.length&&tab==='Início')setTimeout(()=>warmPlaces(i),30)}
+function warm(){setTimeout(warmPlaces,900);setTimeout(geoFill,2500);setTimeout(coverFill,4000);clearTimeout(warmTm);warmTm=setTimeout(()=>{if(ALL.length&&!sw&&!gs){pickR();bodyHTML()}},700)}
 let songQuery='';
-// quadradinhos ou lista: vale para Músicas, Álbuns e Artistas e fica guardado neste aparelho
-const VIEWS=['grid','cards','list'];
+// cartões ou lista: vale para Músicas, Álbuns e Artistas e fica guardado neste aparelho
+const VIEWS=['cards','list'];
 let view='cards';try{const v=localStorage.getItem('htcs-view2');if(VIEWS.includes(v))view=v;
   if(!localStorage.getItem('htcs-vis1')){localStorage.setItem('htcs-vis1','1');localStorage.setItem('htcs-view2',view='cards')}}catch(e){}
 // ordenar: vale para Músicas, Álbuns e Artistas e fica guardado neste aparelho
 const SORTS=[['top','Mais ouvidos'],['low','Menos ouvidos'],['az','A → Z'],['za','Z → A'],['last','Ouvidos recentemente'],['new','Descobertas recentes'],['old','Descobertas antigas']];
 let sortBy='top';try{const v=localStorage.getItem('htcs-sort');if(SORTS.some(x=>x[0]===v))sortBy=v}catch(e){}
 const sortSel=()=>`<select id="sortby" class="srt" aria-label="Ordenar">${SORTS.map(([k,l])=>`<option value="${k}" ${k===sortBy?'selected':''}>${l}</option>`).join('')}</select>`;
-document.addEventListener('change',e=>{if(e.target.id!=='sortby')return;sortBy=e.target.value;try{localStorage.setItem('htcs-sort',sortBy)}catch(x){}limit=60;render()});
+document.addEventListener('change',e=>{if(e.target.id!=='sortby')return;sortBy=e.target.value;try{localStorage.setItem('htcs-sort',sortBy)}catch(x){}savePrefs();limit=60;render()});
 // primeira e última vez de cada item (ALL vem do mais novo para o mais antigo)
 const tCache=new Map();
 function playTimes(keyFn,id){
@@ -2085,11 +2326,10 @@ function sortItems(list,{key,name,n,keyFn,id}){
   return [...list].sort(cmp);
 }
 const vbar=id=>`<div class="cnt vbar"><span id="${id}" class="mu"></span>${sortSel()}<div class="vt" role="group" aria-label="Exibição">`
-  +`<button type="button" data-view="grid" class="${view==='grid'?'on':''}" aria-label="Quadradinhos" title="Quadradinhos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button>`
-  +`<button type="button" data-view="cards" class="${view==='cards'||view==='grid'&&!optOn('capas')?'on':''}" aria-label="Cartões" title="Cartões"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7.5" height="4.5" rx="1"/><rect x="13" y="4" width="7.5" height="4.5" rx="1"/><rect x="3.5" y="10" width="7.5" height="4.5" rx="1"/><rect x="13" y="10" width="7.5" height="4.5" rx="1"/><rect x="3.5" y="16" width="7.5" height="4.5" rx="1"/><rect x="13" y="16" width="7.5" height="4.5" rx="1"/></svg></button>`
+  +`<button type="button" data-view="cards" class="${view==='cards'?'on':''}" aria-label="Cartões" title="Cartões"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7.5" height="4.5" rx="1"/><rect x="13" y="4" width="7.5" height="4.5" rx="1"/><rect x="3.5" y="10" width="7.5" height="4.5" rx="1"/><rect x="13" y="10" width="7.5" height="4.5" rx="1"/><rect x="3.5" y="16" width="7.5" height="4.5" rx="1"/><rect x="13" y="16" width="7.5" height="4.5" rx="1"/></svg></button>`
   +`<button type="button" data-view="list" class="${view==='list'?'on':''}" aria-label="Lista" title="Lista"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button></div></div>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;
-  view=VIEWS.includes(b.dataset.view)?b.dataset.view:'grid';try{localStorage.setItem('htcs-view2',view)}catch(x){}render()});
+  view=VIEWS.includes(b.dataset.view)?b.dataset.view:'cards';try{localStorage.setItem('htcs-view2',view)}catch(x){}savePrefs();render()});
 const nPlays=n=>n?num(n)+(n===1?' play':' plays'):'na biblioteca';
 // uma linha do modo lista: capa, nome, linha de baixo, plays e ⋮
 const lrow=(attr,kind,k,ck,name,sub,n,cls='')=>`<div class="row lr${cls}" ${attr}="${esc(k)}">${ck?cover(ck,name):''}<div class="tx"><span title="${esc(name)}">${esc(name)}</span>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div>${n===null?'':`<span class="mu np">${nPlays(n)}</span>`}${menuBtn(kind,k)}</div>`;
@@ -2101,7 +2341,7 @@ const artLine=([a,n])=>{const k=norm(a);return lrow('data-art','artist',k,'@'+k,
 const crd=(attr,kind,k,name,sub,cv)=>`<div class="cd" ${attr}="${esc(k)}"><div class="tx"><span class="nm${String(name).split(/\s+/).some(w=>w.length>11)?' sm':''}" title="${esc(name)}">${esc(name)}</span>${sub?`<span class="mu">${esc(sub)}</span>`:''}</div>${cv||''}${menuBtn(kind,k)}</div>`;
 const albCd=o=>crd('data-alb','album',o.k,o.p[3],albArt(o.p),cover(o.k,o.p[3]));
 const artCd=([a])=>crd('data-art','artist',norm(a),a,'',cover('@'+norm(a),a));
-const items=(list,card,line,cd,v=view==='grid'&&!optOn('capas')?'cards':view)=>v==='list'?list.map(line).join(''):v==='cards'?`<div class="grid cards">${list.map(cd).join('')}</div>`:`<div class="grid">${list.map(card).join('')}</div>`;
+const items=(list,line,cd)=>view==='list'?list.map(line).join(''):`<div class="grid cards">${list.map(cd).join('')}</div>`;
 // ---------- busca que acha nomes diferentes: sem acento, com números no lugar de letras (CA7RIEL, A$AP, P!nk) e com erro de digitação ----------
 const FX={'ø':'o','æ':'ae','œ':'oe','ł':'l','ß':'ss','ð':'d','đ':'d','ı':'i'},LEET={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','8':'b','9':'g','$':'s','!':'i','@':'a','€':'e','¥':'y','|':' '};
 const plain=t=>String(t).normalize('NFKD').replace(/\p{M}+/gu,'').toLowerCase().replace(/[øæœłßðđı]/g,c=>FX[c]).replace(/['\u2019]/g,'');
@@ -2151,21 +2391,42 @@ function find(list,q,textOf){
 function renderSongs(plays){
   const F=find(group(plays,songKey),songQuery,o=>o.k),list=sortItems(F.hit,{key:o=>o.k,name:o=>baseTitle(o.p[2]),n:o=>o.n,keyFn:songKey,id:'s'}).concat(F.near);
   $('#scnt').textContent=`${num(list.length)} ${list.length===1?'música':'músicas'}`;
-  $('#sres').innerHTML=items(list.slice(0,limit),songCard,songLine,o=>crd('data-song','song',o.k,baseTitle(o.p[2]),o.p[1],cover(o.p[3]?akn(o.p):o.k,baseTitle(o.p[2]))))+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
+  $('#sres').innerHTML=items(list.slice(0,limit),songLine,o=>crd('data-song','song',o.k,baseTitle(o.p[2]),o.p[1],cover(o.p[3]?akn(o.p):o.k,baseTitle(o.p[2]))))+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
 // ---------- nada cortado atrás da barra ----------
 // lista que fecha a tela: termina na barra, e a sobra é dividida entre as linhas para a última caber inteira.
 // páginas comuns: a sobra vira respiro entre os itens da primeira tela. Não há nada tampando o conteúdo.
 const topOf=e=>{let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y}; // não muda com animação nem rolagem
 const barLine=()=>Math.floor($('#bar .bp').getBoundingClientRect().top-10);
+// o nome tenta caber na letra normal; se não der, diminui um pouco por vez, sem partir palavra.
+// não coube nem assim: fica só a parte principal ("Sleep Music - 101 Sleep Music Lullabies…" → "Sleep Music"). O nome completo está na página dele
+const shortName=n=>{const a=String(n).trim().split(/\s+[-–—|\/•]\s+|:\s+|\s+[([]/)[0].trim();return a.length>1?a:n};
+const NFIT=[['.sb .cd .nm',[[12.5,1.2,1],[11,1.13,2],[10.3,1.13,2]]],
+  ['.sb .alb .tl .t',[[11.5,1.22,3],[10.5,1.22,3],[9.8,1.22,3]]],
+  ['.sb .alb>.t.mu',[[11,1.3,1],[10.2,1.3,1],[9.4,1.3,1],[8.8,1.3,1]]],
+  ['.sb .lr .tx>span:first-child',[[15,1.2,1],[14,1.2,2],[12.5,1.2,2]]]];
+function fitNames(){
+  for(const [sel,st] of NFIT){
+    let l=[...document.querySelectorAll('#main '+sel+':not([data-nf])')].filter(x=>x.offsetParent);
+    l.forEach(x=>{x.dataset.nf='';x.classList.add('nfm')});
+    const run=l=>{st.forEach(([f,h,n])=>{
+      for(const x of l){x.style.fontSize=f+'px';x.style.lineHeight=h;x.style.webkitLineClamp=n}
+      const no=l.map(x=>x.offsetHeight>f*h*n+2||x.scrollWidth>x.clientWidth+.5);l=l.filter((x,j)=>no[j])});return l};
+    const big=run(l).filter(x=>shortName(x.textContent)!==x.textContent);
+    if(big.length){big.forEach(x=>{x.textContent=shortName(x.textContent)});run(big)}
+    document.querySelectorAll('#main .nfm').forEach(x=>x.classList.replace('nfm','nfd'));
+  }
+}
 function fitBoxes(){
+  fitNames();
   if(!$('#bar .bp'))return; // a tela ainda não foi desenhada
   const end=$('.end'),main=$('#main'),free=barLine(),last=main.lastElementChild;let fill=false;
   main.querySelectorAll('.sb').forEach(b=>{
     if(!b.offsetParent||b.closest('details'))return; // escondida, ou dentro de uma seção que abre e fecha
     const top=topOf(b),H=free-top,isLast=topOf(last)+last.offsetHeight-top-b.offsetHeight<2,e0=parseFloat(b.style.getPropertyValue('--e'))||0;
     const its=[...b.querySelectorAll(':scope>.row,:scope .grid>*')].slice(0,160);
-    const f=isLast&&its.length>0&&b.scrollHeight-e0*its.length>H&&H>=200; // com pouco espaço (celular deitado), a página inteira rola
+    const nr=new Set([...b.querySelectorAll(':scope>.row,:scope .grid>*')].map(x=>x.offsetTop+'|'+(x.parentElement===b?'':x.parentElement.offsetTop))).size; // quantas fileiras
+    const f=isLast&&its.length>0&&b.scrollHeight-e0*nr>H&&H>=200; // com pouco espaço (celular deitado), a página inteira rola
     b.classList.toggle('fill',f);
     if(!f){b.style.maxHeight='none';b.style.setProperty('--e','0px');return}
     // fileiras que cabem inteiras, na altura natural
@@ -2200,7 +2461,8 @@ function fitBoxes(){
 }
 function hideCut(b){
   const end=b.getBoundingClientRect().bottom+1.5,all=[...b.querySelectorAll(':scope>.row,:scope>.ol,:scope .grid>*')];
-  const cut=all.map(x=>{const q=x.getBoundingClientRect();return q.top<end&&q.bottom>end});
+  const t0=b.getBoundingClientRect().top,last=b.scrollTop>2&&b.scrollTop+b.clientHeight>=b.scrollHeight-2;
+  const cut=all.map(x=>{const q=x.getBoundingClientRect();return q.top<end&&q.bottom>end||last&&q.top<t0-1.5&&q.bottom>t0+2});
   all.forEach((x,i)=>{ // título sozinho no fim, sem nenhuma fileira embaixo, some junto
     const alone=x.matches('.ol')&&all[i+1]&&all[i+1].getBoundingClientRect().bottom>end&&x.getBoundingClientRect().top<end;
     x.classList.toggle('cut',cut[i]||!!alone)});
@@ -2253,7 +2515,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!d.open||!d.matches?.
 function renderAlbums(plays){
   const F=find(group(plays,albKey),query,o=>o.k),list=sortItems(F.hit,{key:o=>o.k,name:o=>o.p[3],n:o=>o.n,keyFn:albKey,id:'a'}).concat(F.near);
   const c=$('#alcnt');if(c)c.textContent=`${num(list.length)} ${list.length===1?'álbum':'álbuns'}`;
-  $('#res').innerHTML=items(list.slice(0,limit),o=>albumCard(o.k,albArt(o.p),o.p[3]),albLine,albCd)+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
+  $('#res').innerHTML=items(list.slice(0,limit),albLine,albCd)+(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
 // importar e backup: ficam dentro das Opções
 const importHTML=()=>`<div class="card"><h2 style="margin-top:0">Importar histórico</h2>
@@ -2283,11 +2545,12 @@ document.addEventListener('submit',async e=>{
   if(e.target.id!=='add')return;
   e.preventDefault();
   const f=Object.fromEntries(new FormData(e.target)),t=new Date(f.t).getTime();
+  if(t>Date.now()+6e4)return msg('Essa data ainda não chegou. Confira o dia e a hora.');
   const ar=f.ar.trim(),tr=f.tr.trim();
   if(f.dur&&f.dur.trim()&&!parseTime(f.dur))return msg('Duração inválida. Use minutos:segundos, por exemplo 3:45.');
   if(!addPlay(`m|${t}|${norm(ar)}|${norm(tr)}`,t,ar,tr,f.al.trim(),parseTime(f.dur),'m'))return msg('Essa já está registrada, ou falta preencher algo.');
   rebuild();await save('plays');
-  e.target.tr.value='';e.target.tr.focus();
+  e.target.tr.value='';e.target.dur.value='';e.target.tr.focus();
   msg(`Adicionada: ${tr}, de ${ar}.`);
 });
 // busca no catálogo da Apple (JSONP, o formato que a documentação deles indica para páginas)
@@ -2316,11 +2579,13 @@ async function lookupIds(ids){
   return out;
 }
 // foto do artista pelo Deezer: só aceita nome igual (ignorando acento e pontuação) e foto de verdade (não o desenho padrão)
-let dzLast=0,dzChain=Promise.resolve();
-function deezer(path,params){
-  const run=dzChain.then(async()=>{const w=dzLast+250-Date.now();if(w>0)await sleep(w);dzLast=Date.now();
-    return jsonp('https://api.deezer.com/'+path,{...params,output:'jsonp'})});
-  dzChain=run.catch(()=>{});return run;
+let dzNext=0;
+async function deezer(path,params){
+  for(let k=0;;k++){
+    const now=Date.now();dzNext=Math.max(now,dzNext+125);if(dzNext>now)await sleep(dzNext-now);
+    const j=await jsonp('https://api.deezer.com/'+path,{...params,output:'jsonp'});
+    if(j?.error?.code===4&&k<5){dzNext=Date.now()+3000;continue} // pediu calma
+    return j}
 }
 const lzName=s=>String(s||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+(&|e|and|y)\s+/g,' and ').replace(/[^\p{L}\p{N}]+/gu,'');
 async function artistPhoto(k){
@@ -2527,6 +2792,7 @@ async function search(form){
   }catch(e){box.textContent=e.message}
 }
 async function pick(i){
+  if(new Date($('#when').value||Date.now()).getTime()>Date.now()+6e4)return msg('Essa data ainda não chegou. Confira o dia e a hora.');
   // capa: pelo álbum; se não houver álbum (faixa do SoundCloud), pela própria música
   if(found[i].scTracks)return addScTracks(found[i],new Date($('#when').value||Date.now()).getTime());
   const x=found[i],ar=x.artistName,al=x.collectionName||'',ref=al||baseTitle(x.trackName),k=norm(ar+'|'+ref);
@@ -2534,7 +2800,7 @@ async function pick(i){
   if(ref&&!S.covers[k]&&/^https:\/\/[^'"()\s]+$/.test(u)){S.covers[k]=u;await save('covers')}
   const t=new Date($('#when').value||Date.now()).getTime();
   if(x.sc&&!x.trackTimeMillis){
-    const v=prompt('Não consegui ler a duração desta faixa do SoundCloud.\nDigite a duração (ex.: 3:45) ou deixe em branco.');
+    const v=await ask('Duração da faixa','O SoundCloud não informou. Se souber, digite; senão, pule.',{ok:'Salvar',no:'Pular',input:'3:45'});
     const ms=parseTime(v);if(ms)x.trackTimeMillis=ms;
   }
   if(!x.trackName||x.wrapperType==='collection')return addAlbum(x,t);
@@ -2652,22 +2918,63 @@ async function deezerCover(k,ar,nm){
 // capa de uma música: a do álbum dela, se tiver; senão a da própria música
 function songCoverKey(k){const p=ALLX.find(matcher('song',k));return p&&p[3]?akn(p):k}
 // trocar a capa à mão: link do álbum no Apple Music, endereço de uma imagem, ou vazio para tirar a foto
-async function changeCover(t){
-  const k=t.kind==='album'?t.k:t.kind==='artist'?'@'+t.k:songCoverKey(t.k);
-  const v=prompt('Cole o link do álbum no Apple Music (ou o endereço de uma imagem).\nDeixe vazio e toque em OK para tirar a capa.','');
-  if(v===null)return;
-  const q=v.trim();let u='none';
-  if(q){
-    const am=q.match(/music\.apple\.com\/([a-z]{2})\/(?:album|song)\/(?:[^/?]+\/)?(\d+)(?:\?(?:.*&)?i=(\d+))?/i);
-    if(am){
-      try{const r=await itunes('lookup',{id:am[3]||am[2],country:am[1]});u=String(r[0]?.artworkUrl100||'').replace('100x100','600x600')}
-      catch(e){return msg(e.message)}
-    }else u=q;
-    if(!/^https:\/\/[^'"()\s]+$/.test(u))return msg('Não consegui usar esse link. Cole o link de um álbum do Apple Music ou de uma imagem (https).');
-  }
-  S.covers[k]=u;cvMiss.delete(k);await save('covers');render();
-  msg(u==='none'?'Capa removida.':'Capa trocada.');
+/* ---------- perguntas no visual do app ---------- */
+// devolve true/false; com campo de texto, o texto digitado ou null
+let askEnd=null;
+function ask(title,text,{ok='OK',no='Cancelar',input=''}={}){
+  askEnd?.(input?null:false);
+  return new Promise(res=>{
+    const back=document.activeElement,b=document.createElement('div');b.id='ask';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label',title);
+    b.innerHTML=`<form class="bx"><h3>${esc(title)}</h3><p>${esc(text)}</p>${input?`<input type="text" placeholder="${esc(input)}" autocomplete="off">`:''}<div class="bf"><button type="button" data-no>${esc(no)}</button><button type="submit">${esc(ok)}</button></div></form>`;
+    askEnd=v=>{askEnd=null;b.remove();back?.focus?.({preventScroll:true});res(v)};
+    b.addEventListener('submit',e=>{e.preventDefault();askEnd?.(input?b.querySelector('input').value:true)});
+    b.addEventListener('click',e=>{e.stopPropagation();if(e.target===b||e.target.closest('[data-no]'))askEnd?.(input?null:false)});
+    b.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();askEnd?.(input?null:false)}
+      if(e.key==='Tab'){const l=[...b.querySelectorAll('input,button')],a=l.indexOf(document.activeElement),n=(a+(e.shiftKey?-1:1)+l.length)%l.length;e.preventDefault();l[n].focus()}});
+    document.body.append(b);(b.querySelector('input')||b.querySelector('[type=submit]')).focus();
+  });
 }
+/* ---------- trocar a capa: dentro do menu dos três pontos ---------- */
+let CP=null; // {k: de quem é a capa, own: a de agora, all, l: lista na tela, n: quantas já desenhou}
+function changeCover(t,btn){
+  const k=t.kind==='album'?t.k:t.kind==='artist'?'@'+t.k:songCoverKey(t.k),p0=ALLX.find(matcher(t.kind,t.k));if(!p0)return;
+  const who=new Set((t.kind==='artist'?[{k:t.k}]:t.kind==='album'?splitArtists(albArt(p0)):artistsOf(p0)).map(a=>a.k));
+  const own=okImg(S.covers[k])?S.covers[k]:'',first=S.cfg['co|'+k],seen=new Set(),top=[],mine=[],rest=[],pics=[];
+  const put=(l,u,n,a,r)=>{if(okImg(u)&&!seen.has(u)){seen.add(u);l.push({u,n,a,r})}};
+  // a de agora, a original, as do mesmo artista e depois todas, as mais ouvidas primeiro
+  const me=t.kind==='artist';put(top,own,me?artName(t.k):p0[3]||p0[2],p0[1],me);put(top,first,'Capa original','',me);
+  for(const o of group(ALL,albKey)){const a=albArt(o.p);put(splitArtists(a).some(x=>who.has(x.k))?mine:rest,S.covers[o.k],o.p[3],a)}
+  for(const o of group(ALL,artKey))put(who.has(o.k)?mine:pics,S.covers['@'+o.k],o.name,'',1);
+  const m=document.createElement('div');m.id='pop';m.className='cp';m.setAttribute('role','dialog');m.setAttribute('aria-label','Trocar capa');
+  m.innerHTML='<input type="search" id="cq" placeholder="Buscar" aria-label="Buscar álbum ou artista" autocomplete="off"><div class="cg"></div>';
+  CP={k,own,first,all:[...top,...mine,...rest,...pics]};
+  const g=m.lastChild;document.body.append(m);cpList('');placePop(m,btn);
+  g.addEventListener('scroll',()=>{if(CP&&g.scrollTop+g.clientHeight>g.scrollHeight-400&&CP.n<CP.l.length){CP.n+=60;cpMore()}},{passive:true});
+  let tm;m.firstChild.addEventListener('input',e=>{clearTimeout(tm);const v=e.target.value.trim();tm=setTimeout(()=>{if(CP)cpList(v)},180)});
+  m.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-cu]');if(b)cpPick(CP.l[+b.dataset.cu].u)});
+}
+const cpSmall=u=>/mzstatic\.com/.test(u)?u.replace(/\/\d+x\d+(bb|cc|sr)?/,'/200x200$1'):/dzcdn\.net|deezer\.com/.test(u)?u.replace(/\/\d+x\d+-/,'/250x250-'):u;
+function cpList(q){
+  const F=q?find(CP.all,q,x=>x.a+' '+x.n):null,g=$('#pop .cg');CP.l=F?F.hit.concat(F.near):CP.all;CP.n=60;g.scrollTop=0;
+  g.innerHTML=CP.l.length?'':'<p>Nada encontrado.</p>';if(CP.l.length)cpMore();
+}
+function cpMore(){
+  const g=$('#pop .cg'),from=g.children.length;
+  g.insertAdjacentHTML('beforeend',CP.l.slice(from,CP.n).map((x,i)=>`<button type="button" class="${x.r?'rdd ':''}${x.u===CP.own?'on':''}" data-cu="${from+i}" title="${esc(x.n)}" aria-label="${esc(x.n)}"><div class="cv has">${imgTag(cpSmall(x.u))}</div></button>`).join(''));
+}
+let cpOld=null;
+async function cpSet(k,u,first,hand){
+  if(hand)S.cfg['cm|'+k]=1;else delete S.cfg['cm|'+k];
+  if(u)S.covers[k]=u;else delete S.covers[k];
+  if(first&&first!==u)S.cfg['co|'+k]=first;else delete S.cfg['co|'+k];
+  S.cvx[k]=1;cvMiss.delete(k);mosaico.fresh();const p=scrolls();render();putBack(p);await save('covers','cvx','cfg');
+}
+async function cpPick(u){
+  const {k,own,first}=CP;closeMenu();if(u===own)return;
+  cpOld={k,own,first,hand:!!S.cfg['cm|'+k]};await cpSet(k,u,first||own,u!==first);
+  msg('Capa trocada.');$('#msg').insertAdjacentHTML('beforeend','<button type="button" data-undoc>Desfazer</button>');
+}
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-undoc]')||!cpOld)return;const o=cpOld;cpOld=null;await cpSet(o.k,o.own,o.first,o.hand);msg('Capa de antes de volta.')});
 // imagem de capa que falhou: tira, mostra a letra e busca de novo (uma vez por endereço)
 const badImg=new Set();
 document.addEventListener('error',e=>{
@@ -2854,7 +3161,7 @@ function renderArtistList(){
   const F=find(allNames().map(a=>[a,count.get(norm(a))||0]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),artistQuery,([a])=>a);
   const list=sortItems(F.hit,{key:([a])=>norm(a),name:([a])=>a,n:([,n])=>n,keyFn:artKey,id:'r'}).concat(F.near);
   $('#acnt').textContent=`${num(list.length)} ${list.length===1?'artista':'artistas'}`;
-  $('#alist').innerHTML=items(list.slice(0,limit),([a,n])=>artistCard(a,n),artLine,artCd)
+  $('#alist').innerHTML=items(list.slice(0,limit),artLine,artCd)
     +(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
 /* ---------- Estatísticas: gráficos e retrospectiva ---------- */
@@ -2918,10 +3225,10 @@ function carHTML(a,b){
 let rMode='tudo',rMonth='',rYear='';
 let fsCache=null,fsLen=-1;
 function firstSeen(){ // primeira vez de cada artista, música e álbum (ALL está do mais novo para o mais antigo)
-  if(fsLen===ALL.length&&fsCache)return fsCache;
+  if(fsLen===ALL&&fsCache)return fsCache;
   const art=new Map(),so=new Map(),al=new Map();
   for(const p of ALL){for(const a of artistsOf(p))art.set(a.k,p[0]);so.set(skn(p),p[0]);const ak=albKey(p);if(ak)al.set(norm(ak),p[0])}
-  fsCache={art,so,al};fsLen=ALL.length;return fsCache;
+  fsCache={art,so,al};fsLen=ALL;return fsCache;
 }
 function rangeOf(preset){
   const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),d=now.getDate(),t0=new Date(y,mo,d);let a,b=t0;
@@ -2935,6 +3242,19 @@ const PRESETS=[['7d','7 dias'],['30d','30 dias'],['90d','90 dias']];
 let mwC=null;
 function monthsWithData(){if(mwC?.all===ALL)return mwC.v;const s=new Set();for(const p of ALL){const d=new Date(p[0]);s.add(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}mwC={all:ALL,v:[...s].sort().reverse()};return mwC.v}
 function rBounds(){
+  const R=rBase();if(rMode==='tudo'||!(R.b>R.a)||!ALL.length)return R;
+  const n=new Date(),end=new Date(n.getFullYear(),n.getMonth(),n.getDate(),23,59,59,999).getTime(),f=pday(dkey(new Date(ALL.at(-1)[0]))).getTime();
+  const nd=(a,b)=>Math.round((pday(dkey(new Date(b)))-pday(dkey(new Date(a))))/864e5)+1;
+  // ainda não acabou: vai até hoje e compara com o mesmo pedaço do anterior
+  if(R.b>end&&R.a<=end){R.b=end;
+    if(rMode==='mes'){R.pb=Math.min(R.pb,new Date(R.y,R.mo-1,n.getDate(),23,59,59,999).getTime());const d=new Date(R.pb).getDate();R.prev=(d>1?'1–':'')+d+' '+R.prev}
+    else if(rMode==='ano')R.pb=Math.min(R.pb,new Date(R.y-1,n.getMonth(),n.getDate(),23,59,59,999).getTime());
+    else R.pa=pday(dkey(new Date(R.a-nd(R.a,R.b)*864e5+432e5))).getTime()}
+  // o diário começou no meio: conta a partir do primeiro dia
+  if(R.a<f&&f<=R.b)R.a=f;
+  R.days=nd(R.a,R.b);return R;
+}
+function rBase(){
   if(rMode==='tudo'){const A=new Date(ALL.length?ALL.at(-1)[0]:Date.now()),B=new Date(ALL.length?ALL[0][0]:Date.now()),d0=pday(dkey(A)),d1=pday(dkey(B));
     return {a:d0.getTime(),b:new Date(d1.getFullYear(),d1.getMonth(),d1.getDate(),23,59,59,999).getTime(),pa:1,pb:0,title:'Todos os anos',prev:'',days:Math.round((d1-d0)/864e5)+1,unit:'tudo',since:`desde ${MO[A.getMonth()]} ${A.getFullYear()}`}}
   if(rMode==='mes'){const y=+rMonth.slice(0,4),mo=+rMonth.slice(5)-1;
@@ -2952,7 +3272,7 @@ function pickR(){
   const months=monthsWithData(),years=[...new Set(months.map(x=>x.slice(0,4)))];
   if(!rMonth||!months.includes(rMonth))rMonth=months[0]||'';
   if(!rYear||!years.includes(rYear))rYear=years[0]||'';
-  if(!rFrom||!rTo)[rFrom,rTo]=rangeOf(rPreset);
+  if(rPreset||!rFrom||!rTo)[rFrom,rTo]=rangeOf(rPreset);
   return {months,years};
 }
 function renderReport(m){
@@ -3024,7 +3344,7 @@ function reportBody(){
 
   // ----- gêneros (Apple) e nanogêneros (Wikidata, pelos artistas) -----
   const gt=new Map();let known=0;const needG=[];
-  for(const x of list){const g=genreOf(x.p),v=mval(x);if(g){gt.set(g,(gt.get(g)||0)+v);known+=v}else needG.push(x.p[3]?akn(x.p):skn(x.p))}
+  for(const x of list){const g=genreOf(x.p),v=mval(x);if(g&&(v||tot)){gt.set(g,(gt.get(g)||0)+v);known+=v}else needG.push(x.p[3]?akn(x.p):skn(x.p))}
   if(needG.length)genreFill(needG);
   const gRows=[...gt].sort((a,b)=>b[1]-a[1]).slice(0,6);
   const topA=arts.slice(0,40),needA=topA.filter(o=>!(o.k in S.agen)).map(o=>o.name);
@@ -3033,7 +3353,7 @@ function reportBody(){
   for(const o of topA){const fix=ARTIST_GENRE[o.k],gs=fix?[fix]:S.agen[o.k]||[],t=gMetric==='t'?(time.get('a'+o.k)||0):o.n;for(const g of gs)nt.set(g,(nt.get(g)||0)+t)}
   const nRows=[...nt].sort((a,b)=>b[1]-a[1]);
   const nano=nRows.filter(([g])=>!GBROAD.has(g.toLowerCase()));
-  const genreCard=card('Gêneros que lideraram',
+  const genreCard=!tot?'':card('Gêneros que lideraram',
     (gRows.length?`<div class="gbig"><b>${esc(gRows[0][0])}</b><span class="mu">${pct(gRows[0][1],known)}% do que tem gênero</span></div>${hbars(gRows,known)}`
       :'<p class="mu">Descobrindo os gêneros…</p>')+
     '')+card('Nanogênero mais escutado',`${nano.length?`<div class="gbig"><b>${esc(nano[0][0])}</b></div>
@@ -3044,24 +3364,26 @@ function reportBody(){
   const pkH=A.H.indexOf(Math.max(...A.H)),pkW=A.W.indexOf(Math.max(...A.W));
   const part=[[0,6,'madrugada'],[6,12,'manhã'],[12,18,'tarde'],[18,24,'noite']].map(([a,b,l])=>[l,A.H.slice(a,b).reduce((s,v)=>s+v,0)]).sort((a,b)=>b[1]-a[1]);
   const wkEnd=A.W[0]+A.W[6];
-  const ritmo=`<div class="rhd"><h2>Ritmo</h2></div><div class="nums k4 k3">
+  const ritmo=!tot?'<div class="rhd"><h2>Ritmo</h2></div><div class="card"><p class="mu">Os plays desse período ainda estão sem duração. Toque em Plays para ver o ritmo.</p></div>':`<div class="rhd"><h2>Ritmo</h2></div><div class="nums k4 k3">
       ${kpi(`${pkH}h–${(pkH+1)%24}h`,'horário de pico',`${pct(A.H[pkH],tot)}% do total`)}
       ${kpi(part[0][0],'parte do dia',`${pct(part[0][1],tot)}% do total`)}
       ${kpi(WDL[pkW],'dia favorito',`${pct(A.W[pkW],tot)}% do total`)}
       ${kpi(`${pct(wkEnd,tot)}%`,'fim de semana',`${pct(tot-wkEnd,tot)}% nos dias úteis`)}
-      ${kpi(durTxt(Math.round(A.min)),'ouvindo música',R.since||`em ${num(R.days)} ${R.days===1?'dia':'dias'}`)}
-      ${kpi(`${num(S2.streak)} ${S2.streak===1?'dia':'dias'}`,'maior sequência',S2.streakFrom?rspan(S2.streakFrom,S2.streakTo):'')}</div>`;
+      ${kpi(gMetric==='t'?num(A.n):durTxt(Math.round(A.min)),gMetric==='t'?'plays':'ouvindo música',R.since||`em ${num(R.days)} ${R.days===1?'dia':'dias'}`)}
+      ${kpi(`${num(S2.streak)} ${S2.streak===1?'dia':'dias'}`,'maior sequência',S2.streakFrom?rspan(S2.streakFrom,S2.streakTo).replace(/20(\d\d)(?=.*–.*20\d\d)|(–.*)20(\d\d)$/g,(m,a,b,c,o,all)=>(all.match(/20\d\d/g)||[]).length<2?m:a||b+c):'')}</div>`;
 
   // em "Tudo" não existe novo nem velho: mostra a média de plays
-  const all=R.unit==='tudo',avg=(l,w)=>{const p=l.length?Math.round(l.reduce((x,o)=>x+o.n,0)/l.length*10)/10:0;return `${num(p)} ${p===1?'play':'plays'} por ${w}`};
+  const all=R.unit==='tudo',T=gMetric==='t',nP=v=>`${num(v)} ${v===1?'play':'plays'}`,r1=v=>Math.round(v*10)/10;
+  const avg=(l,w,id)=>{const n=l.length||1;return `${T?hm(l.reduce((x,o)=>x+(time.get(id+o.k)||0),0)/n):nP(r1(l.reduce((x,o)=>x+o.n,0)/n))} por ${w}`};
+  const old=T&&pv.length?withDur(pv).reduce((x,o)=>x+o.min,0):pv.length,cur=T?A.min:A.n;
   return head+
     `<div class="nums k4 k3">
-      ${kpi(num(A.n),'plays',pv.length?`${delta(A.n,pv.length)} vs ${R.prev}`:all?R.since:R.unit==='livre'?'no período':`nenhum em ${R.prev}`)}
-      ${kpi(hm(A.min/R.days),'média por dia',`${num(Math.round(A.n/R.days*10)/10)} plays por dia`)}
+      ${kpi(T?durTxt(Math.round(A.min)):num(A.n),T?'tempo':'plays',old?`${delta(cur,old)} vs ${R.prev}`:all?R.since:R.unit==='livre'?'no período':`nenhum em ${R.prev}`)}
+      ${kpi(T?hm(A.min/R.days):nP(r1(A.n/R.days)),'média por dia',`${T?hm(A.min/S2.days):nP(r1(A.n/S2.days))} por dia ativo`)}
       ${R.days>999?kpi(num(S2.days),'dias com música',`${pct(S2.days,R.days)}% dos dias`):kpi(`${num(S2.days)} de ${num(R.days)}`,'dias com música',`${pct(S2.days,R.days)}% do período`)}
-      ${kpi(num(songs.length),'músicas',all?avg(songs,'música'):news(newSongs.length,'nova'))}
-      ${kpi(num(arts.length),'artistas',all?avg(arts,'artista'):news(newArts.length,'novo'))}
-      ${kpi(num(albs.length),'álbuns',all?avg(albs,'álbum'):news(newAlbs.length,'novo'))}</div>
+      ${kpi(num(songs.length),'músicas',all?avg(songs,'música','s'):news(newSongs.length,'nova'))}
+      ${kpi(num(arts.length),'artistas',all?avg(arts,'artista','a'):news(newArts.length,'novo'))}
+      ${kpi(num(albs.length),'álbuns',all?avg(albs,'álbum','l'):news(newAlbs.length,'novo'))}</div>
     ${genreCard}
     ${ritmo}${carHTML(R.a,R.b)}${statsHTML(ps,ps,false)}`;
 }
@@ -3093,7 +3415,7 @@ document.addEventListener('change',e=>{
 /* ---------- menu ⋮ e exclusão ---------- */
 const menuBtn=(kind,k)=>`<button class="dots" data-menu="${kind}" data-k="${esc(k)}" aria-label="Mais opções" title="Mais opções">⋮</button>`;
 let menuTarget=null,menuOwner=null;
-function closeMenu(){$('#pop')?.remove()}
+function closeMenu(){$('#pop')?.remove();const w=CP?.wait;CP=null;if(w&&!$('#lock'))render()}
 // quantas vezes você ouviu e por quanto tempo (todas as datas)
 function playInfo(kind,k){
   const {n=0,ms=0}=statIdx(kind).get(k)||{},mins=Math.round(ms/6e4),tempo=!ms?'':mins<60?` · ${num(mins)} min`:` · ${num(Math.floor(mins/60))} h ${mins%60} min`;
@@ -3113,10 +3435,12 @@ function placePop(m,btn){
   m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+'px';
 }
 addEventListener('keydown',e=>{
+  if($('#ask'))return;
   if($('#lock')){if(/^[0-9]$/.test(e.key)){e.preventDefault();pinKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();pinKey('del')}return}
   if(e.key==='Escape'){closeMenu();if(BN){banShow(BN.old);banClose()}}});
-addEventListener('scroll',closeMenu,{passive:true});
-addEventListener('resize',closeMenu);
+const menuGone=()=>{if(document.activeElement?.id!=='cq')closeMenu()};
+addEventListener('scroll',menuGone,{passive:true});
+addEventListener('resize',menuGone);
 // exclui música, álbum ou artista e lembra disso, para a importação não trazer de volta
 const matcher=(kind,k)=>({song:p=>skn(p)===k,album:p=>akn(p)===k,artist:p=>hasArtist(p,k)}[kind]);
 // plays e tempo de cada música, álbum ou artista (todas as datas), guardados até o próximo rebuild()
@@ -3132,7 +3456,7 @@ let lastLog=[];
 async function logNow(kind,k){
   const hits=ALLX.filter(matcher(kind,k));if(!hits.length)return;
   const songs=group(hits,songKey),dm=durMap(),now=Date.now();
-  if(kind==='album'&&!confirm(`Registrar 1 play em cada música de "${hits[0][3]}" que está no diário (${num(songs.length)})?`))return;
+  if(kind==='album'&&!await ask('Acabei de escutar',`Registrar 1 play em cada uma das ${num(songs.length)} músicas de “${hits[0][3]}”?`,{ok:'Registrar'}))return;
   const add=[];let t=now;
   // no álbum, os horários vão para trás conforme a duração de cada música, terminando agora
   for(const o of [...songs].reverse()){
@@ -3167,7 +3491,7 @@ async function deleteItem(kind,k){
   const extra=n?` (${num(n)} ${n>1?'plays':'play'})`:'';
   // artista: as músicas em parceria também saem, então avisa antes
   const duo=kind==='artist'?hits.filter(([,p])=>artistsOf(p).length>1).length:0;
-  if(!confirm(`Excluir ${what} "${name}" do diário${extra}?${duo?`\n\nIsso inclui ${num(duo)} ${duo>1?'plays':'play'} de músicas com outros artistas, que também saem deles.`:''}`))return;
+  if(!await ask(`Excluir “${name}”?`,`Sai do diário ${what}${extra}.${duo?` Isso inclui ${num(duo)} ${duo>1?'plays':'play'} de músicas com outros artistas, que também saem deles.`:''}`,{ok:'Excluir'}))return;
   for(const [key,p] of hits){delete S.plays[key];if(p[5]!=='m')S.deleted[key]=1}
   for(const p of libHits){delete S.lib[p[7]];S.deleted[p[7]]=1}
   if(kind==='artist'){delete S.artists['$'+k];if(artist===k)artist=''}
@@ -3219,7 +3543,7 @@ function durMap(){if(DUR)return DUR;const m=new Map();
   return DUR=m}
 // vários artistas: um link para cada um
 const artistLinks=a=>{const l=splitArtists(a).map(x=>artistLink(x.n));return l.length>1?l.slice(0,-1).join(', ')+' &amp; '+l.at(-1):l.join('')};
-const parseTime=s=>{const a=String(s||'').trim().replace(/[,.]/g,':').split(':').map(Number);return a.some(n=>!(n>=0))?0:a.reduce((t,n)=>t*60+n,0)*1000};
+const parseTime=s=>{if(/^\s*\d{1,2}\s*$/.test(s||'')&&+s<=20)s=s+':00';const a=String(s||'').trim().replace(/[,.]/g,':').split(':').map(Number);return a.some(n=>!(n>=0))?0:a.reduce((t,n)=>t*60+n,0)*1000};
 const songRows=list=>{const dm=durMap();return list.map(o=>`<div class="row op"><span class="st"><button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button> <span class="mu">${artistLinks(o.p[1])}${dm.get(o.k)?' · '+fmtTime(dm.get(o.k)):''}</span></span>${menuBtn('song',o.k)}</div>`).join('')};
 // own: página do próprio artista, não precisa repetir o nome dele em cada disco
 const albumCards=(list,own=false)=>`<div class="grid">${list.map(o=>albumCard(o.k,own?'':albArt(o.p),o.p[3])).join('')}</div>`;
@@ -3229,9 +3553,10 @@ function renderFind(m){
   const ar=all(group(ALLX,artKey),o=>o.k),so=all(group(ALLX,songKey),o=>o.p[2]),al=all(group(ALLX,albKey),o=>o.p[3]);
   if(!ar.length&&!so.length&&!al.length){
     m.innerHTML=`<div class="card">Nada com “${esc(term)}” no seu diário.${Object.keys(S.artists).some(k=>k.includes(q))?'<div class="mu">Mas há um nome parecido na sua planilha de artistas.</div>':''}</div>`;return}
-  m.innerHTML=(ar.length?`<h2>Artistas (${num(ar.length)})</h2>${ar.slice(0,10).map(o=>`<div class="row op">${artistLink(o.name)}${menuBtn('artist',o.k)}</div>`).join('')}`:'')
-    +(so.length?`<h2>Músicas (${num(so.length)})</h2>${songRows(so.slice(0,20))}`:'')
-    +(al.length?`<h2>Álbuns (${num(al.length)})</h2>${albumCards(al.slice(0,12))}`:'');
+  m.innerHTML=(ar.length?`<h2>Artistas (${num(ar.length)})</h2>${ar.slice(0,limit/6).map(o=>`<div class="row op">${artistLink(o.name)}${menuBtn('artist',o.k)}</div>`).join('')}`:'')
+    +(so.length?`<h2>Músicas (${num(so.length)})</h2>${songRows(so.slice(0,limit/3))}`:'')
+    +(al.length?`<h2>Álbuns (${num(al.length)})</h2>${albumCards(al.slice(0,limit/5))}`:'')
+    +(ar.length>limit/6||so.length>limit/3||al.length>limit/5?'<p><button data-more>Ver mais</button></p>':'');
 }
 // ---------- álbum, single ou participação ----------
 // single = até 3 faixas. S.alt guarda quantas faixas o disco tem no catálogo da Apple; sem essa informação, decide pelo nome e pelas músicas
@@ -3299,7 +3624,7 @@ function statsHTML(plays,all=plays,nums=true){
   for(const p of plays){const d=dur.get(skn(p));if(d)ms+=d;else unknown++}
   const min=Math.round(ms/6e4);
   return (nums?statBlock([],[['Tempo',durTxt(min)],['Plays',num(plays.length)],['Músicas',num(group(all,songKey).length)],['Álbuns',num(group(all,albKey).length)],['Artistas',num(group(all,artKey).length)]]):'')
-  +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Corrija logo abaixo.</p>`:'')+`
+  +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. O app busca sozinho.</p>`:'')+`
   ${unknown?noDurHTML(plays,dur):''}`;
 }
 // músicas sem duração: lista com um campo para digitar (ex.: 3:45)
@@ -3317,7 +3642,7 @@ async function dzDuration(ar,tr){
   if(!want)return 0;
   const clean=x=>String(x).replace(/"/g,'');
   for(const q of [`artist:"${clean(ar)}" track:"${clean(baseTitle(tr))}"`,`${clean(ar)} ${clean(baseTitle(tr))}`]){
-    let j;try{j=await deezer('search',{q,limit:10})}catch(e){return 0}
+    let j;try{j=await deezer('search',{q,limit:10})}catch(e){durErr=true;return 0}
     const hit=(j?.data||[]).find(x=>{const t=lzName(baseTitle(x.title||'')),a=lzName(x.artist?.name);
       return t&&a&&x.duration>0&&(t===want||t.startsWith(want)||want.startsWith(t))&&(all.includes(a)||a.includes(wa))});
     if(hit)return hit.duration*1000;
@@ -3329,7 +3654,7 @@ async function itDuration(ar,tr){
   const want=lzName(baseTitle(tr)),noArt=!ar||/^artista desconhecido$/i.test(ar),all=lzName(ar);
   if(!want)return 0;
   for(const country of ['BR','US']){
-    let r;try{r=await itunes('search',{term:(noArt?'':ar+' ')+baseTitle(tr),entity:'song',media:'music',country,limit:15})}catch(e){return 0}
+    let r;try{r=await itunes('search',{term:(noArt?'':ar+' ')+baseTitle(tr),entity:'song',media:'music',country,limit:15})}catch(e){durErr=true;return 0}
     const hit=r.find(x=>{const t=lzName(baseTitle(x.trackName||'')),a=lzName(x.artistName);
       return x.trackTimeMillis>0&&t&&(t===want||t.startsWith(want)||want.startsWith(t))&&(noArt||(a&&(all.includes(a)||a.includes(all))))});
     if(hit)return hit.trackTimeMillis;
@@ -3348,24 +3673,26 @@ async function scDuration(k){
 // preenche sozinho as músicas sem duração (pela ordem de mais ouvidas)
 let durBusy=false;
 // roda sozinho: ao abrir o app e depois de importar. Nada para fazer à mão.
-async function autoDurations(){
-  if(durBusy)return;
-  const dm=durMap(),list=group(ALL.filter(p=>!dm.get(skn(p))),songKey).sort((a,b)=>b.n-a.n);
+// estimativa conferida termina em 1 ms; as antigas são procuradas mais uma vez, porque podem ter vindo de uma falha de internet
+let durErr=false;
+async function autoDurations(say=false){
+  if(durBusy||!navigator.onLine)return;
+  const dm=durMap(),list=group(ALL.filter(p=>{const k=skn(p),v=dm.get(k);return !v||(S.lest[k]===v&&!S.len[k]&&v%1000!==1)}),songKey).sort((a,b)=>b.n-a.n);
   if(!list.length)return;
-  durBusy=true;let ok=0,i=0;if(tab==='Estatísticas')render();
+  const tell=t=>{if(say)msg(t)},vals=[...dm.values()].sort((a,b)=>a-b),med=Math.floor((vals.length?vals[vals.length>>1]:210000)/1000)*1000+1;
+  durBusy=true;let ok=0,est=0,i=0,bad=0;if(tab==='Estatísticas')render();
   try{
-    for(const o of list){i++;msg(`Buscando durações… ${num(i)} de ${num(list.length)} (${num(ok)} encontradas). Pode deixar a página aberta.`);
+    for(const o of list){i++;tell(`Buscando durações… ${num(i)} de ${num(list.length)} (${num(ok)} encontradas). Pode deixar a página aberta.`);
       const bt=$('[data-autodur]');if(bt)bt.textContent=`Buscando… ${num(i)} de ${num(list.length)}`;
-      const ms=await dzDuration(o.p[1],o.p[2])||await itDuration(o.p[1],o.p[2])||await scDuration(o.k);if(!ms)continue;
-      S.len[o.k]=ms;ok++;
-      if(ok%25===0)await save('len');
+      durErr=false;const ms=await dzDuration(o.p[1],o.p[2])||await itDuration(o.p[1],o.p[2])||await scDuration(o.k);
+      if(ms){S.len[o.k]=ms;ok++;bad=0}
+      else if(durErr||!navigator.onLine){if(++bad>=6)break;continue} // falhou a busca: fica para a próxima vez
+      else{S.lest[o.k]=med;est++;bad=0} // não existe em lugar nenhum: duração média das suas músicas
+      if((ok+est)%25===0)await save('len','lest');
     }
-    // as que não existem em lugar nenhum: duração média das suas músicas
-    const vals=[...durMap().values()].sort((a,b)=>a-b),med=vals.length?vals[vals.length>>1]:210000;
-    let est=0;for(const o of list)if(!S.len[o.k]){S.lest[o.k]=med;est++}
-    rebuild();await save('len','lest');softRender();
-    msg(`Durações completas: ${num(ok)} achadas${est?` e ${num(est)} com a duração média (${fmtTime(med)}), porque não existem em nenhum catálogo`:''}.`);
-  }finally{durBusy=false}
+    if(ok||est){rebuild();await save('len','lest');softRender()}
+    tell(bad>=6?'A busca de durações falhou agora. O app tenta de novo na próxima vez que abrir.':`Durações completas: ${num(ok)} ${ok===1?'achada':'achadas'}${est?` e ${num(est)} com a duração média (${fmtTime(med)}), porque não existem em nenhum catálogo`:''}.`);
+  }finally{durBusy=false;if(tab==='Estatísticas'&&!sw&&!gs)softRender()}
 }
 let album='',song='';
 const OPEN={};
@@ -3381,7 +3708,7 @@ function itemStats(plays,nSongs,D,len){
   // menos de um dia: horas e minutos (8H 55MIN)
   const h=Math.floor(min/60),tempo=!ms?'—':min>=1440?durTxt(min):[h&&h+'H',(min%60||!h)&&min%60+'MIN'].filter(Boolean).join(' ');
   return `<dl class="sx fx${D?'':' f4'}">${box('Tempo',tempo)}${box('Plays',num(plays.length))}${D?first+mus+box('Álbuns',num(D.album.length))+box('Singles',num(D.single.length)):mus+first}</dl>`
-  +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. Dá para corrigir na aba Estatísticas.</p>`:'');
+  +(unknown?`<p class="mu">${num(unknown)} ${unknown>1?'plays sem duração ficaram':'play sem duração ficou'} fora do tempo. O app busca sozinho.</p>`:'');
 }
 // playlist (SoundCloud, Apple Music ou Spotify): cada faixa entra como música, com o álbum quando vier, e com a capa dela
 async function addScTracks(x,t){
@@ -3458,7 +3785,7 @@ document.addEventListener('click',async e=>{
   if(act){const m=menuTarget,a=act.dataset.act;
     closeMenu();
     if(a==='now')return logNow(m.kind,m.k);
-    if(a==='cover')return changeCover(m);
+    if(a==='cover')return changeCover(m,menuOwner);
     if(a==='ban')return openBan(m.kind,m.k);
     return deleteItem(m.kind,m.k)}
   const mb=e.target.closest('[data-menu]'),again=mb&&mb===menuOwner&&$('#pop');
@@ -3469,9 +3796,9 @@ document.addEventListener('click',async e=>{
   if('lock' in d)return showLock();
   if('syncnow' in d){sSet('');return sync()}
   if('logout' in d){
-    if(!confirm('Sair deste aparelho? Seus dados continuam na nuvem, e o código abre tudo de novo.'))return;
+    if(!await ask('Sair deste aparelho?','Seus dados continuam na nuvem, e o código abre tudo de novo.',{ok:'Sair'}))return;
     setSess(null);shadow=null;sSet('');try{localStorage.removeItem('mbx-lock')}catch(x){}showLock();return}
-  if('autodur' in d)return autoDurations();
+  if('autodur' in d){if(!navigator.onLine)return msg('Sem internet agora. Tente de novo depois.');return autoDurations(true)}
   if(d.art){album=song='';artist=d.art;limit=60;render();scrollTo(0,0);enter()}
   else if('back' in d){if(song)song='';else if(album)album='';else if(artist)artist='';const p=PLACE.get(where());if(p){limit=p.limit;if(p.tb)OPEN.tb=p.tb}render();if(p)putBack(p);enter()}
   else if(d.lookup){album=artist=song=term='';tab='Adicionar';render();
@@ -3494,8 +3821,10 @@ document.addEventListener('change',async e=>{
       if(!j.plays)throw new Error('não é um backup deste app');
       for(const k of Object.keys(S))Object.assign(S[k],j[k]);
       if(j.countries){Object.assign(OLDC,j.countries);putOldC();geoRev++}
-      for(const k in S.deleted)delete S.plays[k];
-      rebuild();await save(...Object.keys(S));render();msg('Backup restaurado.');
+      // o que está no backup volta, mesmo que tenha sido excluído depois dele
+      for(const st of ['plays','lib'])for(const k in j[st]||{})if(!(j.deleted&&k in j.deleted))delete S.deleted[k];
+      for(const k in S.deleted){delete S.plays[k];delete S.lib[k]}
+      rebuild();loadPrefs();await save(...Object.keys(S));render();msg('Backup restaurado.');
     }catch(err){msg('Erro ao restaurar: '+err.message)}
     t.value='';
   }
@@ -3624,7 +3953,7 @@ addEventListener('dragstart',e=>{if(gs)e.preventDefault()});
   mosaico.thLoad();
   rebuild();if(!ALL.length){tab='Opções';autoImp=true}
   render();
-  setTimeout(autoDurations,6000);
+  setTimeout(()=>autoDurations(),6000);
   // sincroniza ao abrir, ao voltar para o app, quando a internet volta e a cada 30 s com o app aberto
   // abre sempre na tela de código; a sincronização começa depois de desbloquear
   if(sbOn())showLock();
