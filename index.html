@@ -196,8 +196,6 @@ input[type=search]+.sb,input[type=search]+p,input[type=search]+div{margin-top:14
 /* capa que ainda não carregou fica apagada */
 .bt .cv:not(.has){opacity:.35}
 /* Gráficos e Relatório */
-.gtop{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.gtop select{flex:1;min-width:150px}
 .seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card);border-radius:10px;padding:3px;flex:1;min-width:180px}
 .seg.seg2 button{padding:8px 0}
 .chart .hd h2{font-size:16px}
@@ -427,8 +425,7 @@ html.swiping #view,#ghost{will-change:transform}
 .end{transition:opacity .2s}
 html.swiping .end{opacity:0}
 /* a linha do ano e Tempo/Plays alinhada; botões no alto de um quadro sem sobra em cima */
-.gtop .seg.seg2,.card>.seg:first-child{margin-top:0}
-.gtop{margin-bottom:12px;gap:8px}.gtop select{padding:0 0 0 14px;border-radius:10px}.gtop .seg button{height:44px;padding:0}
+.card>.seg:first-child{margin-top:0}
 main>.sx:first-child{margin-top:4px}
 /* Opções: cada linha abre o que tem dentro */
 .opx{border-bottom:1px solid var(--ln)}
@@ -457,7 +454,7 @@ header,main{padding-left:max(var(--m),env(safe-area-inset-left));padding-right:m
 /* um canto só para tudo que é quadro ou controle */
 .card,.kpi,.sx>div,.cd,.btn,.two button,.drop,textarea,
 input[type=search],input[type=text],input[type=datetime-local],input[type=date],select,.srt,
-.gtop select,.seg button,.card .seg button,button.go,.card button.go,.rnav button,.card .rnav button{border-radius:var(--r)}
+.seg button,.card .seg button,button.go,.card button.go,.rnav button,.card .rnav button{border-radius:var(--r)}
 .kpi,.sx>div{border-color:transparent}
 .card{padding:16px;margin-bottom:var(--g)}
 .nums,.nums.k4{gap:var(--g);margin-bottom:var(--g)}
@@ -465,7 +462,6 @@ input[type=search],input[type=text],input[type=datetime-local],input[type=date],
 input[type=search],input[type=text],input[type=datetime-local],select{min-height:var(--ctl);height:var(--ctl);padding-left:16px;border-color:transparent}
 input[type=search].pill{padding:0 16px;margin-bottom:var(--g)}
 .seg button,.card .seg button{height:var(--ctl);padding:0 4px;border-color:transparent!important}
-.gtop{gap:var(--g);margin-bottom:var(--g)}
 .rnav{grid-template-columns:var(--ctl) 1fr var(--ctl);gap:var(--g);margin-top:var(--g)}
 .rnav button{height:var(--ctl)}
 .fm input,.fm select{height:46px}
@@ -481,7 +477,7 @@ button,.cd,.alb,.row.op,.lr{transition:transform .16s cubic-bezier(.2,.8,.2,1),b
   -webkit-mask-image:linear-gradient(#000,#000a 45%,#0000);mask-image:linear-gradient(#000,#000a 45%,#0000)}
 .bd>img{position:absolute;left:-10%;top:-20%;width:120%;height:140%;object-fit:cover;filter:blur(26px);opacity:.6}
 .bd:has(img)::after{content:'';position:absolute;inset:0;background:var(--grip)}
-.nocv .bd:not([data-cv^="@"]),.noart .bd[data-cv^="@"]{display:none}
+.nocv .bd:not([data-cv^="@"]):not(.own),.noart .bd[data-cv^="@"]:not(.own){display:none}
 #main>button[data-back]{position:relative;z-index:2;display:flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;background:#000a;color:var(--tx)}
 .hero>.dots{position:absolute;z-index:2;top:calc(env(safe-area-inset-top) + 14px);right:var(--side);width:36px;height:36px;padding:0;border-radius:50%;background:#000a;color:var(--tx);display:flex;align-items:center;justify-content:center}
 .hero{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin:16px 0 16px}
@@ -606,27 +602,93 @@ main>.sx:first-child{margin-top:0}
 /* lista que fecha a tela: vai até a barra e para sempre numa linha inteira. --e é a sobra dividida entre as linhas */
 .sb.fill{overflow-y:auto;scroll-snap-type:y mandatory;padding-bottom:0}
 .sb.fill .row,.sb.fill .grid>*{scroll-snap-align:start}
+/* a lista só anda para cima e para baixo, nunca para o lado */
+.sb{overflow-x:hidden}.alb{overflow-x:clip}
+/* discos do artista: um respiro embaixo das abas, igual em qualquer ponto da rolagem */
+.panes .sb:has(>.grid){scroll-padding-top:12px}
+.panes .sb>.grid:first-child{padding-top:12px}
+/* título (Singles, Participações) para junto com a primeira fileira dele, nunca escondido em cima */
+.sb.fill .ol{scroll-snap-align:start}
+.sb.fill .ol+.grid>:nth-child(-n+4){scroll-snap-align:none}
+@media (min-width:601px){.sb.fill .ol+.grid>:nth-child(-n+6){scroll-snap-align:none}}
+.sb.fill:has(>.ol){padding-bottom:var(--pb,0px)}
+/* parou de rolar: a fileira que não coube inteira some, em vez de aparecer pela metade */
+.sb .ol,.row,.alb,.cd,.kpi,.rhd,#rep .card{transition:opacity .14s,transform .16s cubic-bezier(.2,.8,.2,1)}
+#main .cut{opacity:0;pointer-events:none}
+/* trocar o fundo desfocado: folha que sobe de baixo, com a prévia aparecendo atrás */
+#bsh{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;overscroll-behavior:contain}
+#bsh .bx{width:100%;max-width:720px;margin:0 auto;height:min(66vh,620px);height:min(66dvh,620px);display:flex;flex-direction:column;background:#141414;border-radius:20px 20px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));box-shadow:0 -8px 32px #000c}
+#bsh .bt1{display:flex;justify-content:space-between;align-items:center;min-height:32px;margin-bottom:10px;font-weight:700;font-size:17px;color:var(--tx)}
+#bsh .bt1 button{background:none;border:0;padding:6px 0 6px 12px;font-size:14px;color:var(--mu)}
+#bsh .bn{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin-bottom:12px}
+#bsh .bn button{height:38px;padding:0 2px;border:0;border-radius:10px;font-size:13.5px;color:var(--mu);background:#1c1c1c}
+#bsh .bn button.on{background:#2e2e2e;color:var(--tx);font-weight:700}
+#bsh .bg{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#bsh .bgg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px;padding:4px;align-items:start}
+#bsh .bk{background:none;border:0;padding:0;border-radius:8px;text-align:left;min-width:0}
+#bsh .bk .cv{display:flex!important;width:46px;font-size:16px;border-radius:7px}
+#bsh .bk.rdd .cv{border-radius:50%}
+#bsh .bk span.t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px;font-size:11px;line-height:1.25;color:var(--mu);overflow-wrap:anywhere}
+#bsh .bk.on .cv{box-shadow:0 0 0 2px #141414,0 0 0 4px #dedede}
+#bsh .bk.on span.t{color:var(--tx)}
+#bsh .bk:has(.cv:not(.has)){opacity:.45}
+#bsh .bf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#bsh .bf button{height:46px;border:0;border-radius:12px;background:#222}
+#bsh .bf button[data-bsave]{background:#3a3a3a;font-weight:700}
 .sb.fill>p:last-child{scroll-snap-align:end;margin:0;height:var(--p,64px);display:flex;align-items:center} /* "Ver mais" ocupa uma fileira certinha */
 .sb.fill .grid{padding-bottom:0}
 main:has(.sb.fill:not([hidden])){padding-bottom:0}
-/* fotos pequenas em todas as abas (o Início tem as dele) */
-.cd,.grid.cards .cd{height:calc(64px + var(--e,0px));min-height:0;padding:0 0 0 12px;gap:12px}
-.cd>.cv,.cd>.cv:not(.has){position:relative;order:-1;visibility:visible;right:auto;top:auto;width:36px;height:36px;font-size:14px;border-radius:5px;opacity:1;-webkit-mask-image:none;mask-image:none}
-.cd[data-art]>.cv{border-radius:50%}
-.cd .tx{padding-right:0}.cd .nm{-webkit-line-clamp:2!important}.cd .dots{height:100%;text-shadow:none;color:var(--mu)}
+/* tamanhos de antes do globo; --e só acerta uns poucos pixels para nenhuma linha ficar cortada na barra */
+.cd,.grid.cards .cd{height:calc(84px + var(--e,0px));min-height:0}
+.cd>.cv{height:100%}.cd .dots{height:100%}
+/* Artistas, Álbuns e Músicas: cartão baixinho, com a foto do mesmo tamanho dele */
+.sb .grid.cards{gap:6px}
+.sb .grid.cards .cd{height:calc(44px + var(--e,0px));padding-left:12px;border-radius:10px}
+.sb .cd>.cv{width:calc(44px + var(--e,0px))}
+.sb .cd .tx{padding-right:8px}
+.sb .cd .nm{font-size:12.5px;line-height:1.2}.sb .cd .nm.sm{font-size:11.5px}
+.sb .cd:has(.mu) .nm{-webkit-line-clamp:1!important}
+.sb .cd .mu{font-size:11px;line-height:1.25;margin-top:1px}
+.sb .cd .dots{width:32px;font-size:17px}
 .sb .row.lr{min-height:0;height:calc(56px + var(--e,0px));padding:0}
-.lr .cv,.r2>.cv{width:36px;font-size:14px;border-radius:5px}
-.lr .tx>span:first-child{line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sb .row.op{padding-top:calc(7px + var(--e,0px)/2);padding-bottom:calc(7px + var(--e,0px)/2)}
 .alb{padding-bottom:max(0px,var(--e,0px))}
-.alb .cv{width:calc(72% + min(0px,var(--e,0px)));font-size:16px}.alb.art .cv{margin:0 auto}
+.alb .cv{width:calc(46px + min(0px,var(--e,0px)));font-size:16px}.alb.art .cv{margin:0 auto}
 .hero>.cv{width:60px;font-size:22px}.bd{height:180px}
-#found img{width:40px;height:40px;border-radius:5px}
+.lr .cv,.r2>.cv{width:36px;font-size:14px;border-radius:5px}
 .kpi{align-content:center}
+/* Estatísticas: uma grade só (3 colunas no Mac, 2 no iPhone), mesmo respiro e mesmos títulos do começo ao fim */
+@media (max-width:600px){.kpi.w1{grid-column:1/-1}}
+#main .nums.k4{gap:var(--g);margin-bottom:0}
+/* quadro de escolha do período: linhas com o mesmo respiro */
+.rctl{display:flex;flex-direction:column;gap:var(--g)}
+.rctl>*{margin:0!important}
+.rctl .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g)}
+.card.rctl .chips button{height:var(--ctl);padding:0;border:0;border-radius:var(--r);background:var(--card);color:var(--mu)}
+.card.rctl .chips button.on{background:var(--card2);color:var(--tx);font-weight:700}
+.rctl .rdates{gap:var(--g)}.rctl .rdates input{height:var(--ctl);border-color:transparent;border-radius:var(--r);padding:0 14px;-webkit-appearance:none;appearance:none}
+.rctl .rnav select,.card.rctl .rnav button{border-color:transparent}
+#rep .card{margin-bottom:0}#rep .nums+.card{margin-top:var(--g)}
+#rep .rhd{margin:24px 0 12px}
+#rep .rhd h2,#rep .card h2{font-size:16.5px;line-height:1.2}
+#rep .card h2{margin:0 0 14px}
+.hb{grid-template-columns:minmax(0,1fr) auto;padding:0;height:32px;border-top:1px solid var(--ln)}
+.hbv{font-variant-numeric:tabular-nums;font-size:13px}
+.gbig b{line-height:1.2}.gbig .mu{font-size:12px}
+#rep .hb:last-child{margin-bottom:-8px}
+#rep .card .gbig:last-child,#rep .card p:last-child{margin-bottom:0}
+#rep .card+.card,#rbody .card+.card{margin-top:var(--g)}
 /* Estatísticas: ao parar de rolar, um quadro inteiro encosta na barra */
-html.snp{scroll-snap-type:y proximity;scroll-padding-bottom:calc(var(--barh) + var(--barb) + 10px)}
-html.snp .kpi,html.snp #main .card{scroll-snap-align:end}
-html.snp header{scroll-snap-align:start}
+html.snp{scroll-snap-type:y mandatory;scroll-padding-top:calc(env(safe-area-inset-top) + 8px)}
+@media (max-height:520px){html.snp{scroll-snap-type:y proximity}}
+html.snp header,html.snp #rep .rhd,html.snp #rep .kpi,html.snp #rep .card{scroll-snap-align:start}
+html.snp #rbody>.rhd:first-child{scroll-snap-align:none}
+html.snp header{scroll-margin-top:200px}
+/* logo depois de um título não para: o título nunca fica escondido em cima */
+html.snp #rep .rhd+.nums>:nth-child(-n+2),html.snp #rep .rhd+.nums>.w1+.kpi{scroll-snap-align:none}
+html.snp #rep .rhd+.nums>.w1+.kpi{scroll-snap-align:start}
+@media (min-width:601px){html.snp #rep .rhd+.nums>:nth-child(-n+3){scroll-snap-align:none!important}}
+html.snp .end{display:block!important}
 </style></style>
 </head>
 <body>
@@ -655,7 +717,8 @@ function saveFile(name,blob){
 
 /* ---------- armazenamento (IndexedDB, só neste navegador) ---------- */
 let db=null;
-const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},lib:{},tid:{},cvx:{},genre:{},agen:{},car:{},scm:{},len:{},lest:{},alt:{},geo:{}}; // geo: artista → [latitude, longitude], ou 0 se não foi encontrado
+const S={plays:{},ratings:{},covers:{},cfg:{},artists:{},deleted:{},lib:{},tid:{},cvx:{},genre:{},agen:{},car:{},scm:{},len:{},lest:{},alt:{},geo:{},ban:{}}; // ban: página → de qual capa ou foto sai o fundo desfocado
+// // geo: artista → [latitude, longitude, 2], ou '' se não foi encontrado (sem o 2, ou 0: busca antiga, é refeita)
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('diario-musical',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 const dbGet=k=>new Promise(res=>{if(!db)return res();const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res()});
@@ -668,7 +731,7 @@ function save(...keys){keys.forEach(k=>SYNC.includes(k)&&dirty.add(k));const p=s
 // Cole aqui os dados do seu projeto no Supabase (Project Settings → API):
 const SB_URL='https://jcxdfqreokagtnviqoxp.supabase.co';   // ex.: 'https://abcdxyz.supabase.co'
 const SB_KEY='sb_publishable_K8dPcBKllPHYrYoZsjS4hQ_u-lVPSWi';   // a chave "anon public" ou "publishable"
-const SYNC=['plays','ratings','covers','cfg','artists','deleted','lib','genre','agen','car','tid','cvx','len','lest','geo'];
+const SYNC=['plays','ratings','covers','cfg','artists','deleted','lib','genre','agen','car','tid','cvx','len','lest','geo','ban'];
 const sbOn=()=>!!(SB_URL&&SB_KEY);
 let sess=null;try{sess=JSON.parse(localStorage.getItem('mbx-sess'))}catch(e){}
 // shadow = como cada item estava na última vez que bateu com a nuvem (para saber o que mudou)
@@ -765,14 +828,14 @@ async function sync(){
     }
     shadow.pull=max;await saveShadow();
     if(changed.size){await saveLocal(...changed);softRender()}
-    lastSync=Date.now();sSet('');
+    lastSync=Date.now();sSet('');oldCountries();
   }catch(e){console.error(e);SYNC.forEach(k=>dirty.add(k));sSet('Não sincronizou: '+sbError(e.message),true)}
   syncing=false;updSyncBox();
   if(syncAgain){syncAgain=false;queueSync(300)}
 }
 // atualiza a tela com o que chegou, sem apagar o que você está digitando
 function softRender(){
-  rebuild();
+  rebuild();if(BN){BN.wait=true;return} // escolhendo o banner: atualiza a tela depois
   const a=document.activeElement;
   if(tab==='Adicionar'||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&true))return;
   render();
@@ -807,9 +870,9 @@ function showLock(t=''){
       <div class="kp">${[1,2,3,4,5,6,7,8,9].map(k).join('')}<span></span>${k(0)}<button type="button" class="nb" data-pk="del">Apagar</button></div>`;
     document.body.append(l);
   }
-  closeMenu();swStop();pin='';pinFirst='';updDots();lockMsg(t||'Digite seu código');document.body.style.overflow='hidden';
+  closeMenu();if(BN){BN.wait=false;banShow(BN.old);banClose()}swStop();pin='';pinFirst='';updDots();lockMsg(t||'Digite seu código');document.body.style.overflow='hidden';
 }
-function hideLock(){$('#lock')?.remove();document.body.style.overflow=''}
+function hideLock(){$('#lock')?.remove();setTimeout(()=>coverFill(),4000);document.body.style.overflow=''}
 function lockMsg(t){const e=$('#lock .lm');if(e)e.textContent=t}
 function updDots(){document.querySelectorAll('#lock .dt i').forEach((d,i)=>d.classList.toggle('f',i<pin.length))}
 function shake(t){const l=$('#lock');if(!l)return;lockMsg(t);pin='';updDots();l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}
@@ -850,7 +913,7 @@ async function unlocked(j,v){
   try{localStorage.setItem('mbx-lock',v)}catch(e){}
   let owner='';try{owner=localStorage.getItem('mbx-owner')||''}catch(e){}
   // outra pessoa (outro código) neste aparelho: limpa o que é da anterior e baixa o diário certo
-  if(owner&&owner!==sess.user.id){for(const k of Object.keys(S))S[k]={};await saveLocal(...Object.keys(S));rebuild()}
+  if(owner&&owner!==sess.user.id){for(const k of Object.keys(S))S[k]={};await saveLocal(...Object.keys(S));OLDC={};putOldC();rebuild()}
   try{localStorage.setItem('mbx-owner',sess.user.id)}catch(e){}
   shadow=null;hideLock();render();
   await sync();
@@ -1300,13 +1363,13 @@ const mosaico=(()=>{
   /* a parede vai até o alto da tela (sem a faixa preta do relógio) e a sombra da barra não apaga os números */
   body.mz::before,body.mzv #bar::before{display:none}
   /* avisos ficam acima dos números */
+  body:has(#lock) #msg{display:none!important}
   body.mz #msg:not(:empty){bottom:calc(var(--barh) + var(--barb) + 56px);width:max-content}
-  /* capas de verdade sobre as figuras, quando a parede está de perto (em preto e branco; a do cartão ganha cor) */
+  /* capas de verdade sobre as figuras, quando a parede está de perto (em cores) */
   #mzc,#mze{display:none;position:fixed;pointer-events:none;z-index:1}
   body.mzv #mzc,body.mzv #mze{display:block}
   #mzc{inset:0;height:100lvh;overflow:hidden}
   #mzc>div{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
-  #mzc>div>div{filter:grayscale(1) brightness(.88)}
   #mzc img{position:absolute;display:block;opacity:0;object-fit:cover}
   #mzc img.ok{opacity:1;transition:opacity .3s}
   #mze{inset:5px;height:calc(100lvh - 10px);border-radius:52px;box-shadow:0 0 8px 60px #000}
@@ -1342,8 +1405,8 @@ const mosaico=(()=>{
   #else
   precision mediump float;
   #endif
-  uniform vec2 res,view,cam,finger;uniform float dpr,zoom,cell,cols,count,amp,time,deep,lon0,lat0,sub;
-  uniform sampler2D land;
+  uniform vec2 res,view,cam,finger;uniform float dpr,zoom,cell,cols,rows,amp,time,deep,lon0,lat0,sub;
+  uniform sampler2D land,occ,atlas;
   float hash(vec2 p,float k){vec3 q=fract(vec3(p.xyx)*(.1031+k*.0137));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
   float tile(vec2 id,vec2 l,float size){
     float aa=1./(size*dpr*.8);
@@ -1363,33 +1426,37 @@ const mosaico=(()=>{
     return mix(bg,fg,clamp(.5-f/aa,0.,1.))*clamp(.5-box/aa,0.,1.);
   }
   float toneOf(vec2 id){return (.45+.55*hash(id,5.))*(.86+.14*sin(time*1.7+6.28*hash(id,6.)+id.y*.09));}
-  float wall(vec2 p,float slope){
-    vec2 g=(cam+(p-view*.5)/zoom)/cell,id=floor(g);
-    if(id.x<0.||id.x>=cols||id.y<0.||id.y*cols+id.x>=count)return 0.;
-    float size=cell*zoom/slope,tone=toneOf(id);
-    float vis=clamp((log2(size*2.)-3.)/3.,0.,1.);vis=vis*vis*(3.-2.*vis);
-    return tile(id,fract(g),size)*mix(tone*.42,.55+.45*tone,vis);
-  }
-  /* o globo é a própria parede de álbuns vista de longe: o mesmo quadradinho cresce do começo ao fim do zoom.
-     a terra é olhada no centro de cada um; o mar vai acendendo aos poucos, cada álbum na sua hora */
-  float scene(vec2 p,float slope){
-    float c=cell/sub,w=smoothstep(.45,2.55,deep);
-    vec2 wp=cam+(p-view*.5)/zoom,id=floor(wp/c),mid=((id+.5)*c-cam)*zoom+view*.5;
-    vec2 ctr=(vec2(view.x*.5,view.y*.5-56.)-cam)*zoom+view*.5;
-    float R=165.*min(view.x/390.,view.y/700.)*exp(deep);
-    vec2 v=vec2(mid.x-ctr.x,ctr.y-mid.y)/R;
-    float rr=dot(v,v),inside=step(rr,1.),z=sqrt(max(0.,1.-rr)),la0=radians(lat0);
+  /* onde é terra (1) no ponto do mapa; q devolve x: dentro do globo, y: claridade da curva */
+  float ground(vec2 mid,out vec2 q){
+    float R=165.*min(view.x/390.,view.y/700.);
+    vec2 v=vec2(mid.x-view.x*.5,view.y*.5-56.-mid.y)/R;
+    float rr=dot(v,v),z=sqrt(max(0.,1.-rr)),la0=radians(lat0);q=vec2(step(rr,1.),z);
     float lat=asin(clamp(z*sin(la0)+v.y*cos(la0),-1.,1.));
     float lon=radians(lon0)+atan(v.x,z*cos(la0)-v.y*sin(la0));
-    float on=inside*step(.5,texture2D(land,vec2(fract(lon/6.2831853+.5),.5-lat/3.14159265)).r);
-    float shade=mix(.35+.65*z,1.,w),tone=toneOf(id);
-    float gain=mix(.085*inside,.3+.45*tone,on)*shade,base=mix(5./255.*inside,26./255.*shade,on);
-    float f=smoothstep(0.,1.,w*1.9-.9*hash(id,7.));
-    float globe=tile(id,fract(wp/c),c*zoom/slope);
-    if(sub>1.)return mix(globe*gain+base,wall(p,slope),f);
-    float size=cell*zoom/slope,vis=clamp((log2(size*2.)-3.)/3.,0.,1.);vis=vis*vis*(3.-2.*vis);
-    float has=(id.x<0.||id.x>=cols||id.y<0.||id.y*cols+id.x>=count)?0.:1.;
-    return globe*mix(gain,has*mix(tone*.42,.55+.45*tone,vis),f)+base*(1.-f);
+    return q.x*step(.5,texture2D(land,vec2(fract(lon/6.2831853+.5),.5-lat/3.14159265)).r);
+  }
+  /* parado: globo de formas geométricas. aproximando: cada álbum vira a própria capa, no mesmo lugar do mapa.
+     "occ" diz qual capa (r,g), se já carregou (b) e se existe álbum ali (a); as miniaturas ficam todas juntas em "atlas" */
+  vec3 scene(vec2 p,float slope){
+    vec2 wp=cam+(p-view*.5)/zoom,q;
+    float w=smoothstep(.12,.6,deep),far=0.;vec3 near=vec3(0.);
+    if(w<1.){
+      float c=cell*sub;vec2 g=wp/c,id=floor(g);
+      float on=ground((id+.5)*c,q),shade=.35+.65*q.y,tone=toneOf(id);
+      far=tile(id,fract(g),c*zoom/slope)*mix(.085*q.x,.3+.45*tone,on)*shade+mix(5./255.*q.x,26./255.*shade,on);
+    }
+    if(w>0.){
+      vec2 g=wp/cell,id=floor(g),l=(fract(g)-.1)/.8,e=abs(l-.5)-.5;
+      float on=ground((id+.5)*cell,q),aa=1./(cell*zoom/slope*dpr*.8),base=mix(.012*q.x,.075,on);vec3 lum=vec3(base);
+      if(id.x>=0.&&id.x<cols&&id.y>=0.&&id.y<rows){
+        vec4 o=floor(texture2D(occ,(id+.5)/vec2(cols,rows))*255.+.5);
+        if(o.a>127.){lum=vec3(.15);
+          if(o.b>127.){float n=o.r+256.*o.g;
+            lum=texture2D(atlas,(vec2(mod(n,128.),floor(n/128.))+clamp(l,.02,.98))/128.).rgb;}}
+      }
+      near=lum*clamp(.5-max(e.x,e.y)/aa,0.,1.);
+    }
+    return mix(vec3(far),near,w);
   }
   void main(){
     vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y)/dpr;
@@ -1399,43 +1466,48 @@ const mosaico=(()=>{
     float slope=1.;
     vec2 d=p-finger;float u=length(d)/70.;
     if(amp>0.&&u<1.){float k=1.-1./(1.+.55*amp),w=1.-u*u;p=finger+d*(1.-k*w*w);slope=1.-k*w*(1.-5.*u*u);}
-    float col;
-    col=deep<2.6?scene(p,slope):wall(p,slope);
-    gl_FragColor=vec4(vec3(col*edge),1.);
+    vec3 col=scene(p,slope);
+    gl_FragColor=vec4(col*edge,1.);
   }`;
   const LAND='data:image/png;base64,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';
-  let U={};
+  let U={},perm=null,permKey='',permTag=null,permRev=-1,permAt='',near=null,landAt=null;
+  let occTx=null,atTx=null;
+  const texp=(mn,mg)=>{for(const [p,v] of [[gl.TEXTURE_MIN_FILTER,mn],[gl.TEXTURE_MAG_FILTER,mg],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v)};
+  const onTex=(n,tx,f)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);f();gl.activeTexture(gl.TEXTURE0)};
   function setup(){
+    occTx=gl.createTexture();permKey='';
+    onTex(1,occTx,()=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));texp(gl.NEAREST,gl.NEAREST)});
+    atTx=null;
     const pr=gl.createProgram();
     for(const [t,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);
       if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s));gl.attachShader(pr,s)}
     gl.linkProgram(pr);gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    for(const n of ['res','view','cam','finger','dpr','zoom','cell','cols','count','amp','time','deep','lon0','lat0','sub','land'])U[n]=gl.getUniformLocation(pr,n);
+    for(const n of ['res','view','cam','finger','dpr','zoom','cell','cols','rows','amp','time','deep','lon0','lat0','sub','land','occ','atlas'])U[n]=gl.getUniformLocation(pr,n);
     // mapa da terra (branco = terra), embutido aqui: não baixa nada
     const tx=gl.createTexture(),put=src=>{gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
-    const im=new Image();im.onload=()=>{put(im);
+    const im=new Image();im.onload=()=>{put(im);permKey='';
       const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,512,256);const d=g.getImageData(0,0,512,256).data;landAt=(la,lo)=>d[(Math.max(0,Math.min(255,Math.floor((.5-la/180)*256)))*512+Math.floor(((lo/360+.5)%1+1)%1*512)%512)*4]>127};im.src=LAND;
   }
   if(gl){setup();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',setup)}
 
-  let on=false,count=1,W=1,H=1,dpr=1,cell=4,cols=1,z=1,cx=0,cy=0,vx=0,vy=0,amp=0,target=0,deep=0,spin=-70,tilt=-8,vs=0,vt=0,rest=0,home=false,fx=0,fy=0,raf=0,last=0;
-  // deep é o zoom inteiro, do globo (0) até a figura grande (far()). A parede e o globo crescem juntos;
-  // com poucos álbuns as figuras já são grandes, então a parede cresce menos que o globo
-  const wallZ=()=>Math.log(Math.max(1,78/cell)),far=()=>Math.max(2.6,wallZ());
+  let on=false,count=1,W=1,H=1,dpr=1,cell=4,cols=1,rows=1,z=1,cx=0,cy=0,vx=0,vy=0,amp=0,target=0,deep=0,spin=-70,tilt=-8,vs=0,vt=0,rest=0,home=false,fx=0,fy=0,raf=0,last=0;
+  // deep é o zoom inteiro, do globo (0) até a figura grande (far()). A parede e o globo crescem juntos, na mesma medida
+  const far=()=>Math.max(2.2,Math.log(78/cell));
   // de longe o dedo gira o globo; de perto, passeia pela parede
   const globe=()=>deep<.8,turn=(a,b)=>{spin=((spin+a)%360+360)%360;tilt=Math.max(-80,Math.min(80,tilt+b))};
   function clamp(){
-    const rows=Math.ceil(count/cols),gw=cols*cell,gh=Math.max(H,rows*cell);
-    deep=Math.min(far(),Math.max(0,deep));z=Math.exp(deep*wallZ()/far());
+    const gw=cols*cell,gh=Math.max(H,rows*cell);
+    deep=Math.min(far(),Math.max(0,deep));z=Math.exp(deep);
     cx=Math.min(gw-W/2/z,Math.max(W/2/z,cx));cy=Math.min(gh-H/2/z,Math.max(H/2/z,cy));
   }
   function layout(){
     W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;dpr=Math.min(3,devicePixelRatio||1);
     cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-    cols=Math.max(1,Math.ceil(Math.sqrt(count*W/H)));cell=W/cols;clamp();
+    // quadradinhos bem finos: assim cabem centenas de álbuns dentro de um país. Quanto mais álbuns, menores
+    const k=Math.min(W/390,H/700);cols=Math.ceil(W/(k*Math.max(1.7,Math.min(4.2,Math.sqrt(11400/count)))));cell=W/cols;rows=Math.ceil(H/cell);clamp();
   }
   function draw(t){
     raf=on?requestAnimationFrame(draw):0;
@@ -1446,61 +1518,133 @@ const mosaico=(()=>{
     // girou com o dedo: continua no embalo e vai freando; um segundo depois volta a girar sozinho
     if(!pts.size&&(vs||vt)){turn(vs*dt,vt*dt);const k=Math.exp(-dt/520);vs*=k;vt*=k;if(Math.abs(vs)+Math.abs(vt)<.002)vs=vt=0;rest=0}
     else if(pts.size)rest=0;else rest+=dt;
-    if(rest>1000&&deep<.3&&!matchMedia('(prefers-reduced-motion:reduce)').matches)spin=(spin+dt*.003*(1-deep/.3)*Math.min(1,(rest-1000)/1200))%360; // vai parando de girar conforme aproxima
+    if(rest>1000&&deep<.08&&!matchMedia('(prefers-reduced-motion:reduce)').matches)spin=(spin+dt*.003*(1-deep/.08)*Math.min(1,(rest-1000)/1200))%360; // vai parando de girar conforme aproxima
     // soltou os dedos: o zoom continua um pouquinho e vai freando
     if(vd&&pts.size<2){zoomAt(zx,zy,Math.exp(vd*dt),1);vd*=Math.exp(-dt/170);if(Math.abs(vd)<.00004||deep<=0||deep>=far())vd=0}
     if(home){deep-=dt*.0052*Math.min(1,(deep+.03)/.9)*Math.min(1,(ho+=dt)/260);if(deep<.004){deep=0;home=false}clamp()}
     amp+=(target-amp)*Math.min(1,dt/120);if(amp<.005&&!target)amp=0;
     if(!pts.size&&(vx||vy)){cx+=vx*dt;cy+=vy*dt;const k=Math.exp(-dt/260);vx*=k;vy*=k;if(Math.abs(vx)+Math.abs(vy)<.02)vx=vy=0;clamp()}
-    card(t);ensure();
+    card(t);ensure();thumbs(t);
     gl.viewport(0,0,cv.width,cv.height);
     gl.uniform2f(U.res,cv.width,cv.height);gl.uniform2f(U.view,W,H);gl.uniform2f(U.cam,cx,cy);gl.uniform2f(U.finger,fx,fy);
-    gl.uniform1f(U.dpr,dpr);gl.uniform1f(U.zoom,z);gl.uniform1f(U.cell,cell);gl.uniform1f(U.cols,cols);gl.uniform1f(U.count,count);
+    gl.uniform1f(U.dpr,dpr);gl.uniform1f(U.zoom,z);gl.uniform1f(U.cell,cell);gl.uniform1f(U.cols,cols);gl.uniform1f(U.rows,rows);
     gl.uniform1f(U.amp,amp);
     gl.uniform1f(U.deep,deep);gl.uniform1f(U.lon0,spin);gl.uniform1f(U.lat0,tilt);
-    gl.uniform1f(U.sub,cell<6?1:Math.pow(2,Math.ceil(Math.log2(cell/(4.6*Math.min(W/390,H/700)))))); // poucos álbuns ou tela grande: quadradinhos mais finos no globo
-    gl.uniform1i(U.land,0);gl.uniform1f(U.time,(t/1000)%3600);
+    gl.uniform1i(U.land,0);gl.uniform1i(U.occ,1);gl.uniform1i(U.atlas,2);gl.uniform1f(U.sub,Math.max(1,Math.round(4.2*Math.min(W/390,H/700)/cell)));gl.uniform1f(U.time,(t/1000)%3600);
     gl.drawArrays(gl.TRIANGLES,0,3);
     covers(t);
   }
   /* ---------- cada álbum no lugar de onde é o artista ---------- */
   // quando você começa a aproximar, o globo já está parado: aí cada álbum vai para o quadradinho livre mais perto do lugar do artista,
-  // os mais ouvidos primeiro. O país enche e, se não couber todo mundo, transborda para o mar em volta.
-  // quem é do outro lado do mundo fica fora do globo; quem não tem lugar conhecido cai num lugar qualquer que sobrou
-  let perm=null,permKey='',permTag=null,near=null,landAt=null;
-  const at=id=>perm?perm[id]:id;
+  // os mais ouvidos primeiro. Enche o país por dentro; o mar só entra quando a terra livre já está longe (ilhas, países pequenos).
+  // quem não tem lugar conhecido fica junto no meio do mar, longe da terra. Quem é do outro lado do mundo aparece girando o globo
+  const at=id=>perm&&id<perm.length?perm[id]:-1; // -1: quadradinho sem álbum
   function ensure(){
-    if(!api.place||deep<.3||(deep<.8&&(pts.size===1||vs||vt)))return; // com o dedo girando o globo, espera
-    const tag=api.tag();if(perm&&perm.length===count&&permTag===tag&&deep>=.8&&permKey)return;
-    const key=[spin.toFixed(2),tilt.toFixed(2),count,cols,W,H,api.rev?.()].join('|');if(key===permKey&&permTag===tag)return;
-    permKey=key;permTag=tag;arrange();capTag=null;
+    if(deep<.02&&permRev!==api.rev?.())permKey='';
+    if(!api.place||!landAt||deep<.05||(deep<.8&&(pts.size===1||vs||vt)))return; // com o dedo girando o globo, espera
+    const tag=api.tag(),rev=api.rev?.();
+    // lugares novos que chegarem da internet só valem no próximo zoom: nada troca de lugar enquanto você olha
+    const key=[spin,tilt,count,cols,rows,W,H].join('|');if(perm&&key===permKey&&permTag===tag)return;
+    permKey=key;permTag=tag;permRev=rev;permAt=spin+'|'+tilt;arrange();capTag=null;
   }
+  const SEA=16; // um passo no mar "custa" 4 vezes um passo na terra (ao quadrado)
   function arrange(){
-    const rows=Math.ceil(count/cols),rad=Math.PI/180,gx=W/2,gy=H/2-56,R=165*Math.min(W/390,H/700),s0=Math.sin(tilt*rad),c0=Math.cos(tilt*rad);
-    if(!near){near=[];for(let y=-46;y<=46;y++)for(let x=-46;x<=46;x++){const d=x*x+y*y;if(d<=2116)near.push([x,y,d])}near.sort((a,b)=>a[2]-b[2])}
+    const N=cols*rows,rad=Math.PI/180,gx=W/2,gy=H/2-56,R=165*Math.min(W/390,H/700),s0=Math.sin(tilt*rad),c0=Math.cos(tilt*rad);
+    if(!near){near=[];for(let y=-60;y<=60;y++)for(let x=-60;x<=60;x++){const d=x*x+y*y;if(d<=3600)near.push([x,y,d])}near.sort((a,b)=>a[2]-b[2])}
     // o que tem em cada quadradinho: 0 fora do globo, 1 mar, 2 terra
-    const kind=new Uint8Array(count);
-    for(let id=0;id<count;id++){const x=((id%cols+.5)*cell-gx)/R,y=(gy-(Math.floor(id/cols)+.5)*cell)/R,q=x*x+y*y;if(q>1)continue;
-      const z=Math.sqrt(1-q),la=Math.asin(Math.max(-1,Math.min(1,z*s0+y*c0)))/rad,lo=spin+Math.atan2(x,z*c0-y*s0)/rad;kind[id]=landAt&&landAt(la,lo)?2:1}
-    const out=new Int32Array(count).fill(-1),from=new Map(),far=[],lost=[];
+    const kind=new Uint8Array(N);
+    for(let id=0;id<N;id++){const x=((id%cols+.5)*cell-gx)/R,y=(gy-(Math.floor(id/cols)+.5)*cell)/R,q=x*x+y*y;if(q>1)continue;
+      const z=Math.sqrt(1-q),la=Math.asin(Math.max(-1,Math.min(1,z*s0+y*c0)))/rad,lo=spin+Math.atan2(x,z*c0-y*s0)/rad;kind[id]=landAt(la,lo)?2:1}
+    const out=new Int32Array(N).fill(-1),from=new Map(),lost=[];
     for(let i=0;i<count;i++){
       const g=api.place(i);if(!g){lost.push(i);continue}
       const la=g[0]*rad,dl=(g[1]-spin)*rad,cl=Math.cos(la),z=s0*Math.sin(la)+c0*cl*Math.cos(dl);
-      if(z<.04){far.push(i);continue}
+      if(z<.08)continue; // do outro lado do mundo
       const tx=Math.floor((gx+R*cl*Math.sin(dl))/cell),ty=Math.floor((gy-R*(c0*Math.sin(la)-s0*cl*Math.cos(dl)))/cell),k=ty*cols+tx;
       let o=from.get(k);if(!o)from.set(k,o=[0,0]);
-      const put=(j,lim,only)=>{for(;o[j]<lim;o[j]++){const n=near[o[j]],x=tx+n[0],y=ty+n[1];if(x<0||x>=cols||y<0||y>=rows)continue;
-        const id=y*cols+x;if(id<count&&out[id]<0&&(!only||kind[id]===2)){out[id]=i;o[j]++;return true}}return false};
-      if(!put(0,320,true)&&!put(1,near.length,false))far.push(i);
+      // próximo quadradinho livre de cada tipo (0 terra, 1 mar), do mais perto para o mais longe
+      const next=j=>{for(;o[j]<near.length;o[j]++){const n=near[o[j]],x=tx+n[0],y=ty+n[1];if(x<0||x>=cols||y<0||y>=rows)continue;
+        const id=y*cols+x;if(out[id]<0&&kind[id]===2-j)return id}return -1};
+      // na beirada do globo o país aparece espremido: só ficam os que cabem perto; os outros aparecem girando até lá
+      const lim=Math.pow(60*Math.min(1,z*1.15),2),a=next(0),b=next(1);if(a<0&&b<0)continue;
+      const sea=a<0||(b>=0&&near[o[1]][2]*SEA+SEA<near[o[0]][2]);if(near[o[sea?1:0]][2]<=lim)out[sea?b:a]=i;
     }
-    // sobras: embaralhadas, sempre do mesmo jeito
-    const free=[];for(let id=0;id<count;id++)if(out[id]<0)free.push(id);
-    let sd=7;for(let i=free.length-1;i>0;i--){sd=(sd*16807)%2147483647;const j=sd%(i+1),t=free[i];free[i]=free[j];free[j]=t}
-    free.sort((a,b)=>kind[a]-kind[b]);
-    let n=0;for(const i of far)out[free[n++]]=i;
-    const rest=free.slice(n);for(let i=rest.length-1;i>0;i--){sd=(sd*16807)%2147483647;const j=sd%(i+1),t=rest[i];rest[i]=rest[j];rest[j]=t}
-    lost.forEach((i,j)=>{out[rest[j]]=i});
+    // sem lugar conhecido: um grupo só, na parte do mar mais longe da terra (e da borda do globo)
+    if(lost.length){
+      const D=new Uint16Array(N),ok=id=>kind[id]===1&&out[id]<0;
+      for(let id=0;id<N;id++){const x=id%cols;D[id]=!ok(id)?0:Math.min(999,x?D[id-1]+1:1,id>=cols?D[id-cols]+1:1)}
+      for(let id=N-1;id>=0;id--)if(D[id]){const x=id%cols;D[id]=Math.min(D[id],x<cols-1?D[id+1]+1:1,id<N-cols?D[id+cols]+1:1)}
+      let c=0;for(let id=1;id<N;id++)if(D[id]>D[c])c=id;
+      const X=c%cols,Y=(c-X)/cols,free=[];for(let id=0;id<N;id++)if(D[id]>1){const x=id%cols-X,y=Math.floor(id/cols)-Y;free.push([x*x+y*y,id])}
+      free.sort((a,b)=>a[0]-b[0]);
+      for(let j=0;j<lost.length&&j<free.length;j++)out[free[j][1]]=lost[j];
+    }
     perm=out;
+    paint();
+  }
+  /* ---------- miniaturas ---------- */
+  // uma folha só com até 16.384 miniaturas de 32×32 em cores; fica guardada no aparelho, então só baixa uma vez.
+  // baixa primeiro as que estão à vista, do meio para fora; depois as mais ouvidas, aos poucos
+  const TH=new Map(),TP=[],MAXT=16384;let thOK=false,thQ=[],thN=0,thBg=0,thT=0,thTag=null,slot=null,atNew=false,occNew=false,atT=0,saveT=0,thGood=0,thBad=0;
+  const thURL=u=>/mzstatic\.com/.test(u)?u.replace(/\/\d+x\d+(bb|cc|sr)?/,'/40x40$1'):/dzcdn\.net|deezer\.com/.test(u)?u.replace(/\/\d+x\d+-/,'/56x56-'):/sndcdn\.com/.test(u)?u.replace('-t500x500.','-large.'):u;
+  const page=n=>TP[n>>8]||=new Uint16Array(262144); // 256 miniaturas por página, 2 bytes por ponto
+  const putThumb=n=>gl.texSubImage2D(gl.TEXTURE_2D,0,n%128*32,(n>>7)*32,32,32,gl.RGB,gl.UNSIGNED_SHORT_5_6_5,page(n).subarray((n&255)*1024,((n&255)+1)*1024));
+  function atlasUp(){ // cria a folha na placa de vídeo (e refaz, se ela foi perdida)
+    atTx=gl.createTexture();onTex(2,atTx,()=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,4096,4096,0,gl.RGB,gl.UNSIGNED_SHORT_5_6_5,null);
+      for(const t of TH.values())if(t.ok)putThumb(t.n);gl.generateMipmap(gl.TEXTURE_2D);texp(gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR)});
+  }
+  async function thLoad(){
+    try{const ix=await dbGet('tc-ix');if(ix){for(let g=0;g*256<ix.length;g++){const b=await dbGet('tc-'+g);if(!(b instanceof Uint16Array)||b.length!==262144)continue;TP[g]=b;
+      for(let n=g*256;n<Math.min(ix.length,(g+1)*256);n++)if(ix[n])TH.set(ix[n][0],{n,u:ix[n][1],ok:true})}}}catch(e){}
+    thOK=true;atNew=true;slot=null;if(atTx&&gl)atTx=null;
+  }
+  const thDirty=new Set();
+  function thSave(){ // guarda só as páginas que mudaram
+    if(!db||!thDirty.size)return;const ix=[];for(const [k,t] of TH)if(t.ok)ix[t.n]=[k,t.u];
+    try{const s=db.transaction('kv','readwrite').objectStore('kv');for(const g of thDirty)s.put(TP[g],'tc-'+g);s.put(ix,'tc-ix');thDirty.clear()}catch(e){}
+  }
+  const tcv=document.createElement('canvas');tcv.width=tcv.height=32;const tcx=tcv.getContext('2d',{willReadFrequently:true});
+  let thSlots=0;const thFail=new Set();
+  function thGet(k,u){ // baixa uma miniatura
+    const im=new Image();im.crossOrigin='anonymous';im.decoding='async';thN++;
+    const end=()=>{clearTimeout(tm);im.onload=im.onerror=null;thN--;setTimeout(pump)},bad=()=>{thBad++;thFail.add(u);im.removeAttribute('src');end()},tm=setTimeout(bad,15000);
+    im.onerror=bad;im.onload=()=>{
+      try{tcx.drawImage(im,0,0,32,32);const d=tcx.getImageData(0,0,32,32).data;
+        let t=TH.get(k);if(!t){if(!thSlots)for(const x of TH.values())thSlots=Math.max(thSlots,x.n+1);if(thSlots>=MAXT)return end();TH.set(k,t={n:thSlots++})}
+        const pg=page(t.n),o=(t.n&255)*1024;for(let i=0;i<1024;i++)pg[o+i]=(d[i*4]>>3)<<11|(d[i*4+1]>>2)<<5|d[i*4+2]>>3;
+        t.u=u;t.ok=true;thGood++;thDirty.add(t.n>>8);if(atTx)onTex(2,atTx,()=>putThumb(t.n));atNew=occNew=true;
+        const i=thIdx.get(k);if(i!==undefined&&slot)slot[i]=t.n}
+      catch(e){thBad++;thFail.add(u)}
+      end()};
+    im.src=u;
+  }
+  let thIdx=new Map();
+  // qual miniatura é de cada álbum da lista
+  function slots(){if(slot&&thTag===permTag)return;thTag=permTag;slot=new Int32Array(count).fill(-1);thIdx=new Map();thBg=0;
+    (permTag||[]).forEach((o,i)=>{if(i>=count)return;thIdx.set(o.k,i);const t=TH.get(o.k);if(t?.ok)slot[i]=t.n})}
+  function paint(){
+    slots();const N=perm.length,m=new Uint8Array(N*4);
+    for(let id=0;id<N;id++){const i=perm[id];if(i<0)continue;const n=slot[i],o=id*4;m[o+3]=255;if(n>=0){m[o]=n&255;m[o+1]=n>>8;m[o+2]=255}}
+    onTex(1,occTx,()=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cols,rows,0,gl.RGBA,gl.UNSIGNED_BYTE,m);texp(gl.NEAREST,gl.NEAREST)});occNew=false;
+  }
+  const need=i=>{const u=api.cover(i);if(!u)return '';const x=thURL(u),t=TH.get(permTag[i].k);return t?.ok&&t.u===x||thFail.has(x)?'':x};
+  function pump(){
+    if(!on||!thOK||!permTag||document.hidden||!navigator.onLine||(thBad>40&&!thGood))return; // o servidor das capas não deixou ler: fica só com as capas grandes
+    while(thN<24&&thQ.length){const i=thQ.shift(),u=need(i);if(u)thGet(permTag[i].k,u)}
+    // sem nada à vista para baixar: as mais ouvidas, com calma
+    while(thN<6&&!thQ.length&&thBg<Math.min(count,MAXT)){const i=thBg++,u=need(i);if(u)thGet(permTag[i].k,u)}
+  }
+  function thumbs(t){
+    if(!atTx&&thOK)atlasUp();
+    if(t-thT>350){thT=t;
+      if(perm&&deep>.05){slots();const l=[],x0=Math.max(0,Math.floor((cx-W/2/z)/cell)),x1=Math.min(cols-1,Math.floor((cx+W/2/z)/cell)),y0=Math.max(0,Math.floor((cy-H/2/z)/cell)),y1=Math.min(rows-1,Math.floor((cy+H/2/z)/cell)),mx=cx/cell,my=cy/cell;
+        for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=perm[y*cols+x];if(i>=0&&slot[i]<0)l.push([(x-mx)*(x-mx)+(y-my)*(y-my),i])}
+        l.sort((a,b)=>a[0]-b[0]);thQ=l.slice(0,900).map(a=>a[1])}
+      else thQ=[];
+      pump();
+      if(occNew&&perm)paint();
+      if(atNew&&atTx){atNew=false;onTex(2,atTx,()=>gl.generateMipmap(gl.TEXTURE_2D))}
+      if(t-saveT>6000){saveT=t;thSave()}}
   }
   /* ---------- capas na parede ---------- */
   // só as que estão à vista viram imagem (pequena, para não pesar); as que saem da tela são reaproveitadas
@@ -1508,24 +1652,24 @@ const mosaico=(()=>{
   function drop(id,im){seen.delete(id);if(im){im.className='';im.removeAttribute('src');im.style.display='none';spare.push(im)}}
   function flush(){for(const [id,im] of [...seen])drop(id,im)}
   function covers(t){
-    const s=cell*z,o=api.cover&&api.capsOn?.()?Math.max(0,Math.min(1,(s-42)/14)):0;
+    const s=cell*z,o=api.cover&&api.capsOn?.()?Math.max(0,Math.min(1,(s-(W<600?28:thBad>40&&!thGood?26:40))/10)):0;
     if(!o){if(capOn){capOn=false;caps.style.opacity=edge.style.opacity=0;flush()}return}
     const tag=api.tag();if(tag!==capTag){capTag=tag;flush();capAt=''}
     if(capNew){capNew=false;for(const [id,im] of [...seen])if(!im)seen.delete(id);capAt=''}
     capOn=true;caps.style.opacity=o;edge.style.opacity=1;
     const pos=cx+'|'+cy+'|'+z;
     if(pos===capAt&&!capLeft){ // parou: procura as capas que faltam nas que estão à vista
-      if(!capAsk&&t-capT>600&&!C){capAsk=true;let n=0;for(const [id,im] of seen)if(!im&&n<40&&api.want(at(id)))n++}
+      if(!capAsk&&t-capT>600&&!C){capAsk=true;let n=0;for(const [id,im] of seen)if(!im&&n<40&&at(id)>=0&&api.want(at(id)))n++}
       return}
     capAt=pos;capT=t;capAsk=false;
     const B=Math.max(78,cell),k=s/B,x0=Math.max(0,Math.floor((cx-W/2/z)/cell)),x1=Math.min(cols-1,Math.floor((cx+W/2/z)/cell)),
-      y0=Math.max(0,Math.floor((cy-H/2/z)/cell)),y1=Math.floor((cy+H/2/z)/cell);
+      y0=Math.max(0,Math.floor((cy-H/2/z)/cell)),y1=Math.min(rows-1,Math.floor((cy+H/2/z)/cell));
     capM.style.transform=`translate(${W/2-cx*z}px,${H/2-cy*z}px) scale(${k})`;
     for(const [id,im] of [...seen]){const x=id%cols,y=(id-x)/cols;if(x<x0||x>x1||y<y0||y>y1)drop(id,im)}
     let n=0;capLeft=false;
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-      const id=y*cols+x;if(id>=count||seen.has(id))continue;
-      const u=api.cover(at(id));if(!u){seen.set(id,null);continue}
+      const id=y*cols+x;if(seen.has(id))continue;
+      const u=at(id)<0?'':api.cover(at(id));if(!u){seen.set(id,null);continue}
       if(n>=16){capLeft=true;continue} // poucas por quadro, para a rolagem não engasgar
       n++;let im=spare.pop();
       if(!im){im=new Image();im.alt='';im.decoding='async';im.onload=()=>{im.className='ok'};
@@ -1540,7 +1684,7 @@ const mosaico=(()=>{
   function hit(x,y){
     const s=cell*z;if(deep<2.1||s<26)return null;
     const gx=Math.floor((cx+(x-W/2)/z)/cell),gy=Math.floor((cy+(y-H/2)/z)/cell),i=gy*cols+gx;
-    if(gx<0||gx>=cols||gy<0||i>=count)return null;
+    if(gx<0||gx>=cols||gy<0||gy>=rows||at(i)<0)return null;
     return {i:at(i),x:((gx+.5)*cell-cx)*z+W/2,y:((gy+.5)*cell-cy)*z+H/2,s:s*.8,wx:(gx+.5)*cell,wy:(gy+.5)*cell};
   }
   // copia a figura exatamente como está na parede
@@ -1573,7 +1717,7 @@ const mosaico=(()=>{
     pvc.style.clipPath=`inset(${16*q}px ${53*q}px ${(C.ch-78)*q}px ${53*q}px round ${2+14*e}px)`;
     pvb.style.opacity=Math.min(1,p*6);
     pvf.style.transform=pvi.style.transform=`scale(${(C.h.s+(62-C.h.s)*e)/62})`;
-    const w=Math.max(0,Math.min(1,(p-.3)/.5));pvi.style.filter=w<1?`grayscale(${1-w}) brightness(${.88+.12*w})`:'';pvt.style.opacity=w;pvt.style.transform=`translateY(${6*(1-w)}px)`;
+    const w=Math.max(0,Math.min(1,(p-.3)/.5));pvt.style.opacity=w;pvt.style.transform=`translateY(${6*(1-w)}px)`;
   }
   function wipe(){if(!C)return;cx=C.cx;cy=C.cy;C=null;pv.classList.remove('on');nums.style.opacity=''}
   pv.addEventListener('click',e=>{e.stopPropagation();if(pvc.contains(e.target))api.onOpen?.(C?.h.i);else close()});
@@ -1624,7 +1768,7 @@ const mosaico=(()=>{
     b.forEach(e=>{e.style.fontSize=''});
     while(s>10&&tight()){s-=.5;b.forEach(e=>{e.style.fontSize=s+'px'})}
   }
-  const api={open,close,hit,
+  const api={open,close,hit,thLoad,
     show(n,items){
       const changed=Math.max(1,n)!==count||!on;count=Math.max(1,n);
       if(!on){if(api.keep)api.keep=false;else{deep=vx=vy=vd=vs=vt=0;tilt=-8;home=false}} // o Início abre no globo; voltando de um álbum, no mesmo ponto da parede
@@ -1642,13 +1786,131 @@ const mosaico=(()=>{
 
 // tocar numa figura da parede: cartão com nome, artista e desde quando você ouve. Tocar no cartão abre o álbum
 // capas da parede: a mesma opção "Mostrar capas". As que faltam entram na fila de busca quando você para em cima delas
-mosaico.capsOn=()=>optOn('capas');mosaico.tag=()=>group(ALLX,albKey);
+mosaico.capsOn=()=>true; // no mapa as capas aparecem sempre
+mosaico.tag=()=>group(ALLX,albKey);
 mosaico.cover=i=>{const o=group(ALLX,albKey)[i],u=o&&S.covers[o.k];return okImg(u)?u:''};
 mosaico.want=i=>{const o=group(ALLX,albKey)[i];if(!o||S.covers[o.k]||cvMiss.has(o.k))return false;queueCover(o.k,true);return true};
-// de onde é o artista do álbum (o primeiro da lista que tiver lugar conhecido)
+// ---------- de onde é cada álbum ----------
 let geoRev=0;
 mosaico.rev=()=>geoRev;
-mosaico.place=i=>{const o=group(ALLX,albKey)[i];if(!o)return null;for(const a of splitArtists(albArt(o.p))){const g=S.geo[a.k];if(g)return g}return null};
+// centro aproximado de cada país (código de 2 letras)
+const CC={};'BR-11,-52 US39,-98 GB53,-1.5 CA52,-100 MX23,-102 AR-35,-65 CL-33,-71 UY-33,-56 PY-23,-58 BO-17,-64 PE-10,-76 EC-1.5,-78 CO4,-73 VE7,-66 GY5,-59 SR4,-56 CU22,-79 JM18.1,-77.3 HT19,-72.5 DO19,-70.7 PR18.2,-66.5 TT10.5,-61.3 BB13.2,-59.5 PA8.5,-80 CR10,-84 NI13,-85 HN15,-86.5 SV13.7,-89 GT15.5,-90.3 IE53,-8 FR47,2.5 BE50.7,4.6 NL52.2,5.5 LU49.8,6.1 DE51,10 CH46.8,8.2 AT47.6,14 ES40,-4 PT39.6,-8 IT43,12 GR39,22 TR39,35 PL52,19 CZ49.8,15.5 SK48.7,19.5 HU47,19.5 RO46,25 BG42.7,25 RS44,21 HR45.2,15.5 BA44,18 SI46,15 AL41,20 MK41.6,21.7 UA49,32 BY53,28 RU56,40 LT55,24 LV57,25 EE59,26 FI63,26 SE61,15 NO61,9 DK56,9.5 IS65,-18 IL31.5,35 PS32,35.2 LB34,36 SY35,38 JO31,36 IQ33,44 IR33,53 SA24,45 AE24,54 EG27,30 MA32,-6 DZ34,3 TN34,9 LY28,17 ML15,-4 SN14.5,-14.5 GN10.5,-11 CI7.5,-5.5 GH8,-1 NG9,8 NE17,9 BJ9.5,2.3 TG8.5,1 BF12.5,-1.7 CM5,12.5 CD-3,23 CG-1,15 GA-.8,11.7 AO-12,18 MZ-17,36 CV15.1,-23.6 ZA-29,25 ZW-19,30 ZM-14,28 KE0,38 TZ-6,35 UG1,32 ET9,39 SO5,46 SD15,30 RW-2,30 MG-19,47 IN22,79 PK30,70 BD24,90 LK7.5,80.7 NP28,84 CN34,108 HK22.4,114.1 TW23.7,121 JP36,138 KR36.5,128 KP40,127 MN47,104 TH15,101 VN16,107.5 KH12.5,105 MY3.5,102 SG1.4,103.8 ID-6.8,109 PH14,121 KZ48,67 GE42,43.5 AM40,45 AZ40.4,47.7 AU-30,145 NZ-41,174'
+  .split(' ').forEach(x=>{CC[x.slice(0,2)]=x.slice(2).split(',').map(Number)});
+// artistas conhecidos, por país: valem na hora, sem internet, e corrigem quando a busca pega outro artista com o mesmo nome
+let KNW=null;const KNC=new Map();
+function known(k){
+  if(!KNW){KNW=new Map();for(const l of KLIST.split('\n')){const c=l.slice(0,2);for(const n of l.slice(3).split('|')){const x=lzName(n);if(!KNW.has(x))KNW.set(x,CC[c])}}}
+  let r=KNC.get(k);if(r===undefined)KNC.set(k,r=KNW.get(lzName(k))||null);return r;
+}
+const KLIST=`BR:Caetano Veloso|Gilberto Gil|Gal Costa|Maria Bethânia|Chico Buarque|Milton Nascimento|Jorge Ben Jor|Jorge Ben|Tim Maia|Djavan|Elis Regina|Rita Lee|Os Mutantes|Mutantes|Novos Baianos|Tom Jobim|Antônio Carlos Jobim|João Gilberto|Vinicius de Moraes|Toquinho|Nara Leão|Baden Powell|Astrud Gilberto|Bebel Gilberto|Marcos Valle|Azymuth|Sérgio Mendes|Arthur Verocai|Cartola|Paulinho da Viola|Clara Nunes|Beth Carvalho|Alcione|Zeca Pagodinho|Martinho da Vila|Jorge Aragão|Fundo de Quintal|Arlindo Cruz|Dona Ivone Lara|Elza Soares|Tom Zé|Secos & Molhados|Ney Matogrosso|Raul Seixas|Belchior|Zé Ramalho|Alceu Valença|Geraldo Azevedo|Elba Ramalho|Fagner|Luiz Gonzaga|Dominguinhos|Lô Borges|Beto Guedes|Clube da Esquina|14 Bis|Flávio Venturini|Boca Livre|Guilherme Arantes|Roberto Carlos|Erasmo Carlos|Wanderléa|Cassiano|Hyldon|Banda Black Rio|Tony Tornado|Gerson King Combo|Sandra de Sá|Lulu Santos|Cazuza|Barão Vermelho|Legião Urbana|Os Paralamas do Sucesso|Titãs|Kid Abelha|Capital Inicial|Engenheiros do Hawaii|Ira!|RPM|Blitz|Ultraje a Rigor|Lobão|Marina Lima|Adriana Calcanhotto|Marisa Monte|Tribalistas|Arnaldo Antunes|Carlinhos Brown|Zélia Duncan|Cássia Eller|Nando Reis|Skank|Jota Quest|Pato Fu|Los Hermanos|Marcelo Camelo|Rodrigo Amarante|Mallu Magalhães|Charlie Brown Jr.|O Rappa|Planet Hemp|Marcelo D2|Chico Science & Nação Zumbi|Nação Zumbi|Mundo Livre S/A|Raimundos|Sepultura|Angra|CPM 22|NX Zero|Fresno|Pitty|Natiruts|Vanessa da Mata|Ana Carolina|Maria Rita|Maria Gadú|Céu|Tulipa Ruiz|Criolo|Emicida|Racionais MC's|Racionais Mc’s|Sabotage|MV Bill|Black Alien|BNegão|Rael|Projota|Rashid|Baco Exu do Blues|BaianaSystem|Djonga|BK'|BK|Filipe Ret|Matuê|Teto|Wiu|L7NNON|Orochi|Xamã|Veigh|KayBlack|Tasha & Tracie|Tasha|Tracie|Ebony|Ajuliacosta|Duquesa|MC Luanna|Karol Conká|Rico Dalasam|Linn da Quebrada|Liniker|Liniker e os Caramelows|Luedji Luna|Xênia França|Majur|Anelis Assumpção|Serena Assumpção|Itamar Assumpção|Curumin|Kiko Dinucci|Juçara Marçal|Metá Metá|Rômulo Fróes|Tim Bernardes|O Terno|Boogarins|Terno Rei|Carne Doce|Ana Frango Elétrico|Letrux|Letícia Novaes|Jadsa|Josyara|Marina Sena|Rosa Neon|FBC|Don L|Mateus Fazeno Rock|Febem|Fleezus|Cesrv|Rodrigo Ogi|Kamau|Jup do Bairro|Tagua Tagua|Castello Branco|Silva|Rubel|Dônica|Zé Ibarra|Bala Desejo|Dora Morelenbaum|Julia Mestre|Lucas Nunes|Tom Veloso|Moreno Veloso|Domenico Lancellotti|Kassin|Thiago Amud|Duda Beat|Johnny Hooker|Pabllo Vittar|Gloria Groove|Anitta|Ludmilla|IZA|Luísa Sonza|Jão|Vitor Kley|Anavitória|Melim|Tiago Iorc|Gaby Amarantos|Dona Onete|Banda Calypso|Joelma|Calcinha Preta|Ivete Sangalo|Daniela Mercury|Claudia Leitte|Banda Eva|Olodum|Timbalada|É O Tchan|Chiclete com Banana|Harmonia do Samba|Psirico|Léo Santana|Péricles|Exaltasamba|Thiaguinho|Sorriso Maroto|Ferrugem|Belo|Raça Negra|Só Pra Contrariar|Alexandre Pires|Menos É Mais|Grupo Revelação|Turma do Pagode|Marília Mendonça|Gusttavo Lima|Luan Santana|Jorge & Mateus|Henrique & Juliano|Maiara & Maraisa|Simone & Simaria|Zé Neto & Cristiano|Ana Castela|Zezé di Camargo & Luciano|Chitãozinho & Xororó|Leandro & Leonardo|Sandy & Junior|Sandy|Almir Sater|Renato Teixeira|Sérgio Reis|MC Kevin o Chris|MC Hariel|MC Ryan SP|MC IG|MC Cabelinho|MC Poze do Rodo|MC Livinho|MC Kevinho|MC Fioti|MC Carol|MC Marcinho|Claudinho & Buchecha|Valesca Popozuda|Tati Quebra Barraco|Bonde do Tigrão|Furacão 2000|DJ Marlboro|Dennis DJ|Pedro Sampaio|Pedro Santos|DJ Arana|DJ K|DJ Ramon Sucesso|DJ Anderson do Paraíso|Badsista|Mu540|Alok|Vintage Culture|Tropkillaz|Omulu|Rincon Sapiência|Mano Brown|Edi Rock|Dexter|RZO|Facção Central|SNJ|Tássia Reis|Drik Barbosa|Mc Tha|Mahmundi|Jaloo|Luiza Lian|Maglore|Francisco, el Hombre|Francisco El Hombre|Scalene|Supercombo|Far From Alaska|Cansei de Ser Sexy|CSS|Bonde do Rolê|Hermeto Pascoal|Egberto Gismonti|Naná Vasconcelos|Airto Moreira|Flora Purim|Eumir Deodato|Deodato|João Donato|Edu Lobo|Dori Caymmi|Dorival Caymmi|Nana Caymmi|Joyce|Joyce Moreno|Ivan Lins|João Bosco|Aldir Blanc|Gonzaguinha|Luiz Melodia|Jards Macalé|Sérgio Sampaio|Walter Franco|Odair José|Evinha|Trio Mocotó|Pedro Santos|Moacir Santos|Quarteto em Cy|MPB4|Os Tincoãs|Seu Jorge|Farofa Carioca|Lenine|Zeca Baleiro|Chico César|Otto|Siba|Cordel do Fogo Encantado|Mombojó|Mariana Aydar|Roberta Sá|Teresa Cristina|Moacyr Luz|Fafá de Belém|Simone|Zizi Possi|Leila Pinheiro|João Gomes|Xand Avião|Wesley Safadão|Falamansa|Mestrinho|Rastapé|Mastruz com Leite|Amado Batista|Reginaldo Rossi|Padre Marcelo Rossi|Aline Barros|Xuxa|Trem da Alegria|Balão Mágico|Mamonas Assassinas|Yago Oproprio|Budah|Os Garotin|Melly|Rachel Reis|Jovem Dionisio|Lagum|Gilsons|Alaíde Costa|Claudya|Sessa|Nyron Higor|Rogê|Papatinho|Costa Gold|Haikaiss|Poesia Acústica|Djavan|Vitor Ramil|Kleiton & Kledir|Nenhum de Nós|Cachorro Grande|Bidê ou Balde|Comunidade Nin-Jitsu
+US:Frank Ocean|Tyler, The Creator|Kendrick Lamar|Kanye West|JAY-Z|Beyoncé|Solange|SZA|Childish Gambino|Travis Scott|Mac Miller|Earl Sweatshirt|Odd Future|Brockhampton|Steve Lacy|The Internet|Syd|Anderson .Paak|Thundercat|Flying Lotus|Kali Uchis|Lana Del Rey|Billie Eilish|Taylor Swift|Ariana Grande|Lady Gaga|Madonna|Michael Jackson|Prince|Stevie Wonder|Marvin Gaye|Bruno Mars|Katy Perry|Miley Cyrus|Olivia Rodrigo|Sabrina Carpenter|Chappell Roan|Doja Cat|Megan Thee Stallion|Cardi B|Nicki Minaj|Lil Nas X|Lizzo|Mitski|Phoebe Bridgers|Boygenius|Big Thief|Bon Iver|Sufjan Stevens|Beach House|Animal Collective|MGMT|The Strokes|Julian Casablancas|The Voidz|LCD Soundsystem|Vampire Weekend|Talking Heads|Nirvana|Pearl Jam|Foo Fighters|Red Hot Chili Peppers|Metallica|Green Day|Blink-182|Paramore|Linkin Park|System of a Down|The Doors|Bob Dylan|Bruce Springsteen|Johnny Cash|Elvis Presley|Aretha Franklin|Nina Simone|Miles Davis|John Coltrane|Louis Armstrong|Ella Fitzgerald|Billie Holiday|Frank Sinatra|OutKast|André 3000|A Tribe Called Quest|De La Soul|Wu-Tang Clan|Nas|2Pac|The Notorious B.I.G.|Eminem|Snoop Dogg|Dr. Dre|50 Cent|A$AP Rocky|Playboi Carti|Lil Uzi Vert|Future|Young Thug|21 Savage|Lil Wayne|Pharrell Williams|N.E.R.D|Clipse|Pusha T|J. Cole|Vince Staples|Denzel Curry|JPEGMAFIA|Danny Brown|Death Grips|Clairo|Dominic Fike|Omar Apollo|Khalid|Giveon|Brent Faiyaz|Summer Walker|Jhené Aiko|H.E.R.|Erykah Badu|D'Angelo|Lauryn Hill|Fugees|Alicia Keys|Mariah Carey|Whitney Houston|Britney Spears|Justin Timberlake|Usher|TLC|Destiny's Child|Aaliyah|Missy Elliott|Janet Jackson|Tina Turner|Earth, Wind & Fire|keshi|Macklemore & Ryan Lewis|Chance the Rapper|Noname|Smino|Saba|Jean Dawson|Kevin Abstract|Remi Wolf|Magdalena Bay|Caroline Rose|Weyes Blood|St. Vincent|Fiona Apple|Tom Waits|Pixies|Sonic Youth|R.E.M.|The Killers|Skrillex|Diplo|Major Lazer|Porter Robinson|Oneohtrix Point Never|Channel Tres|Yaeji|Ethel Cain|Addison Rae|2hollis|Mk.gee|Dijon|Geese|Cameron Winter
+GB:The Beatles|John Lennon|Paul McCartney|George Harrison|The Rolling Stones|Queen|Pink Floyd|Led Zeppelin|David Bowie|Elton John|Radiohead|Thom Yorke|The Smile|Oasis|Blur|Gorillaz|Damon Albarn|Arctic Monkeys|Alex Turner|The Last Shadow Puppets|Coldplay|Muse|The Cure|The Smiths|Morrissey|Joy Division|New Order|Depeche Mode|Massive Attack|Portishead|Tricky|Aphex Twin|Burial|James Blake|Jamie xx|The xx|Romy|Fred again..|Four Tet|Floating Points|Disclosure|Bicep|Overmono|Joy Orbison|Mount Kimbie|King Krule|Archy Marshall|Loyle Carner|Dave|Stormzy|Skepta|Little Simz|slowthai|Central Cee|J Hus|Jorja Smith|Sampha|Sault|Cleo Sol|Michael Kiwanuka|Amy Winehouse|Adele|Sade|Dua Lipa|Charli xcx|A. G. Cook|SOPHIE|PinkPantheress|FKA twigs|Harry Styles|One Direction|Ed Sheeran|Sam Smith|Florence + the Machine|Florence and the Machine|Florence & The Machine|Kate Bush|Black Sabbath|Ozzy Osbourne|Iron Maiden|The Clash|Sex Pistols|The Police|Sting|Eric Clapton|Fleetwood Mac|Genesis|Phil Collins|Yes|King Crimson|Brian Eno|Roxy Music|T. Rex|Bee Gees|Spice Girls|Jungle|Glass Animals|alt-J|Bring Me The Horizon|black midi|Black Country, New Road|Dry Cleaning|Wet Leg|Idles|Shygirl|Mura Masa|Labi Siffre|Nick Drake|Ezra Collective|Kokoroko|Nia Archives|Jai Paul|Lola Young|RAYE|Olivia Dean
+CA:Drake|The Weeknd|Justin Bieber|Joni Mitchell|Neil Young|Leonard Cohen|Arcade Fire|Grimes|BADBADNOTGOOD|Daniel Caesar|PARTYNEXTDOOR|Kaytranada|Mac DeMarco|Alvvays|Feist|Tate McRae|Shania Twain|Céline Dion|Avril Lavigne|Alanis Morissette|Broken Social Scene|Nelly Furtado|Charlotte Day Wilson|Crystal Castles|Caribou
+AR:CA7RIEL|Ca7riel & Paco Amoroso|Paco Amoroso|Soda Stereo|Gustavo Cerati|Charly García|Luis Alberto Spinetta|Fito Páez|Mercedes Sosa|Astor Piazzolla|Carlos Gardel|Bizarrap|Nathy Peluso|Nicki Nicole|Trueno|Duki|Wos|María Becerra|Tini|Juana Molina|Los Fabulosos Cadillacs|Babasónicos|Dillom
+PR:Bad Bunny|Daddy Yankee|Rauw Alejandro|Ricky Martin|Residente|Calle 13|Ozuna|Anuel AA|Don Omar|Wisin & Yandel|Tego Calderón|Ivy Queen|Héctor Lavoe|Young Miko|Villano Antillano|Tainy
+CO:Shakira|Karol G|J Balvin|Maluma|Feid|Juanes|Bomba Estéreo|Lido Pimienta|Ela Minus|Carlos Vives
+MX:Natalia Lafourcade|Café Tacvba|Juan Gabriel|Luis Miguel|Peso Pluma|Maná|Molotov|Vicente Fernández|Julieta Venegas|Kevin Kaarl|Junior H
+CL:Mon Laferte|Violeta Parra|Víctor Jara|Nicolas Jaar|Los Prisioneros|Ana Tijoux|Matias Aguayo
+UY:Jorge Drexler|El Cuarteto de Nos
+CU:Buena Vista Social Club|Celia Cruz|Silvio Rodríguez|Ibrahim Ferrer|Pablo Milanés|Compay Segundo
+VE:Arca|Danny Ocean|Rawayana
+DO:Tokischa|Juan Luis Guerra|El Alfa
+JM:Bob Marley|Bob Marley & The Wailers|Peter Tosh|Jimmy Cliff|Lee "Scratch" Perry|Sean Paul|Popcaan|Koffee|Grace Jones|Toots & The Maytals|Shaggy|Buju Banton|Vybz Kartel|Chronixx
+BB:Rihanna
+ES:ROSALÍA|C. Tangana|Alejandro Sanz|Enrique Iglesias|Paco de Lucía|Camarón de la Isla|Bad Gyal|Amaia|John Talabot|Guitarricadelafuente
+PT:Amália Rodrigues|Madredeus|Mariza|Buraka Som Sistema|Salvador Sobral|Branko|António Zambujo|Ornatos Violeta|Xutos & Pontapés|Carminho
+FR:Daft Punk|Air|Phoenix|Justice|Serge Gainsbourg|Françoise Hardy|Édith Piaf|M83|Christine and the Queens|David Guetta|Charlotte Gainsbourg|Jacques Dutronc|Gojira|Cassius|SebastiAn|Oklou|Aya Nakamura|PNL|Polo & Pan|La Femme|Sébastien Tellier|Manu Chao|L'Impératrice|Kavinsky|Breakbot|Mr. Oizo|Laurent Garnier|Manu Dibango
+BE:Stromae|Angèle|Soulwax|2ManyDJs|Jacques Brel|Charlotte Adigéry & Bolis Pupul|Technotronic
+DE:Kraftwerk|Rammstein|Can|Neu!|Tangerine Dream|Scorpions|Nina Hagen|Modeselektor|Moderat|Apparat|Paul Kalkbrenner|Zedd|Hans Zimmer|Nils Frahm|Nena|Milky Chance|Boney M.|Johann Sebastian Bach|Ludwig van Beethoven|DJ Koze
+AT:Falco|Wolfgang Amadeus Mozart|Franz Schubert|Parov Stelar|Kruder & Dorfmeister
+IT:Ennio Morricone|Måneskin|Giorgio Moroder|Laura Pausini|Andrea Bocelli|Mina|Lucio Battisti|Tale Of Us|Benny Benassi|Antonio Vivaldi|Eros Ramazzotti
+NL:Tiësto|Martin Garrix|Armin van Buuren|Altın Gün|Young Marco|Within Temptation|Vengaboys
+SE:ABBA|Robyn|Avicii|Swedish House Mafia|The Knife|Fever Ray|Lykke Li|Tove Lo|Zara Larsson|Yung Lean|Bladee|Drain Gang|Ecco2k|Little Dragon|Roxette|Ace of Base|The Cardigans|José González|Opeth|Snoh Aalegra
+NO:a-ha|Röyksopp|AURORA|Kings of Convenience|Todd Terje|girl in red|Smerz|Lindstrøm|Kygo
+DK:MØ|Lukas Graham|Aqua|Trentemøller|Mercyful Fate|Erika de Casier|Volbeat
+IS:Björk|Sigur Rós|Of Monsters and Men|Ólafur Arnalds|Laufey|múm
+IE:U2|The Cranberries|Sinéad O'Connor|Enya|My Bloody Valentine|Hozier|Fontaines D.C.|Róisín Murphy|Kneecap|CMAT|Van Morrison|Thin Lizzy
+AU:Tame Impala|AC/DC|Nick Cave & The Bad Seeds|Kylie Minogue|INXS|Sia|Flume|King Gizzard & The Lizard Wizard|Hiatus Kaiyote|Pond|The Avalanches|Troye Sivan|The Kid LAROI|Courtney Barnett|Empire of the Sun|Gotye|Natalie Imbruglia|Genesis Owusu|Chet Faker|Angus & Julia Stone|Silverchair|Confidence Man
+NZ:Lorde|Crowded House|Unknown Mortal Orchestra|BENEE|Aldous Harding|Fat Freddy's Drop
+JP:Ryuichi Sakamoto|Yellow Magic Orchestra|Haruomi Hosono|Joji|Cornelius|Nujabes|Hikaru Utada|Mariya Takeuchi|Tatsuro Yamashita|Casiopea|X JAPAN|Fishmans|Boris|Babymetal|Perfume|Kenshi Yonezu|YOASOBI|Ado|Fujii Kaze|Joe Hisaishi|Midori Takada|Susumu Yokota|tofubeats|Ichiko Aoba|Radwimps|ONE OK ROCK|Yoko Kanno|Hiroshi Yoshimura
+KR:BTS|BLACKPINK|NewJeans|TWICE|Stray Kids|SEVENTEEN|aespa|LE SSERAFIM|IU|PSY|EXO|BIGBANG|Red Velvet|Peggy Gou|DPR IAN|HYUKOH|Jung Kook|Jimin|RM|G-DRAGON|IVE|ITZY|Girls' Generation|SHINee|DEAN|CRUSH
+NG:Fela Kuti|Burna Boy|Wizkid|Tems|Rema|Asake|Tony Allen|Davido|Ayra Starr|King Sunny Adé|William Onyeabor
+GH:Ebo Taylor
+ZA:Tyla|Miriam Makeba|Hugh Masekela|Black Coffee|Ladysmith Black Mambazo|Die Antwoord|Kabza De Small|DJ Maphorisa|Uncle Waffles
+ML:Ali Farka Touré|Salif Keita|Amadou & Mariam|Oumou Sangaré|Toumani Diabaté|Tinariwen|Rokia Traoré
+SN:Youssou N'Dour|Orchestra Baobab|Baaba Maal
+CV:Cesária Évora|Mayra Andrade
+AO:Bonga|Paulo Flores|Pongo|Waldemar Bastos
+ET:Mulatu Astatke|Mahmoud Ahmed|Hailu Mergia
+IN:Ravi Shankar|A.R. Rahman|Arijit Singh|Lata Mangeshkar
+RU:t.A.T.u.|Kino|Molchat Doma|Pyotr Ilyich Tchaikovsky|Nina Kraviz|Kedr Livanskiy
+PL:Frédéric Chopin|Behemoth|Hania Rani|Krzysztof Komeda
+GR:Vangelis|Demis Roussos|Aphrodite's Child|Nana Mouskouri
+ID:Rich Brian|NIKI`;
+// gêneros da Apple que já dizem o país (usados quando o artista não foi achado)
+const GCC=[['BR',/^(brazilian|brasileir[ao]|mpb|m[uú]sica popular brasileira|samba|pagode|sertanejo.*|ax[eé]|forr[oó]|bossa ?nova|baile funk|funk (brasileiro|carioca)|choro|frevo|brega|piseiro)$/i],
+  ['MX',/^(m[uú]sica mexicana|regional mexicano|mariachi|ranchera|corrido.*)$/i],['KR',/^k-?pop$|^korean/i],['JP',/^(j-?pop|j-?rock|anime|japanese.*|city pop|enka|kayokyoku)$/i],
+  ['NG',/^(afrobeats?|afro-?fusion)$/i],['PT',/^fado$/i],['JM',/^(dancehall|roots reggae|ska|dub)$/i],['FR',/^(french pop|chanson|variété française)$/i],['DE',/^(german pop|krautrock|schlager)$/i],
+  ['AR',/^tango$/i],['IN',/^(bollywood|indian.*|punjabi.*|tamil|telugu)$/i],['CN',/^(mandopop|chinese.*)$/i],['HK',/^cantopop.*$/i],['TR',/^turkish.*$/i],['RU',/^russian.*$/i],['ZA',/^amapiano$/i]];
+const genCC=g=>g?GCC.find(x=>x[1].test(g.trim()))?.[0]||'':'';
+const inBR=g=>g[0]>-34.5&&g[0]<6&&g[1]>-74.5&&g[1]<-34;
+// distância em graus entre dois lugares
+const degs=(a,b)=>{const r=Math.PI/180,x=Math.sin(a[0]*r)*Math.sin(b[0]*r)+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.cos((a[1]-b[1])*r);return Math.acos(Math.max(-1,Math.min(1,x)))/r};
+const NOART=/^(artista desconhecido|unknown artist|v[aá]rios artistas|various artists|v[aá]rios)$/;
+// países da antiga aba Mapa (artista → 'BR'), inclusive os escolhidos à mão. Só leitura: continua guardado como era, no aparelho e na nuvem
+let OLDC={};
+const putOldC=()=>{if(db)try{db.transaction('kv','readwrite').objectStore('kv').put(OLDC,'countries')}catch(e){}};
+const oldCC=k=>{const c=OLDC[k];return typeof c==='string'?CC[c]:undefined};
+let ocBusy=false;
+async function oldCountries(){ // baixa da nuvem uma vez por aparelho
+  if(ocBusy||!sess||!sbOn())return;
+  const u=sess.user.id;try{if(localStorage.getItem('mbx-paises')===u)return}catch(e){}
+  ocBusy=true;
+  try{
+    const m={};
+    for(let off=0;;off+=1000){
+      const l=await (await rest('kv?select=k,v&store=eq.countries&deleted=eq.false&order=k.asc',{headers:{Range:`${off}-${off+999}`,'Range-Unit':'items'}})).json();
+      for(const x of l)m[x.k]=x.v;
+      if(l.length<1000)break}
+    if(sess?.user.id!==u)return;
+    OLDC={...OLDC,...m};putOldC();geoRev++;try{localStorage.setItem('mbx-paises',u)}catch(e){}
+    const n=Object.keys(OLDC).filter(oldCC).length;if(n)console.info('países da lista antiga:',n);
+  }catch(e){console.warn('países antigos',e)}finally{ocBusy=false}
+}
+// quais artistas e gêneros aparecem em cada álbum (uma passada só, refeita quando o diário muda)
+let abC=null;
+function albFacts(){
+  if(abC?.all===ALLX)return abC;
+  const by=new Map(),br=new Map(),seen=new Set();
+  for(const p of ALLX){if(!p[3])continue;const id=p[1]+'\u0001'+p[2]+'\u0001'+p[3];if(seen.has(id))continue;seen.add(id);
+    const k=akn(p);let o=by.get(k);if(!o)by.set(k,o={ar:new Map(),cc:new Map(),n:0});o.n++;
+    const c=genCC(G.get(norm(p[1]+'|'+p[2]))||S.genre[k]);if(c)o.cc.set(c,(o.cc.get(c)||0)+1);
+    for(const a of artistsOf(p)){o.ar.set(a.k,(o.ar.get(a.k)||0)+1);
+      let b=br.get(a.k);if(!b)br.set(a.k,b={n:0,cc:new Map()});b.n++;if(c)b.cc.set(c,(b.cc.get(c)||0)+1)}}
+  return abC={all:ALLX,by,br};
+}
+const most=(m,min)=>{let b='',n=0;for(const [k,v] of m)if(v>n){b=k;n=v}return n>=min?b:''};
+// lugar de um artista: o que a busca achou, conferido com a lista de conhecidos e com o gênero das músicas dele
+function artPlace(k,F){
+  if(NOART.test(k))return null;
+  const g=Array.isArray(S.geo[k])?S.geo[k]:null,kn=oldCC(k)||known(k),b=F.br.get(k),c=b?most(b.cc,Math.max(1,b.n*.4)):'';
+  if(kn)return g&&degs(g,kn)<(kn===CC.BR?26:kn===CC.US||kn===CC.CA||kn===CC.AU?32:14)&&(kn!==CC.BR||inBR(g))?g:kn;
+  if(c==='BR')return g&&inBR(g)?g:CC.BR; // toca música brasileira e a busca apontou para fora: era outro com o mesmo nome
+  return g||(c?CC[c]:null);
+}
+let plC=null;
+mosaico.place=i=>{
+  const L=group(ALLX,albKey);if(plC?.l!==L||plC.r!==geoRev)plC={l:L,r:geoRev,m:new Map()};
+  if(plC.m.has(i))return plC.m.get(i);
+  const o=L[i];let r=null;
+  if(o){const F=albFacts(),f=F.by.get(o.k);
+    if(!NOART.test(norm(albArt(o.p))))r=splitArtists(albArt(o.p)).length>1?oldCC(norm(albArt(o.p)))||null:null; // dupla com país próprio na lista
+    if(!r)for(const a of splitArtists(albArt(o.p)))if(r=artPlace(a.k,F))break;
+    // coletânea ou artista sem lugar: vale quem aparece nas faixas; por último, o gênero do disco
+    if(!r&&f)for(const [k] of [...f.ar].sort((a,b)=>b[1]-a[1]))if(r=artPlace(k,F))break;
+    if(!r&&f){const c=most(f.cc,f.n*.5);if(c)r=CC[c]}}
+  plC.m.set(i,r);return r;
+};
 let pvKey='';
 mosaico.onTap=h=>{
   const o=group(ALLX,albKey)[h.i];if(!o)return;pvKey=o.k;
@@ -1708,8 +1970,8 @@ document.addEventListener('click',e=>{
   const o=e.target.closest('[data-opt]');
   if(o){const k='o_'+o.dataset.opt;S.cfg[k]=!optOn(o.dataset.opt);save('cfg');render()}
 });
-// Opções: capas e fotos começam desligadas (fica salvo e sincroniza)
-const OPT_DEF={capas:false,fotos:false};
+// Opções: capas e fotos dos artistas começam ligadas (fica salvo e sincroniza)
+const OPT_DEF={capas:true,fotos:true};
 const optOn=k=>S.cfg['o_'+k]??OPT_DEF[k];
 function applyOpts(){const b=document.body.classList;b.toggle('nocv',!optOn('capas'));b.toggle('noart',!optOn('fotos'))}
 function renderOpts(m){
@@ -1770,8 +2032,8 @@ function render(){
     m.innerHTML='';
     warm();
   }else if(tab==='Estatísticas'){
-    // os gráficos e, embaixo dos cartões do carro, a retrospectiva (mês, ano ou período)
-    m.innerHTML=chartsHTML()+'<div class="ol">Retrospectiva</div><div id="rep"></div>';
+    // um período só para a tela inteira: tudo, ano, mês ou duas datas
+    m.innerHTML='<div id="rep"></div>';
     renderReport($('#rep'));
   }
   else if(tab==='Músicas'){
@@ -1784,17 +2046,21 @@ function render(){
   }
 }
 // a tela de Estatísticas faz muita conta: fica pronta de antemão, para o arraste não engasgar (refeita quando os plays mudam)
-let chC=null,warmTm;
-function chartsHTML(){
-  const key=[gYear,gMetric,durBusy,OPEN.nodur,Object.keys(S.car).length].join('|');
-  if(chC&&chC.gc===GC&&chC.key===key)return chC.html;
-  const d=document.createElement('div');renderCharts(d);chC={gc:GC,key,html:d.innerHTML};return chC.html;
+let cvAll=null,warmTm;
+function coverFill(){if(cvAll===ALLX||!navigator.onLine||$('#lock'))return;cvAll=ALLX;for(const o of group(ALLX,albKey))if(CVID.get(o.k))queueCover(o.k)}
+// a tela pronta de cada período fica guardada até os plays (ou os gêneros) mudarem
+let rbC=null;
+function bodyHTML(){
+  const key=[rMode,rMonth,rYear,rFrom,rTo,gMetric,durBusy,OPEN.nodur,Object.keys(S.car).length].join('|');
+  if(rbC?.gc!==GC)rbC={gc:GC,m:new Map()};
+  let h=rbC.m.get(key);if(h===undefined)rbC.m.set(key,h=reportBody());return h;
 }
-function warm(){setTimeout(geoFill,2500);clearTimeout(warmTm);warmTm=setTimeout(()=>{if(ALL.length&&!sw&&!gs){chartsHTML();firstSeen()}},700)}
+function warm(){setTimeout(geoFill,2500);setTimeout(coverFill,4000);clearTimeout(warmTm);warmTm=setTimeout(()=>{if(ALL.length&&!sw&&!gs){pickR();bodyHTML()}},700)}
 let songQuery='';
 // quadradinhos ou lista: vale para Músicas, Álbuns e Artistas e fica guardado neste aparelho
 const VIEWS=['grid','cards','list'];
-let view='cards';try{const v=localStorage.getItem('htcs-view2');if(VIEWS.includes(v))view=v}catch(e){}
+let view='cards';try{const v=localStorage.getItem('htcs-view2');if(VIEWS.includes(v))view=v;
+  if(!localStorage.getItem('htcs-vis1')){localStorage.setItem('htcs-vis1','1');localStorage.setItem('htcs-view2',view='cards')}}catch(e){}
 // ordenar: vale para Músicas, Álbuns e Artistas e fica guardado neste aparelho
 const SORTS=[['top','Mais ouvidos'],['low','Menos ouvidos'],['az','A → Z'],['za','Z → A'],['last','Ouvidos recentemente'],['new','Descobertas recentes'],['old','Descobertas antigas']];
 let sortBy='top';try{const v=localStorage.getItem('htcs-sort');if(SORTS.some(x=>x[0]===v))sortBy=v}catch(e){}
@@ -1908,13 +2174,23 @@ function fitBoxes(){
       const bt=q.bottom-b0-e0*(n+1);if(n&&bt>H+.5){h1=bt;break}n++;h=bt}
     let e=Math.floor((H-h)/n*100)/100;
     // falta pouco para caber mais uma fileira: todas encolhem um tiquinho
-    const it=its[0],lim=it.matches('.lr')?6:it.matches('.cd')?8:it.matches('.alb')?15:0;
+    const it=its[0],lim=it.matches('.lr')?6:it.matches('.cd')?3:it.matches('.alb')?4:0;
     if(h1&&(h1-H)/(n+1)<=lim&&(h1-H)/(n+1)<e*1.5)e=Math.floor((H-h1)/(n+1)*100)/100;
     if(Math.abs(e-e0)>.05)b.style.setProperty('--e',e+'px');
     if(pt)b.style.setProperty('--p',pt+e+'px');
     const mh=H+'px';if(b.style.maxHeight!==mh)b.style.maxHeight=mh;
-    fill=true;
+    // com títulos no meio, as fileiras não são todas iguais: a folga no fim deixa a última parada também começar numa fileira inteira
+    if(b.querySelector(':scope>.ol')){b.style.setProperty('--pb','0px');const y0=b.getBoundingClientRect().top-b.scrollTop,mx=b.scrollHeight-H,sp=parseFloat(getComputedStyle(b).scrollPaddingTop)||0;
+      const stop=[...b.querySelectorAll('.ol,.grid>*,.row')].filter(x=>getComputedStyle(x).scrollSnapAlign!=='none').map(x=>x.getBoundingClientRect().top-y0-sp).find(v=>v>=mx-1);
+      if(stop>mx)b.style.setProperty('--pb',Math.ceil(stop-mx)+'px')}
+    fill=true;hideCut(b);
   });
+  cutPage();
+  // Estatísticas: folga no fim, para a última parada também começar numa linha inteira
+  if(document.documentElement.classList.contains('snp')&&!sw){end.style.display='';main.style.paddingBottom='';const p0=parseFloat(getComputedStyle(main).paddingBottom),mx=document.documentElement.scrollHeight-innerHeight,sp=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+    const st=[...main.querySelectorAll('.rhd,.kpi,.card')].filter(x=>getComputedStyle(x).scrollSnapAlign!=='none').map(x=>topOf(x)-sp).find(v=>v>=mx-1);
+    if(mx>0&&st>mx)main.style.paddingBottom=p0+Math.ceil(st-mx)+'px';cutPage()}
+  else main.style.paddingBottom='';
   // o htcs do fim da página: some quando a lista ocupa a tela, ou quando só ele ficaria atrás da barra
   if(fill){end.style.display='none';return}
   fitPage(free);
@@ -1922,11 +2198,31 @@ function fitBoxes(){
   const bottom=last?topOf(last)+last.offsetHeight:0,eb=topOf(end)+end.offsetHeight-parseFloat(getComputedStyle(end).paddingBottom);
   if(bottom<=free&&(eb>free||document.documentElement.scrollHeight>innerHeight+1))end.style.display='none';
 }
+function hideCut(b){
+  const end=b.getBoundingClientRect().bottom+1.5,all=[...b.querySelectorAll(':scope>.row,:scope>.ol,:scope .grid>*')];
+  const cut=all.map(x=>{const q=x.getBoundingClientRect();return q.top<end&&q.bottom>end});
+  all.forEach((x,i)=>{ // título sozinho no fim, sem nenhuma fileira embaixo, some junto
+    const alone=x.matches('.ol')&&all[i+1]&&all[i+1].getBoundingClientRect().bottom>end&&x.getBoundingClientRect().top<end;
+    x.classList.toggle('cut',cut[i]||!!alone)});
+}
+// páginas sem lista própria (busca, celular deitado): o mesmo, medido pela barra
+function cutPage(){
+  const end=barLine()+1.5;
+  document.querySelectorAll('#main .row,#main .alb,#main .cd,#main .kpi,.snp #main .rhd,.snp #rep .card').forEach(x=>{if(x.closest('.sb.fill'))return;
+    const q=x.getBoundingClientRect(),y=x.matches('.rhd')?x.nextElementSibling?.firstElementChild:0;
+    if(y&&q.bottom<=end&&q.top<end){const u=y.getBoundingClientRect().bottom>end;if(u||x.classList.contains('cut'))x.classList.toggle('cut',u);return}
+    const c=q.height>0&&q.top<end&&q.bottom>end&&scrollY+innerHeight<document.documentElement.scrollHeight-2;
+    if(c||x.classList.contains('cut'))x.classList.toggle('cut',c)});
+}
+// confere a cada quadro da rolagem: a fileira só acende quando cabe inteira
+{let q=0;document.addEventListener('scroll',e=>{const b=e.target;if(q)return;
+  q=requestAnimationFrame(()=>{q=0;if(b.matches?.('.sb.fill'))hideCut(b);else if(b===document&&$('#bar .bp'))cutPage()})},{capture:true,passive:true})}
 // páginas comuns (Estatísticas, Adicionar, Opções, Buscar, página de música)
 const ATOM='.gtop,.kpi,.sx>div,.ol,.opt,.opx>summary,.fm>label,.fm>button,.chart,.row,.alb,.rhd,h2,.card:not(.chart)',HEAD='.ol,.rhd,h2';
 let fitKey='';
 function fitPage(free){
-  const main=$('#main');if(scrollY>2||sw)return; // só mexe com a página no começo: quem está rolando não sente nada
+  const main=$('#main');if(tab==='Estatísticas'&&!artist&&!album&&!song)return main.querySelectorAll('[data-fit]').forEach(x=>{x.style.minHeight=x.style.marginBottom='';x.removeAttribute('data-fit')});
+  if(scrollY>2||sw)return; // só mexe com a página no começo: quem está rolando não sente nada
   const key=[tab,artist,album,song,innerWidth,free,main.scrollHeight,main.querySelectorAll('details[open]').length].join('|');if(key===fitKey)return;
   main.querySelectorAll('[data-fit]').forEach(x=>{x.style.minHeight='';x.style.marginBottom='';x.removeAttribute('data-fit')});
   const bars=main.querySelector('.chart .bars');if(bars){bars.dataset.h||=parseFloat(bars.style.height);bars.style.height=bars.dataset.h+'px'}
@@ -2246,7 +2542,57 @@ async function pick(i){
   rebuild();await save('plays');msg(`Adicionada: ${x.trackName}, de ${ar}.`);
 }
 // a mesma capa vira o fundo da página (o .bd também é [data-cv], então recebe a foto quando ela chega)
-const heroHTML=(cv,name,kind,k,info)=>`<div class="bd" aria-hidden="true" data-cv="${cv.match(/data-cv="([^"]*)"/)[1]}">${cv.match(/<img[^>]*>/)?.[0]||''}</div><div class="hero ${kind==='artist'?'rd':''}">${cv}<div class="ht"><h2>${esc(name)}</h2>${info}</div>${menuBtn(kind,k)}</div>`;
+const bdHTML=(own,k)=>{const b=S.ban[k]&&okImg(S.covers[S.ban[k]])?S.ban[k]:'',u=S.covers[b||own];
+  return `<div class="bd${b?' own':''}" aria-hidden="true" data-own="${esc(own)}" data-cv="${esc(b||own)}">${okImg(u)?imgTag(u):''}</div>`};
+const heroHTML=(cv,name,kind,k,info)=>`${bdHTML(cv.match(/data-cv="([^"]*)"/)[1].replace(/&(amp|lt|gt|quot|#39);/g,(m,x)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"})[x]),kind+'|'+k)}<div class="hero ${kind==='artist'?'rd':''}">${cv}<div class="ht"><h2>${esc(name)}</h2>${info}</div>${menuBtn(kind,k)}</div>`;
+/* ---------- trocar o fundo desfocado (só ele; a foto e a capa continuam as mesmas) ---------- */
+let BN=null; // {id, sel: capa escolhida, tabs, i}
+function openBan(kind,k){
+  const hits=ALLX.filter(matcher(kind,k)),p0=hits[0];if(!p0&&kind!=='artist')return;
+  const who=kind==='artist'?[{k,n:artName(k)||S.artists['$'+k]||k}]:splitArtists(kind==='album'?albArt(p0):p0[1]).filter(a=>!NOART.test(a.k));
+  const al=[],si=[],so=[],sa=new Set(),ss=new Set();
+  for(const a of who){
+    const ps=ALLX.filter(p=>hasArtist(p,a.k)),D=discs(a.k,group(ps,albKey));
+    for(const [l,out] of [[D.album,al],[D.single,si]])for(const o of l)if(!sa.has(o.k)){sa.add(o.k);out.push([o.k,o.p[3]])}
+    for(const o of group(ps,songKey))if(!ss.has(o.k)){ss.add(o.k);const p=o.p[3]?o.p:ps.find(x=>x[3]&&skn(x)===o.k)||o.p;so.push([p[3]?akn(p):o.k,baseTitle(o.p[2])])}
+  }
+  // disco de coletânea, que não é de nenhum artista só
+  if(kind==='album'&&!sa.has(k))al.unshift([k,p0[3]]);
+  const id=kind+'|'+k,tabs=[[who.length>1?'Artistas':'Artista',who.map(a=>['@'+a.k,a.n])],['Álbuns',al],['Singles',si],['Músicas',so]].filter(t=>t[1].length);
+  const cur=S.ban[id]||'',bd=$('.bd');if(!bd)return;
+  BN={id,sel:cur,old:cur,tabs,i:Math.max(0,tabs.findIndex(t=>t[1].some(x=>x[0]===(cur||bd.dataset.own)))),own:bd.dataset.own};
+  $('#bsh')?.remove();scrollTo(0,0);
+  const b=document.createElement('div');b.id='bsh';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label','Trocar banner');
+  b.innerHTML=`<div class="bx"><div class="bt1"><span>Trocar banner</span><button type="button" data-borig>Voltar ao original</button></div>
+    <div class="bn" style="--n:${tabs.length}">${tabs.map(([t],i)=>`<button type="button" data-bt="${i}">${t}</button>`).join('')}</div><div class="bg"></div>
+    <div class="bf"><button type="button" data-bcancel>Cancelar</button><button type="button" data-bsave>Salvar</button></div></div>`;
+  document.body.append(b);document.body.style.overflow='hidden';banList();
+  if(!calm.matches)b.firstChild.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function banList(){
+  const b=$('#bsh'),l=BN.tabs[BN.i],cur=BN.sel||BN.own;let done=false;
+  b.querySelectorAll('[data-bt]').forEach((x,i)=>{x.classList.toggle('on',i===BN.i);x.setAttribute('aria-pressed',i===BN.i)});
+  const g=b.querySelector('.bg');g.scrollTop=0;
+  g.innerHTML=`<div class="bgg">${l[1].map(([k,n])=>{const on=!done&&k===cur;if(on)done=true;
+    return `<button type="button" class="bk${k.startsWith('@')?' rdd':''}${on?' on':''}" data-bk="${esc(k)}" aria-pressed="${on}">${cover(k,n)}<span class="t">${esc(n)}</span></button>`}).join('')}</div>`;
+}
+// mostra na hora, atrás da folha, como vai ficar
+function banShow(k){const bd=$('.bd');if(!bd)return;const c=k||bd.dataset.own,u=S.covers[c];
+  bd.dataset.cv=c;bd.classList.toggle('own',!!k);bd.innerHTML=okImg(u)?imgTag(u):''}
+function banClose(){$('#bsh')?.remove();document.body.style.overflow=$('#lock')?'hidden':'';const w=BN?.wait;BN=null;if(w)render()}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('#bsh');if(!b||!BN)return;
+  const t=e.target.closest('button');
+  if(!t){if(e.target===b){banShow(BN.old);banClose()}return}
+  const d=t.dataset;
+  if('bt' in d){BN.i=+d.bt;return banList()}
+  if('bk' in d){if(!okImg(S.covers[d.bk]))return msg('Essa ainda está sem imagem. Espere um pouquinho ou escolha outra.');
+    BN.sel=d.bk;b.querySelectorAll('.bk').forEach(x=>{x.classList.toggle('on',x===t);x.setAttribute('aria-pressed',x===t)});return banShow(d.bk)}
+  if('borig' in d){BN.sel='';banShow('');return banList()}
+  if('bcancel' in d){banShow(BN.old);return banClose()}
+  if('bsave' in d){const {id,sel,own}=BN;if(sel&&sel!==own)S.ban[id]=sel;else delete S.ban[id];
+    banShow(S.ban[id]||'');banClose();await save('ban');msg('Banner salvo.')}
+});
 // seções da página em abas: [id, título, conteúdo]
 function tabsHTML(list){
   const a=list.filter(Boolean),i=Math.max(0,a.findIndex(x=>x[0]===OPEN.tb));
@@ -2424,32 +2770,53 @@ async function sparql(q){
 const WD_MUS=`FILTER EXISTS { { ?a wdt:P434 [] } UNION { ?a wdt:P1902 [] } UNION { ?a wdt:P2850 [] } UNION { ?a wdt:P2722 [] } UNION { ?a wdt:P1953 [] } UNION { ?a wdt:P3192 [] }
   UNION { ?a wdt:P106/wdt:P279* wd:Q639669 } UNION { ?a wdt:P31/wdt:P279* wd:Q2088357 } }`;
 // de onde é cada artista: cidade onde a banda se formou ou onde a pessoa nasceu; sem isso, o país.
-// 120 artistas por pergunta e 4 perguntas ao mesmo tempo, os mais ouvidos primeiro. Fica guardado (e sincroniza): só busca quem falta
+// 120 artistas por pergunta e 4 perguntas ao mesmo tempo, os mais ouvidos primeiro. Quem o Wikidata não conhece é procurado
+// no MusicBrainz (1 por segundo, é o limite deles). Fica guardado (e sincroniza): só busca quem falta
 let geoBusy=false,geoSeen=null;
 async function geoAsk(names,varsOf){
   const back={},lits=new Set();
   for(const n of names)for(const v of varsOf(n)){lits.add(v);(back[v]||=new Set()).add(norm(n))}
   if(!lits.size)return {};
   const vals=[...lits].flatMap(v=>['en','mul','pt'].map(l=>`"${v}"@${l}`)).join(' ');
-  const rows=await sparql(`SELECT ?n ?a ?l ?s ?c1 ?c2 ?c3 WHERE { VALUES ?n { ${vals} }
+  const rows=await sparql(`SELECT ?n ?a ?l ?s ?c1 ?k1 ?c2 ?k2 ?k ?c3 WHERE { VALUES ?n { ${vals} }
     { ?a rdfs:label ?n . BIND(1 AS ?l) } UNION { ?a skos:altLabel ?n . BIND(0 AS ?l) }
     FILTER EXISTS { { ?a wdt:P434 [] } UNION { ?a wdt:P1902 [] } UNION { ?a wdt:P2850 [] } UNION { ?a wdt:P1953 [] } }
     ?a wikibase:sitelinks ?s .
-    OPTIONAL { ?a wdt:P740 ?f . ?f wdt:P625 ?c1 } OPTIONAL { ?a wdt:P19 ?b . ?b wdt:P625 ?c2 } OPTIONAL { ?a (wdt:P495|wdt:P27) ?k . ?k wdt:P625 ?c3 } }`);
-  const best={};
-  for(const x of rows){const m=(x.c1||x.c2||x.c3)?.value.match(/Point\(([-\d.eE]+) ([-\d.eE]+)\)/);if(!m)continue;
+    OPTIONAL { ?a wdt:P740 ?f . ?f wdt:P625 ?c1 . OPTIONAL { ?f wdt:P17 ?k1 } } OPTIONAL { ?a wdt:P19 ?b . ?b wdt:P625 ?c2 . OPTIONAL { ?b wdt:P17 ?k2 } }
+    OPTIONAL { ?a (wdt:P495|wdt:P27) ?k . ?k wdt:P625 ?c3 } }`);
+  const pt=x=>{const m=x?.value.match(/Point\(([-\d.eE]+) ([-\d.eE]+)\)/);return m?[+(+m[2]).toFixed(2),+(+m[1]).toFixed(2),2]:null};
+  // junta as linhas de cada artista: cidades possíveis (banda formada em, nascido em) e nacionalidades
+  const ents={};
+  for(const x of rows){const id=x.n.value+'\u0001'+x.a.value,e=ents[id]||={n:x.n.value,sc:0,f:[],b:[],k:new Map()};
     // nome igual vale mais que apelido; entre homônimos, o mais conhecido
-    const sc=(+x.l.value)*1e4+ +x.s.value;
-    for(const k of back[x.n.value]||[])if(!best[k]||sc>best[k].sc)best[k]={sc,g:[+(+m[2]).toFixed(2),+(+m[1]).toFixed(2)]}}
+    e.sc=Math.max(e.sc,(+x.l.value)*1e4+ +x.s.value);
+    if(x.c1)e.f.push([x.k1?.value,pt(x.c1)]);if(x.c2)e.b.push([x.k2?.value,pt(x.c2)]);if(x.k&&x.c3)e.k.set(x.k.value,pt(x.c3))}
+  const best={};
+  for(const e of Object.values(ents)){
+    const cit=[...e.f,...e.b].filter(x=>x[1]);
+    // a cidade só vale se for no país do artista (quem nasceu fora mas é brasileiro fica no Brasil)
+    const g=(cit.find(x=>!e.k.size||!x[0]||e.k.has(x[0]))||[])[1]||[...e.k.values()].find(Boolean)||cit[0]?.[1];if(!g)continue;
+    for(const k of back[e.n]||[])if(!best[k]||e.sc>best[k].sc)best[k]={sc:e.sc,g}}
   const out={};for(const k in best)out[k]=best[k].g;return out;
 }
+// MusicBrainz: conhece muito artista pequeno e brasileiro que o Wikidata não tem. Devolve o lugar, '' (não achou) ou null (não respondeu)
+async function mbPlace(name){
+  let j;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
+  try{const r=await fetch('https://musicbrainz.org/ws/2/artist?fmt=json&limit=10&query='+encodeURIComponent('artist:"'+cleanName(name)+'"'),{signal:ac.signal});
+    if(!r.ok)return null;j=await r.json()}catch(e){return null}finally{clearTimeout(tm)}
+  const want=lzName(name),cc=new Set((j.artists||[]).filter(a=>lzName(a.name)===want&&CC[a.country]).map(a=>a.country));
+  // homônimos de países diferentes: não dá para saber qual é, melhor ficar no mar do que no país errado
+  return cc.size===1?[...CC[[...cc][0]],2]:'';
+}
+const geoTodo=v=>v===undefined||v===0||(Array.isArray(v)&&v[2]!==2); // nunca buscado, ou da busca antiga
 async function geoFill(){
   if(geoBusy||geoSeen===ALLX||!ALLX.length||!navigator.onLine)return;geoSeen=ALLX;
-  const seen=new Set(),todo=[];
-  for(const o of group(ALLX,albKey))for(const a of splitArtists(albArt(o.p)))if(!seen.has(a.k)&&S.geo[a.k]===undefined&&!/^(artista desconhecido|v[aá]rios artistas|various artists)$/.test(a.k)){seen.add(a.k);todo.push(a.n)}
+  const seen=new Set(),todo=[],add=a=>{if(seen.has(a.k)||NOART.test(a.k))return;seen.add(a.k);if(geoTodo(S.geo[a.k]))todo.push(a.n)};
+  const L=group(ALLX,albKey);for(const o of L)splitArtists(albArt(o.p)).forEach(add);
   if(!todo.length)return;
-  geoBusy=true;let ok=0,fails=0;const big=todo.length>200;if(big)msg(`Descobrindo de onde são ${num(todo.length)} artistas para o mapa…`);
+  geoBusy=true;let ok=0,fails=0;
   const one=n=>[cleanName(n)].filter(Boolean),more=n=>caseVariants(cleanName(n)).filter(v=>v!==cleanName(n));
+  const retry=()=>setTimeout(()=>{geoSeen=null;geoFill()},600000); // alguma busca falhou: tenta o que faltou daqui a 10 minutos
   // devolve quem não foi encontrado; pergunta que falhou é dividida ao meio
   const run=async(list,size,vars)=>{
     const q=[],miss=[];for(let i=0;i<list.length;i+=size)q.push(list.slice(i,i+size));let done=0;
@@ -2463,9 +2830,17 @@ async function geoFill(){
   };
   try{
     const miss=await run(todo,120,one),none=await run(miss.filter(n=>more(n).length),40,more),kn=new Set(none);
-    if(fails<8)for(const n of miss)if(S.geo[norm(n)]===undefined&&(kn.has(n)||!more(n).length))S.geo[norm(n)]=0;
     await save('geo');geoRev++;
-    if(big)msg(`Mapa pronto: ${num(ok)} de ${num(todo.length)} artistas no lugar de onde são.`);
+    // os que o Wikidata respondeu que não conhece: um por um no MusicBrainz, sem atrapalhar o uso
+    let bad=0,i=0;
+    for(const n of miss.filter(n=>kn.has(n)||!more(n).length)){
+      const k=norm(n);if(!geoTodo(S.geo[k]))continue;if(oldCC(k)){S.geo[k]='';continue}
+      const g=await mbPlace(n);await sleep(1200);
+      if(g===null){if(++bad>=5)break;await sleep(5000*bad);continue}
+      bad=0;S.geo[k]=g;if(g)geoRev++;if(++i%20===0)await save('geo');
+    }
+    await save('geo');
+    if([...seen].some(k=>geoTodo(S.geo[k])))retry();
   }finally{geoBusy=false}
 }
 let artistQuery='';
@@ -2483,31 +2858,21 @@ function renderArtistList(){
     +(list.length>limit?'<p><button data-more>Ver mais</button></p>':'');
 }
 /* ---------- Estatísticas: gráficos e retrospectiva ---------- */
-let gYear='',gMetric='t',rFrom='',rTo='',rPreset='30d';
+let gMetric='t',rFrom='',rTo='',rPreset='30d';
 const WDL=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const MO=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const MOL=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const pday=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
 const dshort=d=>`${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()}`;
-const pct=(v,t)=>num(t?Math.round(v/t*1000)/10:0);
+const pct=(v,t)=>num(t?Math.round(v/t*1000)/10:0),pct1=(v,t)=>(t?v/t*100:0).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
 // minutos em texto: 45 min · 3 h 20 min · 1.234 h
 function hm(min){min=Math.round(min);if(min<60)return num(min)+' min';const h=Math.floor(min/60),m=min%60;return h>=100?num(h)+' h':`${h} h${m?' '+m+' min':''}`}
-// tempo em coluna: sempre horas e minutos com dois números (13h 28min, 8h 00min), para um ficar embaixo do outro
-const hmCol=min=>{min=Math.round(min);return `${num(Math.floor(min/60))}h ${String(min%60).padStart(2,'0')}min`};
 // cada play com a duração (os sem duração usam a da mesma música vinda de outro registro)
 function withDur(list){const dm=durMap();return list.map(p=>({t:p[0],p,min:(dm.get(skn(p))||0)/6e4}))}
 const mval=(x,metric=gMetric)=>metric==='t'?x.min:1;
 const fmtV=(v,metric=gMetric)=>metric==='t'?hm(v):num(Math.round(v))+(Math.round(v)===1?' play':' plays');
 
-// barras: valores, rótulos embaixo e o texto que aparece ao tocar/passar o mouse
-function barsHTML(vals,labels,tips,{h=160,timeline=false}={}){
-  const top=Math.max(0,...vals),max=top||1,pk=vals.indexOf(top);
-  return `<div class="${timeline?'scrollx':''}"><div class="bars${timeline?' tlb':''}" style="height:${h}px${timeline?`;min-width:${vals.length*5}px`:''}">${vals.map((v,i)=>
-      `<i class="${i===pk&&v>0?'pk':''}" style="height:${v>0?Math.max(1.5,v/max*100):0}%" data-tip="${esc(tips[i])}"></i>`).join('')}</div>
-    <div class="blab${timeline?' tl':''}" style="${timeline?`min-width:${vals.length*5}px`:''}">${labels.map(l=>`<span>${esc(l)}</span>`).join('')}</div></div>`;
-}
-const chartCard=(title,sub,body,tip,cls='')=>`<div class="card chart ${cls}"><div class="hd"><h2 style="margin:0">${title}</h2>${sub?`<span class="mu">${sub}</span>`:''}</div><div class="ctip">${esc(tip||'Toque numa barra para ver o valor.')}</div>${body}</div>`;
 const kpi=(v,label,sub='')=>`<div class="kpi"><span>${label}</span><b>${v}</b><small>${sub||'&nbsp;'}</small></div>`;
 // período curto: "28 abr – 14 jul 2017" (mesmo ano) ou "dez 2017 – jan 2018" (anos diferentes)
 const drange=(a,b)=>a.getFullYear()===b.getFullYear()?`${a.getDate()} ${MO[a.getMonth()]} – ${dshort(b)}`:`${MO[a.getMonth()]} ${a.getFullYear()} – ${MO[b.getMonth()]} ${b.getFullYear()}`;
@@ -2537,57 +2902,20 @@ function dayStats(day,first,last){
   return {days:keys.length,span,streak:best,streakFrom:startD,streakTo:endD};
 }
 
-function renderCharts(m){
-  const years=[...new Set(ALL.map(p=>new Date(p[0]).getFullYear()))].sort((a,b)=>b-a);
-  if(gYear&&!years.includes(+gYear))gYear='';
-  const src=gYear?ALL.filter(p=>new Date(p[0]).getFullYear()==gYear):ALL;
-  const sel=`<select id="gyear"><option value="">Todos os anos</option>${years.map(y=>`<option ${y==gYear?'selected':''}>${y}</option>`).join('')}</select>`;
-  const head=`<div class="gtop">${sel}${metricSeg()}</div>`;
-  if(!src.length){m.innerHTML=head+'<div class="card">Nenhum play nesse período.</div>';return}
-  const painel=statsHTML(src,gYear?src:ALLX,!!gYear);
-  const list=withDur(src),A=aggregate(list),tot=gMetric==='t'?A.min:A.n;
-  const S=dayStats(A.day,new Date(src.at(-1)[0]),new Date(src[0][0]));
-  const pkH=A.H.indexOf(Math.max(...A.H)),pkW=A.W.indexOf(Math.max(...A.W)),pkM=A.MY.indexOf(Math.max(...A.MY));
-  // ritmo do dia: madrugada, manhã, tarde, noite
-  const part=[[0,6,'madrugada'],[6,12,'manhã'],[12,18,'tarde'],[18,24,'noite']].map(([a,b,l])=>[l,A.H.slice(a,b).reduce((s,v)=>s+v,0)]);
-  const favPart=part.reduce((a,b)=>b[1]>a[1]?b:a);
-  const kpis=`<div class="nums k4">
-    ${kpi(hm(A.min/S.span),'média por dia',`${num(Math.round(A.n/S.span*10)/10)} plays por dia`)}
-    ${kpi(`${num(S.days)}`,'dias com música',`${pct(S.days,S.span)}% do período`)}
-    ${kpi(`${num(S.streak)} ${S.streak===1?'dia':'dias'}`,'maior sequência',S.streakFrom?drange(S.streakFrom,S.streakTo):'')}
-    ${kpi(durTxt(Math.round(A.min)),'ouvindo música',gYear?`em ${gYear}`:`desde ${MO[new Date(src.at(-1)[0]).getMonth()]} ${new Date(src.at(-1)[0]).getFullYear()}`)}
-    ${kpi(`${pkH}h`,'horário de pico',`${pct(A.H[pkH],tot)}% do total`)}
-    ${kpi(WDL[pkW],'dia favorito',`${pct(A.W[pkW],tot)}% do total`)}
-    ${kpi(favPart[0],'parte do dia',`${pct(favPart[1],tot)}% do total`)}
-    ${kpi(MOL[pkM],'mês favorito',`${pct(A.MY[pkM],tot)}% do total`)}</div>`;
-  // ao longo do tempo: um mês por barra
-  const mks=[...A.mon.keys()],m0=Math.min(...mks),m1=Math.max(...mks),tl=[],tlL=[],tlT=[];
-  for(let k=m0;k<=m1;k++){const y=Math.floor(k/12),mo=k%12,v=A.mon.get(k)||0;tl.push(v);
-    tlL.push(gYear?MO[mo]:(mo===0||(k===m0&&mo<7)?String(y):''));tlT.push(`${MOL[mo]} de ${y}: ${fmtV(v)}`)}
-  const bestM=tl.indexOf(Math.max(...tl)),bestMk=m0+bestM;
-  const timeline=chartCard('Ao longo do tempo',gYear?'por mês':'um mês por barra',
-    barsHTML(tl,tlL,tlT,{h:170,timeline:!gYear&&tl.length>24}),
-    `Melhor mês: ${MOL[bestMk%12]} de ${Math.floor(bestMk/12)} · ${fmtV(tl[bestM])}`);
-  m.innerHTML=head+painel+kpis+timeline+carHTML(gYear);
-}
-
 // ---------- no carro (CarPlay e Bluetooth) ----------
-function carHTML(y){
-  const L=Object.values(S.car||{}).filter(o=>!y||new Date(o.t).getFullYear()==y);if(!L.length)return '';
-  const ms=L.reduce((a,o)=>a+o.ms,0),n=L.reduce((a,o)=>a+o.n,0),bt=L.filter(o=>!o.cp).reduce((a,o)=>a+o.ms,0);
-  const day={};for(const o of L){const d=new Date(o.t),k=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();day[k]=(day[k]||0)+o.ms}
-  const top=Math.max(...Object.values(day)),first=new Date(Math.min(...L.map(o=>o.t)));
-  const pb=ms?Math.round(bt/ms*100):0;
-  return `<div class="nums k4">
-    ${kpi(hm(ms/6e4),'no carro',y?'em '+y:`desde ${MO[first.getMonth()]} ${first.getFullYear()}`)}
-    ${kpi(num(n),'plays no carro')}
-    ${kpi(pb+'%','Bluetooth',`${100-pb}% CarPlay`)}
-    ${kpi(hm(top/6e4),'maior dia','no carro')}</div>`;
+function carHTML(a,b){
+  const L=Object.values(S.car||{}).filter(o=>o.t>=a&&o.t<=b);if(!L.length)return '';
+  const ms=L.reduce((x,o)=>x+o.ms,0),n=L.reduce((x,o)=>x+o.n,0),bt=L.filter(o=>!o.cp).reduce((x,o)=>x+o.ms,0);
+  const day=new Map();for(const o of L){const k=dkey(new Date(o.t));day.set(k,(day.get(k)||0)+o.ms)}
+  const [bk,top]=[...day].reduce((x,y)=>y[1]>x[1]?y:x),pb=ms?Math.round(bt/ms*100):0;
+  // três quadros: fecham uma linha no Mac; no iPhone o primeiro ocupa a linha inteira
+  return `<div class="rhd"><h2>No carro</h2></div><div class="nums k4 k3">${kpi(hm(ms/6e4),'tempo',`${num(n)} ${n===1?'play':'plays'}`).replace('class="kpi"','class="kpi w1"')}
+    ${kpi(pb+'%','Bluetooth',`${100-pb}% CarPlay`)}${kpi(hm(top/6e4),'maior dia',dshort(pday(bk)))}</div>`;
 }
 
 // ---------- Relatório e Retrospectiva (mensal, anual ou período livre) ----------
 // o mês vai de 00:00 do dia 1 até 23:59:59 do último dia; o ano, de 00:00 de 1º de janeiro até 23:59:59 de 31 de dezembro (sem buraco na virada)
-let rMode='mes',rMonth='',rYear='';
+let rMode='tudo',rMonth='',rYear='';
 let fsCache=null,fsLen=-1;
 function firstSeen(){ // primeira vez de cada artista, música e álbum (ALL está do mais novo para o mais antigo)
   if(fsLen===ALL.length&&fsCache)return fsCache;
@@ -2600,14 +2928,15 @@ function rangeOf(preset){
   if(preset==='7d')a=new Date(y,mo,d-6);
   else if(preset==='30d')a=new Date(y,mo,d-29);
   else if(preset==='90d')a=new Date(y,mo,d-89);
-  else if(preset==='tudo'&&ALL.length){a=new Date(ALL.at(-1)[0]);b=new Date(ALL[0][0])}
   else a=new Date(y,mo,d-29);
   return [dkey(a),dkey(b)];
 }
-const PRESETS=[['7d','7 dias'],['30d','30 dias'],['90d','90 dias'],['tudo','Tudo']];
+const PRESETS=[['7d','7 dias'],['30d','30 dias'],['90d','90 dias']];
 let mwC=null;
 function monthsWithData(){if(mwC?.all===ALL)return mwC.v;const s=new Set();for(const p of ALL){const d=new Date(p[0]);s.add(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}mwC={all:ALL,v:[...s].sort().reverse()};return mwC.v}
 function rBounds(){
+  if(rMode==='tudo'){const A=new Date(ALL.length?ALL.at(-1)[0]:Date.now()),B=new Date(ALL.length?ALL[0][0]:Date.now()),d0=pday(dkey(A)),d1=pday(dkey(B));
+    return {a:d0.getTime(),b:new Date(d1.getFullYear(),d1.getMonth(),d1.getDate(),23,59,59,999).getTime(),pa:1,pb:0,title:'Todos os anos',prev:'',days:Math.round((d1-d0)/864e5)+1,unit:'tudo',since:`desde ${MO[A.getMonth()]} ${A.getFullYear()}`}}
   if(rMode==='mes'){const y=+rMonth.slice(0,4),mo=+rMonth.slice(5)-1;
     return {a:new Date(y,mo,1).getTime(),b:new Date(y,mo+1,0,23,59,59,999).getTime(),pa:new Date(y,mo-1,1).getTime(),pb:new Date(y,mo,0,23,59,59,999).getTime(),
       title:`Retrospectiva de ${MOL[mo]} de ${y}`,prev:`${MO[(mo+11)%12]}`,days:new Date(y,mo+1,0).getDate(),unit:'dia',y,mo}}
@@ -2618,20 +2947,25 @@ function rBounds(){
   const a=new Date(A.getFullYear(),A.getMonth(),A.getDate()).getTime(),b=new Date(B.getFullYear(),B.getMonth(),B.getDate(),23,59,59,999).getTime();
   return {a,b,pa:a-span*864e5,pb:a-1,title:'Retrospectiva do período',prev:'antes',days:span,unit:'livre'};
 }
-function renderReport(m){
+// mês, ano e datas válidos para o que existe no diário
+function pickR(){
   const months=monthsWithData(),years=[...new Set(months.map(x=>x.slice(0,4)))];
   if(!rMonth||!months.includes(rMonth))rMonth=months[0]||'';
   if(!rYear||!years.includes(rYear))rYear=years[0]||'';
   if(!rFrom||!rTo)[rFrom,rTo]=rangeOf(rPreset);
-  const modes=`<div class="seg seg3">${[['mes','Mensal'],['ano','Anual'],['livre','Período']].map(([k,l])=>`<button type="button" data-rmode="${k}" class="${rMode===k?'on':''}">${l}</button>`).join('')}</div>`;
-  let ctl;
+  return {months,years};
+}
+function renderReport(m){
+  const {months,years}=pickR();
+  const modes=`<div class="seg">${[['tudo','Tudo'],['ano','Ano'],['mes','Mês'],['livre','Período']].map(([k,l])=>`<button type="button" data-rmode="${k}" aria-pressed="${rMode===k}" class="${rMode===k?'on':''}">${l}</button>`).join('')}</div>`;
+  let ctl='';
   if(rMode==='mes')ctl=`<div class="rnav"><button type="button" data-rstep="1" aria-label="Mês anterior">‹</button><select id="rmonth">${months.map(x=>`<option value="${x}" ${x===rMonth?'selected':''}>${MOL[+x.slice(5)-1]} de ${x.slice(0,4)}</option>`).join('')}</select><button type="button" data-rstep="-1" aria-label="Próximo mês">›</button></div>`;
   else if(rMode==='ano')ctl=`<div class="rnav"><button type="button" data-rstep="1" aria-label="Ano anterior">‹</button><select id="ryear">${years.map(x=>`<option ${x===rYear?'selected':''}>${x}</option>`).join('')}</select><button type="button" data-rstep="-1" aria-label="Próximo ano">›</button></div>`;
-  else{const lo=ALL.length?dkey(new Date(ALL.at(-1)[0])):'',hi=dkey(new Date());
-    ctl=`<div class="chips" style="margin-top:12px">${PRESETS.map(([k,l])=>`<button type="button" data-rp="${k}" class="${rPreset===k?'on':''}">${l}</button>`).join('')}</div>
+  else if(rMode==='livre'){const lo=ALL.length?dkey(new Date(ALL.at(-1)[0])):'',hi=dkey(new Date());
+    ctl=`<div class="chips">${PRESETS.map(([k,l])=>`<button type="button" data-rp="${k}" class="${rPreset===k?'on':''}">${l}</button>`).join('')}</div>
     <div class="rdates"><label>De <input type="date" id="rfrom" value="${rFrom}" min="${lo}" max="${hi}"></label><label>Até <input type="date" id="rto" value="${rTo}" min="${lo}" max="${hi}"></label></div>`}
-  m.innerHTML=`<div class="card">${modes}${ctl}</div><div id="rbody"></div>`;
-  $('#rbody').innerHTML=reportBody();
+  m.innerHTML=`<div class="card rctl">${modes}${ctl}${metricSeg()}</div><div id="rbody"></div>`;
+  $('#rbody').innerHTML=bodyHTML();
 }
 // gênero de um play: o da biblioteca; senão, o que a Apple informou junto com a capa
 // nomes dos gêneros da Apple em português
@@ -2644,7 +2978,7 @@ function genreOf(p){const fix=ARTIST_GENRE[mainArtist(p[1])];if(fix)return fix;c
 // gêneros largos (para achar o "nanogênero", o mais específico)
 const GBROAD=new Set(['r&b/soul','pop','música pop','pop music','rock','rock music','música rock','hip hop','hip-hop','hip hop music','música hip hop','rap','r&b','rhythm and blues','contemporary r&b','r&b contemporâneo','soul','soul music','música soul','funk','electronic music','música eletrônica','electronic','eletrônica','dance','dance music','jazz','country','country music','sertanejo','música sertaneja','mpb','música popular brasileira','reggae','indie','indie music','alternative rock','rock alternativo','pop rock','singer-songwriter','cantautor','folk','folk music','blues','latin music','música latina','world music','trap','trap music','dance-pop','pop rap','electropop','teen pop','alternative','alternative music','música alternativa','pop latino','latin pop','soundtrack','trilha sonora','classical music','música clássica','gospel','gospel music','música gospel','instrumental','experimental music','música experimental']);
 let gfBusy=false,agBusy=false;const gfTried=new Set(),agTried=new Set();
-const reRenderReport=()=>{const rb=$('#rbody');if(rb&&tab==='Estatísticas'&&!song&&!album&&!artist)rb.innerHTML=reportBody()};
+const reRenderReport=()=>{rbC=null;const rb=$('#rbody');if(rb&&tab==='Estatísticas'&&!song&&!album&&!artist)rb.innerHTML=bodyHTML()};
 // busca o gênero (Apple, pelo código da música) de quem ainda não tem, 150 por pedido
 async function genreFill(keys){
   if(gfBusy)return;gfBusy=true;
@@ -2668,7 +3002,7 @@ async function artistGenres(names){
     }}catch(e){}finally{agBusy=false}
 }
 const hbars=(rows,tot)=>{const max=Math.max(1,...rows.map(r=>r[1]));return rows.map(([l,v])=>
-  `<div class="hb"><span class="hbl" title="${esc(l)}">${esc(l)}</span><span class="hbt"><i style="width:${Math.max(2,v/max*100)}%"></i></span><span class="mu hbv">${pct(v,tot)}%</span></div>`).join('')};
+  `<div class="hb"><span class="hbl" title="${esc(l)}">${esc(l)}</span><span class="hbt"><i style="width:${Math.max(2,v/max*100)}%"></i></span><span class="mu hbv">${pct1(v,tot)}%</span></div>`).join('')};
 function reportBody(){
   const R=rBounds();
   if(!(R.b>R.a))return '<div class="card">A data final vem antes da inicial.</div>';
@@ -2677,21 +3011,15 @@ function reportBody(){
   if(!ps.length)return head+'<div class="card">Nenhum play nesse período.</div>';
   const list=withDur(ps),A=aggregate(list),tot=gMetric==='t'?A.min:A.n;
   const pv=ALL.filter(p=>p[0]>=R.pa&&p[0]<=R.pb);
-  const delta=(cur,old)=>{if(!old)return '';const d=Math.round((cur-old)/old*100);return `${d>=0?'▲':'▼'} ${Math.abs(d)}%`};
+  const delta=(cur,old)=>{if(!old)return '';const d=Math.round((cur-old)/old*100);return `${d>=0?'▲':'▼'} ${num(Math.abs(d))}%`};
   const S2=dayStats(A.day,new Date(R.a),new Date(R.b));
   // tempo por música, artista e álbum no período
   const time=new Map(),add=(k,v)=>time.set(k,(time.get(k)||0)+v);
   for(const x of list){add('s'+skn(x.p),x.min);for(const a of artistsOf(x.p))add('a'+a.k,x.min);const ak=albKey(x.p);if(ak)add('l'+norm(ak),x.min)}
   const songs=group(ps,songKey),arts=group(ps,artKey),albs=group(ps,albKey);
-  // rankings por tempo ouvido (empate: mais plays primeiro)
-  const byT=(l,pre)=>[...l].sort((a,b)=>(time.get(pre+b.k)||0)-(time.get(pre+a.k)||0)||b.n-a.n);
   const fs=firstSeen(),isNew=(m,k)=>{const f=m.get(k);return f>=R.a&&f<=R.b};
   const newSongs=songs.filter(o=>isNew(fs.so,o.k)),newArts=arts.filter(o=>isNew(fs.art,o.k)),newAlbs=albs.filter(o=>isNew(fs.al,o.k));
   const news=(n,w)=>n?`${num(n)} ${w}${n===1?'':'s'}`:`nenhum${w==='nova'?'a':''} ${w}`;
-  const row=(i,main,sub,n,t)=>`<div class="r2"><b class="pos">${i+1}</b><span class="nm2">${main}${sub?` <span class="mu">${sub}</span>`:''}</span><span class="c1">${num(n)}</span><span class="c2">${hmCol(t)}</span></div>`;
-  const cols='<div class="r2 rh"><span></span><span class="c1">Plays</span><span class="c2">Tempo</span></div>';
-  const songRow=(o,i)=>row(i,`<button class="lk" data-song="${esc(o.k)}">${esc(baseTitle(o.p[2]))}</button>`,esc(o.p[1]),o.n,time.get('s'+o.k)||0);
-  const artRow=(o,i,sub='')=>row(i,artistLink(o.name),sub,o.n,time.get('a'+o.k)||0);
   const card=(t,body,extra='')=>`<div class="card"><h2 style="margin-top:0">${t}${extra?` <span class="mu" style="font-weight:400;font-size:13px">${extra}</span>`:''}</h2>${body}</div>`;
 
   // ----- gêneros (Apple) e nanogêneros (Wikidata, pelos artistas) -----
@@ -2708,7 +3036,7 @@ function reportBody(){
   const genreCard=card('Gêneros que lideraram',
     (gRows.length?`<div class="gbig"><b>${esc(gRows[0][0])}</b><span class="mu">${pct(gRows[0][1],known)}% do que tem gênero</span></div>${hbars(gRows,known)}`
       :'<p class="mu">Descobrindo os gêneros…</p>')+
-    `<div class="nano"><div class="mu" style="margin-bottom:6px">Nanogênero mais escutado</div>${nano.length?`<div class="gbig"><b>${esc(nano[0][0])}</b></div>
+    '')+card('Nanogênero mais escutado',`${nano.length?`<div class="gbig"><b>${esc(nano[0][0])}</b></div>
       <div class="chips nchips">${nano.slice(1,9).map(([g])=>`<span>${esc(g)}</span>`).join('')}</div>`
       :(needA.length?'<p class="mu">Descobrindo os nanogêneros dos seus artistas…</p>':'<p class="mu">Nenhum nanogênero encontrado para os artistas desse período.</p>')}</div>`);
 
@@ -2721,28 +3049,27 @@ function reportBody(){
       ${kpi(part[0][0],'parte do dia',`${pct(part[0][1],tot)}% do total`)}
       ${kpi(WDL[pkW],'dia favorito',`${pct(A.W[pkW],tot)}% do total`)}
       ${kpi(`${pct(wkEnd,tot)}%`,'fim de semana',`${pct(tot-wkEnd,tot)}% nos dias úteis`)}
-      ${kpi(durTxt(Math.round(A.min)),'ouvindo música',`em ${num(R.days)} ${R.days===1?'dia':'dias'}`)}
+      ${kpi(durTxt(Math.round(A.min)),'ouvindo música',R.since||`em ${num(R.days)} ${R.days===1?'dia':'dias'}`)}
       ${kpi(`${num(S2.streak)} ${S2.streak===1?'dia':'dias'}`,'maior sequência',S2.streakFrom?rspan(S2.streakFrom,S2.streakTo):'')}</div>`;
 
+  // em "Tudo" não existe novo nem velho: mostra a média de plays
+  const all=R.unit==='tudo',avg=(l,w)=>{const p=l.length?Math.round(l.reduce((x,o)=>x+o.n,0)/l.length*10)/10:0;return `${num(p)} ${p===1?'play':'plays'} por ${w}`};
   return head+
     `<div class="nums k4 k3">
-      ${kpi(num(A.n),'plays',pv.length?`${delta(A.n,pv.length)} vs ${R.prev}`:R.unit==='livre'?'no período':`nenhum em ${R.prev}`)}
+      ${kpi(num(A.n),'plays',pv.length?`${delta(A.n,pv.length)} vs ${R.prev}`:all?R.since:R.unit==='livre'?'no período':`nenhum em ${R.prev}`)}
       ${kpi(hm(A.min/R.days),'média por dia',`${num(Math.round(A.n/R.days*10)/10)} plays por dia`)}
-      ${kpi(`${num(S2.days)} de ${num(R.days)}`,'dias com música',`${pct(S2.days,R.days)}% do período`)}
-      ${kpi(num(songs.length),'músicas',news(newSongs.length,'nova'))}
-      ${kpi(num(arts.length),'artistas',news(newArts.length,'novo'))}
-      ${kpi(num(albs.length),'álbuns',news(newAlbs.length,'novo'))}</div>
-    ${card('Artistas mais ouvidos',cols+byT(arts,'a').slice(0,3).map((o,i)=>artRow(o,i)).join(''))}
-    ${card('Músicas mais ouvidas',cols+byT(songs,'s').slice(0,3).map(songRow).join(''))}
-    ${albs.length?card('Álbuns mais ouvidos',(l=>view==='list'?l.map(o=>lrow('data-alb','album',o.k,'',o.p[3],albArt(o.p),o.n)).join(''):`<div class="grid cards t3">${l.map(o=>crd('data-alb','album',o.k,o.p[3],albArt(o.p))).join('')}</div>`)(byT(albs,'l').slice(0,3))):''}
+      ${R.days>999?kpi(num(S2.days),'dias com música',`${pct(S2.days,R.days)}% dos dias`):kpi(`${num(S2.days)} de ${num(R.days)}`,'dias com música',`${pct(S2.days,R.days)}% do período`)}
+      ${kpi(num(songs.length),'músicas',all?avg(songs,'música'):news(newSongs.length,'nova'))}
+      ${kpi(num(arts.length),'artistas',all?avg(arts,'artista'):news(newArts.length,'novo'))}
+      ${kpi(num(albs.length),'álbuns',all?avg(albs,'álbum'):news(newAlbs.length,'novo'))}</div>
     ${genreCard}
-    ${ritmo}`;
+    ${ritmo}${carHTML(R.a,R.b)}${statsHTML(ps,ps,false)}`;
 }
 
 // controles da aba Estatísticas (os da retrospectiva redesenham só a parte dela)
 const redoReport=()=>{const r=$('#rep');if(r)renderReport(r)};
 document.addEventListener('click',e=>{
-  const gm=e.target.closest('[data-gm]');if(gm){gMetric=gm.dataset.gm;return render()}
+  const gm=e.target.closest('[data-gm]');if(gm){gMetric=gm.dataset.gm;return redoReport()}
   const rp=e.target.closest('[data-rp]');if(rp){rPreset=rp.dataset.rp;[rFrom,rTo]=rangeOf(rPreset);return redoReport()}
   const rm=e.target.closest('[data-rmode]');if(rm){rMode=rm.dataset.rmode;return redoReport()}
   const rs=e.target.closest('[data-rstep]');if(rs){const st=+rs.dataset.rstep;
@@ -2751,13 +3078,12 @@ document.addEventListener('click',e=>{
     return redoReport()}
 });
 document.addEventListener('change',e=>{
-  if(e.target.id==='gyear'){gYear=e.target.value;render()}
   if(e.target.id==='rmonth'){rMonth=e.target.value;redoReport()}
   if(e.target.id==='ryear'){rYear=e.target.value;redoReport()}
   if(e.target.id==='rfrom'||e.target.id==='rto'){
     const f=$('#rfrom')?.value,t=$('#rto')?.value;if(f)rFrom=f;if(t)rTo=t;rPreset='';
     document.querySelectorAll('[data-rp]').forEach(b=>b.classList.remove('on'));
-    const rb=$('#rbody');if(rb)rb.innerHTML=reportBody()}
+    const rb=$('#rbody');if(rb)rb.innerHTML=bodyHTML()}
 });
 // tocar ou passar o mouse numa barra ou quadradinho mostra o valor em cima do gráfico
 {const tip=e=>{const b=e.target.closest?.('[data-tip]');if(!b)return;const c=b.closest('.chart');if(!c)return;
@@ -2777,7 +3103,7 @@ function openMenu(btn){
   menuTarget={kind:btn.dataset.menu,k:btn.dataset.k};menuOwner=btn;
   const m=document.createElement('div');m.id='pop';
   // no topo do menu: plays e tempo. Na página da música isso já aparece nas Estatísticas, então não repete
-  m.innerHTML=`${menuTarget.kind==='song'&&menuTarget.k===song?'':`<div class="info">${playInfo(menuTarget.kind,menuTarget.k)}</div>`}${menuTarget.kind==='artist'?'':'<button type="button" data-act="now">✓ Acabei de escutar</button>'}<button type="button" data-act="cover" class="ls">▣ Trocar capa</button><button type="button" data-act="del">✕ Excluir</button>`;
+  m.innerHTML=`${menuTarget.kind==='song'&&menuTarget.k===song?'':`<div class="info">${playInfo(menuTarget.kind,menuTarget.k)}</div>`}${menuTarget.kind==='artist'?'':'<button type="button" data-act="now">✓ Acabei de escutar</button>'}<button type="button" data-act="cover" class="ls">▣ Trocar capa</button>${btn.closest('.hero')?'<button type="button" data-act="ban">◧ Trocar banner</button>':''}<button type="button" data-act="del">✕ Excluir</button>`;
   document.body.append(m);
   placePop(m,btn);
 }
@@ -2788,7 +3114,7 @@ function placePop(m,btn){
 }
 addEventListener('keydown',e=>{
   if($('#lock')){if(/^[0-9]$/.test(e.key)){e.preventDefault();pinKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();pinKey('del')}return}
-  if(e.key==='Escape')closeMenu()});
+  if(e.key==='Escape'){closeMenu();if(BN){banShow(BN.old);banClose()}}});
 addEventListener('scroll',closeMenu,{passive:true});
 addEventListener('resize',closeMenu);
 // exclui música, álbum ou artista e lembra disso, para a importação não trazer de volta
@@ -2959,7 +3285,7 @@ function renderArtist(m){
   const counts=[nOf(songs.length,'música','músicas'),D.album.length&&nOf(D.album.length,'álbum','álbuns'),D.single.length&&nOf(D.single.length,'single','singles')].filter(Boolean).join(' · ');
   const part=(t,l,own)=>l.length?`<div class="ol">${t} · ${num(l.length)}</div>${albumCards(l,own)}`:'';
   m.innerHTML=`<button data-back>← Voltar</button>${heroHTML(cover(ck,nome),nome,'artist',artist,`<div class="mu">${counts}</div>`)}
-  ${tabsHTML([albums.length&&['ag',D.single.length?'Álbuns e singles':'Álbuns',part('Álbuns',D.album,true)+part('Singles',D.single,true)+part('Participações',D.guest)],
+  ${tabsHTML([albums.length&&['ag',D.single.length?'Álbuns e singles':'Álbuns',(D.album.length?albumCards(D.album,true):'')+part('Singles',D.single,true)+part('Participações',D.guest)],
     ['sg','Músicas',songRows(songs.slice(0,limit*2))+(songs.length>limit*2?'<p><button data-more>Ver mais</button></p>':'')],
     plays.length&&['st','Estatísticas',itemStats(plays,songs.length,D)]])}
   ${plays.length?'':'<div class="card" style="margin-top:12px">Está na sua biblioteca, mas você ainda não ouviu.</div>'}`;
@@ -3133,6 +3459,7 @@ document.addEventListener('click',async e=>{
     closeMenu();
     if(a==='now')return logNow(m.kind,m.k);
     if(a==='cover')return changeCover(m);
+    if(a==='ban')return openBan(m.kind,m.k);
     return deleteItem(m.kind,m.k)}
   const mb=e.target.closest('[data-menu]'),again=mb&&mb===menuOwner&&$('#pop');
   closeMenu();
@@ -3156,7 +3483,7 @@ document.addEventListener('click',async e=>{
   else if(d.alb){song='';album=d.alb;render();scrollTo(0,0);enter()}
   else if('more' in d)seeMore()
   else if('backup' in d){
-    saveFile('backup-diario-musical.json',new Blob([JSON.stringify(S)],{type:'application/json'}));
+    saveFile('backup-diario-musical.json',new Blob([JSON.stringify({...S,countries:OLDC})],{type:'application/json'}));
   }
 });
 document.addEventListener('change',async e=>{
@@ -3166,6 +3493,7 @@ document.addEventListener('change',async e=>{
     try{const j=JSON.parse(await t.files[0].text());
       if(!j.plays)throw new Error('não é um backup deste app');
       for(const k of Object.keys(S))Object.assign(S[k],j[k]);
+      if(j.countries){Object.assign(OLDC,j.countries);putOldC();geoRev++}
       for(const k in S.deleted)delete S.plays[k];
       rebuild();await save(...Object.keys(S));render();msg('Backup restaurado.');
     }catch(err){msg('Erro ao restaurar: '+err.message)}
@@ -3288,9 +3616,12 @@ addEventListener('dragstart',e=>{if(gs)e.preventDefault()});
   try{navigator.storage?.persist?.()}catch(e){}
   db=await openDB();
   for(const k of Object.keys(S))S[k]=await dbGet(k)||{};
+  OLDC=await dbGet('countries')||{};
   if(!S.cfg.cv2){for(const k in S.covers)if(/mzstatic\.com/.test(S.covers[k]))delete S.covers[k];S.cfg.cv2=1;await save('covers','cfg')}
+  if(!S.cfg.vis1){S.cfg.o_capas=S.cfg.o_fotos=true;S.cfg.vis1=1;await save('cfg')}
   if(!S.cfg.sk0){for(const [k,p] of Object.entries(S.plays))if(/^a\|\d{8}\|/.test(k)&&!p[4])p[4]=1;S.cfg.sk0=1;await save('plays','cfg')}
   if(!S.cfg.ap1){for(const k in S.covers)if(k.startsWith('@')&&/mzstatic\.com/.test(S.covers[k]))delete S.covers[k];S.cfg.ap1=1;await save('covers','cfg')}
+  mosaico.thLoad();
   rebuild();if(!ALL.length){tab='Opções';autoImp=true}
   render();
   setTimeout(autoDurations,6000);
