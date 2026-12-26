@@ -1,0 +1,147 @@
+// Sessão no Supabase e tela de código
+import {SB_KEY, SB_URL, sbOn} from './config.js';
+import {BN, banClose, banShow} from './cover-editor.js';
+import {coverFill} from './covers.js';
+import {saveLocal} from './database.js';
+import {mosaico} from './globe.js';
+import {markLib} from './import.js';
+import {ALL, rebuild} from './library.js';
+import {closeMenu} from './menu.js';
+import {gota, swStop} from './navigation.js';
+import {putOldC} from './places.js';
+import {render} from './screens.js';
+import {setPlays} from './plays.js';
+import {S, state} from './state.js';
+import {getKV, loadPrefs, queueSync, snapOpen, sync, updSyncBox, wipeSync} from './sync.js';
+import {askEnd} from './ui.js';
+import {$, sleep} from './utils.js';
+
+export let sess=null;
+try{sess=JSON.parse(localStorage.getItem('mbx-sess'))}catch(e){}
+
+export function setSess(s){sess=s;try{s?localStorage.setItem('mbx-sess',JSON.stringify(s)):localStorage.removeItem('mbx-sess')}catch(e){}}
+
+const keepSess=j=>setSess({access_token:j.access_token,refresh_token:j.refresh_token,
+  expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user:{id:j.user.id,email:j.user.email}});
+
+export function sbError(m){
+  const t={'Invalid login credentials':'E-mail ou senha errados.','Email not confirmed':'Confirme o e-mail antes (veja sua caixa de entrada) e tente de novo.',
+    'User already registered':'Já existe uma conta com esse e-mail. Toque em Entrar.'};
+  return t[m]||(/load failed|failed to fetch|network/i.test(m)?'Sem conexão com a internet. Tento de novo sozinho depois.':m);
+}
+
+async function auth(path,body){
+  const r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.msg||j.error_description||j.message||('erro '+r.status));e.server=true;throw e}
+  return j;
+}
+
+let refreshing=null;
+
+function refresh(){return refreshing||=refreshOnce().finally(()=>{refreshing=null})}
+
+async function refreshOnce(){
+  try{keepSess(await auth('token?grant_type=refresh_token',{refresh_token:sess.refresh_token}))}
+  catch(e){if(e.server){setSess(null);state.shadow=null;try{localStorage.removeItem('mbx-lock')}catch(x){}showLock('Digite o código de novo para continuar sincronizando.');throw new Error('Digite o código de novo.')}throw e}
+}
+
+export async function rest(path,opts={},retry=true){
+  if(sess.expires_at*1000<Date.now()+60000)await refresh();
+  const r=await fetch(SB_URL+'/rest/v1/'+path,{...opts,headers:{apikey:SB_KEY,Authorization:'Bearer '+sess.access_token,'Content-Type':'application/json',...(opts.headers||{})}});
+  if(r.status===401&&retry){await refresh();return rest(path,opts,false)}
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||('o servidor respondeu '+r.status))}
+  return r;
+}
+
+/* ---------- tela de código ---------- */
+// o código vira, por dentro, uma conta no Supabase (e-mail e senha longos tirados do código);
+// ninguém precisa digitar e-mail. Mesmo código = mesmo diário em qualquer aparelho.
+const PIN_LEN=4; // quantos números tem o código
+
+let pin='',pinFirst='',pinBusy=false;
+
+const hex=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+
+async function creds(code){return {email:'u'+(await hex('htcs-email|'+SB_URL+'|'+code)).slice(0,24)+'@htcs.app',password:await hex('htcs-pass|'+SB_URL+'|'+code)}}
+
+export function showLock(t=''){
+  if(!sbOn())return;
+  let l=$('#lock');
+  if(!l){
+    l=document.createElement('div');l.id='lock';l.setAttribute('role','dialog');l.setAttribute('aria-label','Digite seu código');
+    const k=n=>`<button type="button" data-pk="${n}">${n}</button>`;
+    l.innerHTML=`<div class="lt">htcs</div><div class="lm" role="status"></div><div class="dt">${'<i></i>'.repeat(PIN_LEN)}</div>
+      <div class="kp">${[1,2,3,4,5,6,7,8,9].map(k).join('')}<span></span>${k(0)}<button type="button" class="nb" data-pk="del">Apagar</button></div>`;
+    document.body.append(l);for(const q of ['#view','#bar'])$(q).inert=true; // atrás do código, nada recebe foco nem é lido
+  }
+  closeMenu();askEnd?.(false);if(BN){BN.wait=false;banShow(BN.old);banClose()}swStop();pin='';pinFirst='';updDots();lockMsg(t||'Digite seu código');document.body.style.overflow='hidden';
+}
+
+function hideLock(){$('#lock')?.remove();for(const q of ['#view','#bar'])$(q).inert=false;setTimeout(()=>coverFill(),4000);document.body.style.overflow=''}
+
+export function lockMsg(t){const e=$('#lock .lm');if(e)e.textContent=t}
+
+function updDots(){document.querySelectorAll('#lock .dt i').forEach((d,i)=>d.classList.toggle('f',i<pin.length))}
+
+function shake(t){const l=$('#lock');if(!l)return;l.classList.remove('see');lockMsg(t);pin='';updDots();l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake')}
+
+export function pinKey(k){
+  if(pinBusy)return;
+  if(k==='del')pin=pin.slice(0,-1);else if(pin.length<PIN_LEN)pin+=k;
+  updDots();
+  if(pin.length===PIN_LEN){const c=pin;setTimeout(()=>tryPin(c),40)}
+}
+
+async function tryPin(code){
+  pinBusy=true;
+  try{
+    if(!window.crypto?.subtle)throw new Error('Este navegador não deixa usar o código aqui. Abra o app pelo endereço https.');
+    const v=await hex('htcs-lock|'+SB_URL+'|'+code);
+    let saved='';try{saved=localStorage.getItem('mbx-lock')||''}catch(e){}
+    // já desbloqueado antes neste aparelho com esse código: abre na hora, mesmo sem internet
+    if(sess&&saved===v){hideLock();mosaico.cloud();updSyncBox();queueSync(0);setTimeout(()=>markLib().catch(e=>console.warn('biblioteca',e)),8000);return}
+    lockMsg('Conferindo…');
+    const c=await creds(code);
+    if(pinFirst){
+      // criando um diário novo: a segunda digitação tem que bater com a primeira
+      if(code!==pinFirst){pinFirst='';return shake('Os códigos não batem. Digite seu código de novo.')}
+      const j=await auth('signup',c);
+      if(!j.access_token){pinFirst='';return shake('No Supabase, desligue “Confirm email” (Authentication → Sign In / Providers → Email) e tente de novo.')}
+      return await unlocked(j,v);
+    }
+    try{await unlocked(await auth('token?grant_type=password',c),v)}
+    catch(e){
+      if(e.server&&/invalid login credentials/i.test(e.message)){
+        pinFirst=code;pin='';updDots();
+        lockMsg('Esse código ainda não existe. Digite de novo para criar um diário novo com ele.');return}
+      throw e}
+  }catch(e){shake(sbError(e.message))}
+  finally{pinBusy=false}
+}
+
+async function unlocked(j,v){
+  keepSess(j);
+  try{localStorage.setItem('mbx-lock',v)}catch(e){}
+  let owner='';try{owner=localStorage.getItem('mbx-owner')||''}catch(e){}
+  // outra pessoa (outro código) neste aparelho: limpa o que é da anterior e baixa o diário certo
+  if(owner&&owner!==sess.user.id){for(const k of Object.keys(S))S[k]={};setPlays({},true);await wipeSync();await saveLocal(...Object.keys(S));state.OLDC={};putOldC();rebuild()}
+  try{localStorage.setItem('mbx-owner',sess.user.id)}catch(e){}
+  state.shadow=null;
+  if(!ALL.length){ // aparelho vazio ou aba anônima: abre já com tudo, sem mostrar a tela pela metade
+    S.cfg={};state.opening=true;lockMsg('Abrindo seu diário…');document.body.classList.add('opening');
+    // 1º o pacote do globo (pequeno), que já aparece; o diário desce enquanto isso
+    const mP=getKV('snap','meta');mP.catch(()=>{});
+    const pk=mosaico.packOpen(()=>state.opening).catch(e=>{console.warn('pacote',e);return false});pk.then(ok=>{if(!ok||!state.opening)return;$('#lock')?.classList.add('see');
+      document.querySelectorAll('#bar button').forEach(b=>b.classList.toggle('on',b.dataset.tab==='Início'));gota.to(0)});
+    await Promise.race([pk,sleep(1800)]);
+    let ok=false;try{ok=await snapOpen(mP)}catch(e){console.warn('retrato',e)}
+    if(!ok){state.shadow=null;await sync(true)}
+    state.opening=false;document.body.classList.remove('opening');
+    if(ALL.length||ok){rebuild();loadPrefs();if(state.autoImp){state.autoImp=false;state.tab='Início'}}
+  }
+  hideLock();render();mosaico.cloud();
+  await sync();
+  if(ALL.length&&state.autoImp&&state.tab==='Opções'){state.autoImp=false;state.tab='Início';render()}
+  setTimeout(()=>markLib().catch(e=>console.warn('biblioteca',e)),2500);
+}
