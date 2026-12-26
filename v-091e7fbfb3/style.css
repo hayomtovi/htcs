@@ -11,11 +11,11 @@
   --bg:#000;
   --card:#141414;
   --card2:#1f1f1f;
-  --tx:#979797;
-  --mu:#6e6e6e;
-  --hi:#979797;
-  --ac:#979797;
-  --on-ac:#979797;
+  --tx:#a8a8a8;
+  --mu:#868686;
+  --hi:#a8a8a8;
+  --ac:#a8a8a8;
+  --on-ac:#a8a8a8;
   --pine:#1f1f1f;
   --ln:#262626;
   --disp:"Helvetica Neue",Helvetica,Arial,sans-serif;
@@ -114,7 +114,13 @@ h2{margin:24px 0 8px;font:700 20px/1.1 var(--disp);color:var(--tx);text-transfor
   color:inherit;
   text-align:left;
   text-decoration:none;
+  position:relative;
 }
+/* o texto é baixo, mas a área que aceita o toque passa dele; nas linhas, o nome cresce para cima e o artista para baixo */
+.lk::after{content:'';position:absolute;inset:-4px 0}
+.row .st>.lk{padding-top:7px;margin-top:-7px}
+.row .st>.lk::after{inset:0}
+.row .st>.mu .lk::after{inset:0 0 -7px}
 .mu{font-size:13px;color:var(--mu)}
 [hidden]{display:none!important}
 summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
@@ -261,6 +267,7 @@ body:has(#lock) #msg{display:none!important}
 #bar .bh svg{width:25px;height:25px;fill:currentColor}
 #bar.sm .bs2{width:calc(100% - var(--barh) - 8px)}
 #bar .bs2>.ico{flex:none;width:21px;height:21px}
+::placeholder{color:#8f8f8f;opacity:1}
 #bar .bs2 input::placeholder{color:#a0a0a0}
 #bar .bs2 input::-webkit-search-cancel-button{display:none}
 #bar .bs2:focus-within{box-shadow:inset 0 0 0 1px #ffffff40}
@@ -304,7 +311,7 @@ select{
   appearance:none;
   padding-right:34px!important;
   text-overflow:ellipsis;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6e6e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23868686' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;
   background-repeat:no-repeat!important;
   background-position:right 12px center!important;
   background-size:16px!important;
@@ -446,6 +453,22 @@ input[type=date]{border-radius:var(--r)}
   border-color:var(--ln);
   border-radius:12px;
 }
+/* deu certo ou deu errado: o desenho muda (✓ ou !), não só a cor. A classe vem de msg(), em utils.js */
+#msg.ok::before,#msg.er::before{
+  content:'';
+  display:inline-block;
+  width:16px;
+  height:16px;
+  margin-right:8px;
+  vertical-align:-3px;
+  background:center/contain no-repeat;
+}
+#msg.ok::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2f2f2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5.5 5.5L20 7'/%3E%3C/svg%3E")}
+#msg.er::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2f2f2' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 7v6M12 16.8v.1'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:no-preference){
+  #msg:not(:empty){animation:msgin .18s ease-out}
+  #msg.out:not(:empty){animation:msgout .16s ease-in forwards}
+}
 /* menu ⋮: tudo no mesmo cinza, sem cores */
 #pop button{
   display:block;
@@ -534,6 +557,7 @@ input[type=date]{border-radius:var(--r)}
   left:50%;
   transform:translateX(-50%);
   z-index:60;
+  width:max-content;
   max-width:min(92vw,640px);
   margin:0;
   padding:12px 18px;
@@ -847,7 +871,7 @@ input[type=date]{border-radius:var(--r)}
 }
 #bsh .bk.on .cv{box-shadow:0 0 0 2px #141414,0 0 0 4px #dedede}
 #bsh .bk.on span.t{color:var(--tx)}
-#bsh .bk:has(.cv:not(.has)){opacity:.45}
+#bsh .bk .cv:not(.has){opacity:.45}
 #bsh button:focus-visible{outline:2px solid #979797;outline-offset:2px}
 #bsh .bf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 #bsh .bf button{height:46px;border:0;border-radius:12px;background:#222}
@@ -994,7 +1018,7 @@ input[type=date]{border-radius:var(--r)}
   overflow-wrap:anywhere;
 }
 #lsh .bk.on .cv{box-shadow:0 0 0 2px #141414,0 0 0 4px #dedede}
-#lsh .bk:has(.cv:not(.has)){opacity:.45}
+#lsh .bk .cv:not(.has){opacity:.45}
 #lsh .lw .cv{flex:none;width:42px;font-size:15px;border-radius:5px}
 #lsh .lw .tx{flex:1;min-width:0}
 #lsh .lw .tx span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
@@ -1086,7 +1110,7 @@ body.mzv #mz,body.mzv #mzg{display:block}
   text-align:center;
   white-space:nowrap;
 }
-#mzn span{display:block;font-size:9px;line-height:1.3;color:#7d7d7d;text-transform:uppercase}
+#mzn span{display:block;font-size:9px;line-height:1.3;color:#8a8a8a;text-transform:uppercase}
 #mzn b{display:block;font-size:15px;line-height:1.3;font-weight:700;color:#e6e6e6}
 /* capas de verdade sobre as figuras, quando a parede está de perto (em cores) */
 #mze{
@@ -2388,6 +2412,21 @@ input[type=search]+.vbar{margin-top:var(--g)}
 /* Músicas, Álbuns e Artistas: 20 px de respiro em cima da lista e o mesmo embaixo, até a barra (ver AIR em fitBoxes) */
 #sres,#res,#alist{margin-top:20px}
 
+/* ===================== Toque e teclado: a mesma resposta em tudo ===================== */
+:is(.go,.lnew,.dots,.hbk,.lk,[data-back],[data-more],.tabs button,.vt button,.seg button,.chips button,.rnav button,.two button,.card button):active{opacity:.7}
+.cd:active,.lr:active{background:#1c1c1c}
+:is(button,select,summary,a):focus-visible,.drop:has(:focus-visible){outline:2px solid #979797;outline-offset:2px}
+/* dentro de lista que rola ou de abas coladas, o contorno vai por dentro para não ser cortado */
+:is(.sb,.tabs,.vt,.opx) :is(button,summary):focus-visible{outline-offset:-2px}
+[data-more]{border-radius:var(--r)}
+@media (max-width:360px){
+  .lnew{font-size:14px;padding:0 4px}
+}
+/* estados vazios */
+.card.vz p{margin:6px 0 0;font-size:14px;overflow-wrap:anywhere}
+.card.vz>b{overflow-wrap:anywhere}
+.card.vz .go{margin-top:14px;max-width:100%}
+
 /* ===================== Menos movimento ===================== */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important}
@@ -2395,3 +2434,12 @@ input[type=search]+.vbar{margin-top:var(--g)}
 
 /* ===================== Animações ===================== */
 @keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@keyframes msgin{from{opacity:0;transform:translate(-50%,8px)}}
+@keyframes msgout{to{opacity:0;transform:translate(-50%,8px)}}
+/* painel Sincronizar: o estado se lê pelo texto e pelo sinal, não só pela cor */
+#syncbox .sy-s{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:17px;font-weight:600}
+#syncbox .sy-i{flex:none;width:22px;height:22px;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1}
+#syncbox .sy-m{margin:0 0 8px}
+#syncbox .sy-m:empty{display:none}
+.card .sy-h{margin:18px 0 4px;font-size:14px}
+#syncbox .two{margin-top:12px}

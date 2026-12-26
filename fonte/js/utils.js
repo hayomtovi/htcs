@@ -7,7 +7,11 @@ export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 export const norm=s=>String(s||'').toLowerCase().trim();
 
 let msgTimer;
-export const msg=t=>{const m=$('#msg');m.textContent=t;clearTimeout(msgTimer);if(t)msgTimer=setTimeout(()=>{m.textContent=''},9000)};
+// ícone do aviso (style.css): 'ok' deu certo, 'er' deu errado, '' em andamento ou só um lembrete
+const msgKind=t=>/ (entrou em|saiu de) “/.test(t)?'ok':/^(erro|problema|não|sem |falta|este navegador|duração inv|dê um|ess[ae] )/i.test(t)?'er'
+  :/^(\p{L}+ndo[ …].*…|nova versão|segure|seu último|você ainda|ainda não)/iu.test(t)?'':'ok';
+export const msg=t=>{const m=$('#msg');clearTimeout(msgTimer);m.className=t?msgKind(String(t)):'';m.textContent=t;
+  if(t)msgTimer=setTimeout(()=>{m.classList.add('out');msgTimer=setTimeout(()=>{m.textContent='';m.className=''},calm.matches?0:160)},9000)};
 
 // devolve false se o iPhone exigiu um novo toque
 // salvar arquivo: no iPhone/iPad abre o menu de compartilhar (Salvar em Arquivos, AirDrop…),
@@ -22,9 +26,9 @@ export function saveFile(name,blob){
 
 export const canZip=typeof CompressionStream!=='undefined'&&typeof DecompressionStream!=='undefined';
 
-const toB64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=no;f.readAsDataURL(b)});
+export const toB64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=no;f.readAsDataURL(b)});
 
-const unB64=t=>{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+export const unB64=t=>{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 
 export const zip=async t=>toB64(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).blob());
 

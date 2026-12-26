@@ -1,4 +1,5 @@
 // Sessão no Supabase e tela de código
+import {wipeCopies} from './copies.js';
 import {SB_KEY, SB_URL, sbOn} from './config.js';
 import {BN, banClose, banShow} from './cover-editor.js';
 import {coverFill} from './covers.js';
@@ -129,8 +130,8 @@ const NEXT='htcs-entrar';
 // Se a limpeza falhar ou o app fechar no meio, a conta nova não entra e nada se mistura
 async function switchAccount(j,v){
   lockMsg('Trocando de conta…');
-  try{await wipeAll()}catch(e){console.error('limpar',e);throw new Error('Não consegui apagar os dados da outra conta. Feche as outras abas do htcs e tente de novo.')}
-  try{for(const k of ['mbx-sess','mbx-lock','mbx-owner','mbx-paises','htcs-diag','htcs-falhas'])localStorage.removeItem(k);
+  try{await wipeCopies();await wipeAll()}catch(e){console.error('limpar',e);throw new Error('Não consegui apagar os dados da outra conta. Feche as outras abas do htcs e tente de novo.')}
+  try{for(const k of ['mbx-sess','mbx-lock','mbx-owner','mbx-paises','htcs-diag','htcs-falhas','htcs-bk','htcs-bk-1','htcs-bk-aviso','htcs-sync-ok','htcs-sync-erros','htcs-conf'])localStorage.removeItem(k);
     localStorage.setItem('mbx-owner',j.user.id);sessionStorage.setItem(NEXT,JSON.stringify({j,v}))}catch(e){}
   location.reload();await new Promise(()=>{});
 }

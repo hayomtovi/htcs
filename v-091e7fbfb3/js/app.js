@@ -1,4 +1,6 @@
 // Inicialização e integração: liga os módulos, trata os toques gerais e abre o app
+import {initSyncPanel} from './syncpanel.js';
+import {initCopies} from './copies.js';
 import {initDiag, opened} from './diag.js';
 import {initVirtual} from './virtual.js';
 import {initAdd, pick, search} from './add.js';
@@ -125,6 +127,8 @@ initCharts();
 initMenu();
 initVirtual();
 initDiag();
+initCopies();
+initSyncPanel();
 initLists();
 initApp();
 initGestures();

@@ -1,15 +1,16 @@
 // Backup: criar, conferir e restaurar
+import {copiesHTML, safetyCopy} from './copies.js';
 import {ask} from './ui.js';
 import {Sum, pieces, sumOf} from './checksum.js';
 import {rebuild} from './library.js';
 import {putOldC} from './places.js';
-import {oldCopy, putPlay} from './plays.js';
+import {migInfo, oldCopy, putPlay} from './plays.js';
 import {render} from './screens.js';
 import {S, state} from './state.js';
 import {loadPrefs, save} from './sync.js';
 import {$, msg, num, saveFile} from './utils.js';
 
-async function build(data){
+export async function build(data){
   const parts=['{'],sum=new Sum(),n={};
   for(const st of Object.keys(data)){
     n[st]=Object.keys(data[st]).length;parts.push(JSON.stringify(st),':{');let first=true;
@@ -33,6 +34,7 @@ async function give(name,data){
   try{
     const {blob,n}=await build(data);
     if(!await check(blob))throw new Error('o arquivo criado não passou na conferência');
+    if(name.startsWith('backup'))try{localStorage.setItem('htcs-bk',Date.now())}catch(e){}
     const said=`Backup conferido: ${num(n.plays)} ${n.plays===1?'reprodução':'reproduções'}.`;msg(said);
     // o iPhone só abre o menu de salvar logo depois de um toque; se demorou, pede outro
     if(!await saveFile(name,blob)){msg(said);$('#msg').insertAdjacentHTML('beforeend','<button type="button" data-savebk>Salvar arquivo</button>');$('[data-savebk]').onclick=()=>saveFile(name,blob)}
@@ -48,7 +50,7 @@ const okPlay=p=>Array.isArray(p)&&p.length>=6&&num0(p[0])&&p[0]>0&&p[0]<864e13&&
 const OK={plays:okPlay,covers:str,artists:str,genre:str,tid:x=>str(x)||num0(x),ban:str,len:x=>num0(x)&&x>=0,lest:x=>num0(x)&&x>=0,alt:num0,cvm:num0,agen:x=>Array.isArray(x)&&x.every(str),
   lib:x=>Array.isArray(x)&&str(x[0])&&str(x[1]),lists:x=>isObj(x)&&str(x.name)&&Array.isArray(x.items)&&x.items.every(y=>isObj(y)&&str(y.kind)&&str(y.k)),car:x=>isObj(x)&&num0(x.t),geo:x=>Array.isArray(x)||x===''||x===0,countries:str};
 // Lê e confere o arquivo inteiro, sem mexer em nada
-async function readBackup(file){
+export async function readBackup(file){
   let j;try{j=JSON.parse(await file.text())}catch(e){throw new Error('o arquivo está incompleto ou não é um backup. Nada foi alterado.')}
   if(!isObj(j)||!isObj(j.plays))throw new Error('não é um backup deste app. Nada foi alterado.');
   if(j._backup){const r=await sumOf(j);if(r.sha!==j._backup.sha)throw new Error('o arquivo foi danificado ou editado. Nada foi alterado.')}
@@ -65,6 +67,7 @@ export async function importBackup(file){
     let add=0,chg=0;for(const k in j.plays){const p=S.plays[k];if(!p)add++;else if(JSON.stringify(p)!==JSON.stringify(j.plays[k]))chg++}
     const total=Object.keys(S.plays).length;
     if(!await ask('Juntar este backup ao diário?',`Reproduções no arquivo: ${num(n)}. Novas: ${num(add)}. A atualizar: ${num(chg)}. Já iguais: ${num(n-add-chg)}. Nada do diário atual é apagado${total?` (${num(total)} reproduções hoje)`:''}. Capas, listas e opções do arquivo valem no lugar das atuais, e o que você excluiu volta se estiver nele.${sealed?'':' É um arquivo antigo, sem selo de conferência: conferi o formato de cada item, mas não dá para saber se falta algum.'}${bad?` Itens com defeito, que ficam de fora: ${num(bad)}.`:''}`,{ok:'Juntar'}))return;
+    await safetyCopy('antes de restaurar');
     for(const k in j.plays){const p=S.plays[k];if(!p||JSON.stringify(p)!==JSON.stringify(j.plays[k]))putPlay(k,j.plays[k])}
     for(const st of Object.keys(S))if(st!=='plays'&&st!=='deleted'&&j[st])Object.assign(S[st],j[st]);
     if(j.countries){Object.assign(state.OLDC,j.countries);putOldC();state.geoRev++}
@@ -77,3 +80,11 @@ export async function importBackup(file){
     msg(`Backup juntado ao diário: ${num(add)} ${add===1?'reprodução nova':'reproduções novas'}, ${num(total+add)} no total.`);
   }catch(e){console.error(e);msg('Erro ao restaurar: '+e.message)}
 }
+
+// ---------- tela ----------
+const migHTML=()=>{const m=migInfo();return m?.antes?`<p class="mu">Banco novo em uso desde ${new Date(m.em).toLocaleDateString('pt-BR')}: ${num(m.iguais)} de ${num(m.antes)} reproduções conferidas na mudança.</p><p style="margin-bottom:0"><button class="lk mu" data-oldcopy>Baixar a cópia de antes da mudança</button></p>`:''};
+
+export const backupHTML=()=>`<div class="card"><h2 style="margin-top:0">Backup</h2>
+  <p class="mu">Com o código, seus dados já ficam na nuvem. O backup é uma cópia extra. Restaurar <b>junta</b> o arquivo ao diário atual: não apaga nem substitui tudo.</p>
+  <div class="two"><button data-backup><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Baixar</button><label class="btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Restaurar<input type="file" id="restore" class="vh" accept=".json"></label></div>${copiesHTML()}${migHTML()}</div>
+`;

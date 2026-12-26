@@ -9,7 +9,8 @@ import {oldCountries, putOldC} from './places.js';
 import {SORTS, VIEWS, render} from './screens.js';
 import {allPending, cloudText, confirmed, fromCloud, healed, lostBlocks as lostPlays, setPlays, unsent} from './plays.js';
 import {S, state} from './state.js';
-import {$, canZip, esc, num, pool, sleep, unzipT, zip} from './utils.js';
+import {drawSync, noteErr, noteOk} from './syncpanel.js';
+import {$, canZip, num, pool, sleep, unzipT, zip} from './utils.js';
 
 // salva neste aparelho e avisa a sincronização que algo mudou
 export function save(...keys){keys.forEach(k=>SYNC.includes(k)&&dirty.add(k));const p=saveLocal(...keys);if(sess&&sbOn())queueSync();return p}
@@ -53,7 +54,7 @@ const overlap=t=>{const d=Date.parse(t);return !t||!d||Date.now()-movedAt>180000
 export async function sync(force){
   if(!sbOn()||!sess||!state.db||($('#lock')&&force!==true))return;
   if(syncing){syncAgain=true;return}
-  syncing=true;
+  syncing=true;updSyncBox();
   try{
     if(!state.shadow){
       state.shadow=await loadShadow(sess.user.id);
@@ -115,8 +116,8 @@ export async function sync(force){
     if(max!==state.shadow.pull)movedAt=Date.now();
     state.shadow.pull=max;await keep();snCh+=rows.length+news;
     if(changed.size){if(Date.now()-cold<19000)await saveLocal(...changed);softRender()}
-    lastSync=Date.now();sSet('');oldCountries();
-  }catch(e){console.error(e);SYNC.forEach(k=>dirty.add(k));sSet('Não sincronizou: '+sbError(e.message),true)}
+    lastSync=Date.now();noteOk();sSet('');oldCountries();
+  }catch(e){console.error(e);SYNC.forEach(k=>dirty.add(k));const t=sbError(e.message);noteErr(t);sSet('Não sincronizou: '+t,true)}
   syncing=false;updSyncBox();
   if(syncAgain){syncAgain=false;queueSync(300)}
   else if(!sBad)snapSoon();
@@ -184,16 +185,5 @@ export function softRender(){
   const p=scrolls();render();putBack(p); // quem estava no meio da lista continua no mesmo ponto
 }
 
-export function updSyncBox(){
-  const box=$('#syncbox');if(!box)return;
-  const st0=$('#synct');if(st0)st0.textContent=!sess?'':sBad?'não sincronizou':lastSync?new Date(lastSync).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
-  const head='<h2 style="margin-top:0">Sincronizar entre aparelhos</h2>';
-  if(!sbOn()){box.innerHTML=head+'<p class="mu">Falta colocar o endereço e a chave do Supabase no começo do código (SB_URL e SB_KEY).</p>';return}
-  if(!sess){box.innerHTML=head+`<p class="mu">Digite seu código para sincronizar.</p><div class="two"><button data-lock>Digitar código</button></div>
-    ${sState?`<p style="color:${sBad?'#ff6b6b':'var(--ac)'}">${esc(sState)}</p>`:''}`;return}
-  const when=lastSync?new Date(lastSync).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
-  const st=sState||(syncing?'Sincronizando…':when?`Tudo sincronizado (${when}).`:'');
-  box.innerHTML=head+`<p class="mu">O mesmo código em todos os aparelhos mostra o mesmo diário.</p>${st?`<p style="color:${sBad?'#ff6b6b':'var(--ac)'}">${esc(st)}</p>`:''}
-    <div class="two"><button data-syncnow>Sincronizar agora</button><button data-lock>Bloquear</button></div>
-    <p style="margin-bottom:0"><button class="lk mu" data-logout>Sair deste aparelho</button></p>`;
-}
+// o desenho mora em syncpanel.js; o nome fica aqui porque outros módulos importam daqui
+export const updSyncBox=()=>drawSync();

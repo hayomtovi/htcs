@@ -63,7 +63,7 @@ export function ask(title,text,{ok='OK',no='Cancelar',input=''}={}){
   askEnd?.(input?null:false);
   return new Promise(res=>{
     const back=document.activeElement,b=document.createElement('div');b.id='ask';b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.setAttribute('aria-label',title);
-    b.innerHTML=`<form class="bx"><h3>${esc(title)}</h3><p>${esc(text)}</p>${input?`<input type="text" placeholder="${esc(input)}" autocomplete="off">`:''}<div class="bf"><button type="button" data-no>${esc(no)}</button><button type="submit">${esc(ok)}</button></div></form>`;
+    b.innerHTML=`<form class="bx"><h3 aria-level="2">${esc(title)}</h3><p>${esc(text)}</p>${input?`<input type="text" placeholder="${esc(input)}" autocomplete="off">`:''}<div class="bf"><button type="button" data-no>${esc(no)}</button><button type="submit">${esc(ok)}</button></div></form>`;
     askEnd=v=>{askEnd=null;b.remove();back?.focus?.({preventScroll:true});res(v)};
     b.addEventListener('submit',e=>{e.preventDefault();askEnd?.(input?b.querySelector('input').value:true)});
     b.addEventListener('click',e=>{e.stopPropagation();if(e.target===b||e.target.closest('[data-no]'))askEnd?.(input?null:false)});

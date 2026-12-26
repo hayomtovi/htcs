@@ -1,6 +1,6 @@
 // Telas: Início, Músicas, Álbuns, Artistas, Buscar, Opções e páginas de item
+import {backupHTML} from './backup.js';
 import {diagHTML} from './diag.js';
-import {migInfo} from './plays.js';
 import {renderAdd} from './add.js';
 import {itemStats, renderReport} from './charts.js';
 import {cover, coverFill, ensureCover} from './covers.js';
@@ -22,7 +22,13 @@ import {
   songRows, tabsHTML, vbar
 } from './ui.js';
 import {vlist} from './virtual.js';
-import {$, MO, esc, fmtTime, nOf, norm, num} from './utils.js';
+import {$, MO, MOL, esc, fmtTime, nOf, norm, num} from './utils.js';
+
+// estado vazio: o que houve, o que fazer e, quando dá, o botão que faz
+const empty=(t,d,btn='')=>`<div class="card vz"><b>${t}</b><p>${d}</p>${btn}</div>`;
+const emptyApp=()=>empty('Ainda não há nada aqui','Traga seu histórico do Spotify, do Apple Music ou do SoundCloud, ou entre na sua conta para ver o que já salvou.','<button class="go" data-tab="Opções">Importar ou entrar na conta</button>');
+// lista filtrada sem nada: a lista virtual fica vazia e o quadro entra depois dela
+const noHit=(box,list,q)=>{if(!list.length)box.insertAdjacentHTML('beforeend',q?empty(`Nada com “${esc(q)}”`,'Confira como está escrito ou apague a busca para ver tudo.',`<button class="go" data-lookup="${esc(q)}">Procurar no catálogo</button>`):emptyApp())};
 
 function renderSearch(m){
   m.innerHTML='<div id="findres"></div>';
@@ -57,7 +63,7 @@ export function render(){
   if(state.tab==='Artistas'){if(state.view!=='list'&&ALL.length&&!$('#lock'))setTimeout(holdTip,400);return renderArtists(m)}
   if(state.tab==='Buscar'){if(state.list&&!S.lists[state.list])state.list='';return state.list?renderList(m):state.sub1==='add'?renderAdd(m):state.sub1?renderSub(m):renderSearch(m)}
   if(ALL.length&&state.view!=='list'&&['Álbuns','Músicas'].includes(state.tab)&&!$('#lock'))setTimeout(holdTip,400);
-  if(!ALL.length){m.innerHTML=`<div class="card">Ainda não há nada aqui. <button class="go" data-tab="Opções">Importar histórico ou entrar na conta</button></div>`;return}
+  if(!ALL.length){m.innerHTML=emptyApp();return}
   const plays=ALL;
   if(state.tab==='Início'){
     m.innerHTML='';
@@ -101,24 +107,19 @@ export function renderSongs(plays){
   const F=find(group(plays,songKey),state.songQuery,o=>o.k),list=sortItems(F.hit,{key:o=>o.k,name:o=>baseTitle(o.p[2]),n:o=>o.n,keyFn:songKey,id:'s'}).concat(F.near);
   $('#scnt').textContent=`${num(list.length)} ${list.length===1?'música':'músicas'}`;
   vlist($('#sres'),list,songLine,o=>crd('data-song','song',o.k,baseTitle(o.p[2]),o.p[1],cover(o.p[3]?akn(o.p):o.k,baseTitle(o.p[2]))));
+  noHit($('#sres'),list,state.songQuery);
 }
 
 export function renderAlbums(plays){
   const F=find(group(plays,albKey),state.query,o=>o.k+' '+(S.cfg['nm|'+o.k]||'')),list=sortItems(F.hit,{key:o=>o.k,name:o=>aNm(o.k,o.p[3]),n:o=>o.n,keyFn:albKey,id:'a'}).concat(F.near);
   const c=$('#alcnt');if(c)c.textContent=`${num(list.length)} ${list.length===1?'álbum':'álbuns'}`;
-  vlist($('#res'),list,albLine,albCd);
+  vlist($('#res'),list,albLine,albCd);noHit($('#res'),list,state.query);
 }
 
 // importar e backup: ficam dentro das Opções
 const importHTML=()=>`<div class="card"><h2 style="margin-top:0">Importar histórico</h2>
   <label class="drop"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:24px;height:24px"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Escolher arquivo</span><span class="mu">ZIP, JSON ou CSV</span><input type="file" id="files" class="vh" multiple accept=".zip,.json,.csv"></label></div>`;
 
-const migHTML=()=>{const m=migInfo();return m?.antes?`<p class="mu">Banco novo em uso desde ${new Date(m.em).toLocaleDateString('pt-BR')}: ${num(m.iguais)} de ${num(m.antes)} reproduções conferidas na mudança.</p><p style="margin-bottom:0"><button class="lk mu" data-oldcopy>Baixar a cópia de antes da mudança</button></p>`:''};
-
-const backupHTML=()=>`<div class="card"><h2 style="margin-top:0">Backup</h2>
-  <p class="mu">Com o código, seus dados já ficam na nuvem. O backup é uma cópia extra. Restaurar <b>junta</b> o arquivo ao diário atual: não apaga nem substitui tudo.</p>
-  <div class="two"><button data-backup><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Baixar</button><label class="btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg>Restaurar<input type="file" id="restore" class="vh" accept=".json"></label></div>${migHTML()}</div>
-`;
 
 function renderArtists(m){
   m.innerHTML=`<input type="search" id="aq" placeholder="Buscar artista" value="${esc(state.artistQuery)}">${vbar('acnt')}<div id="alist" class="sb"></div>`;
@@ -131,7 +132,7 @@ export function renderArtistList(){
   const F=find(allNames().map(a=>[a,count.get(norm(a))||0]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),state.artistQuery,([a])=>a);
   const list=sortItems(F.hit,{key:([a])=>norm(a),name:([a])=>a,n:([,n])=>n,keyFn:artKey,id:'r'}).concat(F.near);
   $('#acnt').textContent=`${num(list.length)} ${list.length===1?'artista':'artistas'}`;
-  vlist($('#alist'),list,artLine,artCd);
+  vlist($('#alist'),list,artLine,artCd);noHit($('#alist'),list,state.artistQuery);
 }
 
 export function renderFind(m){
@@ -142,7 +143,7 @@ export function renderFind(m){
   const more=`<button type="button" class="lnew cat" data-lookup="${esc(state.term)}">${SVGP}${link?'Adicionar por este link':'Procurar no catálogo para adicionar'}</button>`;
   if(link){m.innerHTML=more;return}
   if(!ar.length&&!so.length&&!al.length&&!li.length){
-    m.innerHTML=`<div class="card">Nada com “${esc(state.term)}” no seu diário.${Object.keys(S.artists).some(k=>k.includes(q))?'<div class="mu">Mas há um nome parecido na sua planilha de artistas.</div>':''}</div>${more}`;return}
+    m.innerHTML=empty(`Nada com “${esc(state.term)}” no seu diário`,(Object.keys(S.artists).some(k=>k.includes(q))?'Há um nome parecido na sua planilha de artistas. ':'')+'Confira como está escrito ou procure no catálogo para adicionar.')+more;return}
   m.innerHTML=(li.length?`<h2>Listas (${num(li.length)})</h2>${li.map(([id,L])=>`<div class="row op" data-list="${esc(id)}"><span class="st"><button type="button" class="lk">${esc(L.name)}</button> <span class="mu">${lcount(L)}</span></span></div>`).join('')}`:'')
     +(ar.length?`<h2>Artistas (${num(ar.length)})</h2>${ar.slice(0,state.limit/6).map(o=>`<div class="row op">${artistLink(o.name)}${menuBtn('artist',o.k)}</div>`).join('')}`:'')
     +(so.length?`<h2>Músicas (${num(so.length)})</h2>${songRows(so.slice(0,state.limit/3))}`:'')
@@ -207,11 +208,11 @@ function renderHub(m){
 
 function renderSub(m){
   if(state.sub1==='listas')return renderLists(m);
-  const box=h=>`<div class="sb">${h}</div>`,none=t=>`<div class="card">${t}</div>`;
+  const box=h=>`<div class="sb">${h}</div>`;
   // Neste dia: o que você ouviu nesta data, em outros anos
     const d=new Date(),by=new Map();for(const p of ALL){if(!dated(p))break;const x=new Date(p[0]);if(x.getDate()!==d.getDate()||x.getMonth()!==d.getMonth()||x.getFullYear()===d.getFullYear())continue;
       let y=by.get(x.getFullYear());if(!y)by.set(x.getFullYear(),y=[]);y.push(p)}
-    m.innerHTML=subTop('Neste dia')+(by.size?box([...by].map(([y,l])=>{const g=group(l,songKey);return `<div class="ol">${d.getDate()} ${MO[d.getMonth()]} ${y} · ${nOf(g.length,'música','músicas')}</div>${g.slice(0,60).map(songLine).join('')}`}).join('')):none('Nenhum play nesta data em outros anos.'));
+    m.innerHTML=subTop('Neste dia')+(by.size?box([...by].map(([y,l])=>{const g=group(l,songKey);return `<div class="ol">${d.getDate()} ${MO[d.getMonth()]} ${y} · ${nOf(g.length,'música','músicas')}</div>${g.slice(0,60).map(songLine).join('')}`}).join('')):empty(`Nada em ${d.getDate()} de ${MOL[d.getMonth()]} de outros anos`,'Quando você tiver ouvido algo neste dia em outro ano, aparece aqui. Volte amanhã para ver outra data.'));
 }
 
 /* ---------- eventos ---------- */

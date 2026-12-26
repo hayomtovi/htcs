@@ -1,4 +1,5 @@
 // Importação dos históricos (Spotify, Apple Music, SoundCloud) e leitura de ZIP/CSV
+import {safetyCopy} from './copies.js';
 import {jsonp} from './catalog.js';
 import {queueCover} from './covers.js';
 import {JO} from './data/library-seal.js';
@@ -292,6 +293,7 @@ export async function markLib(){
 export async function importFiles(list){
   try{
     msg('Lendo arquivos… (históricos grandes levam um tempinho)');
+    await safetyCopy('antes de importar');
     const had=new Set(Object.keys(S.plays));
     const files=[];for(const f of list)await collect(f.name,f,files);
     let n=0,found=0;state.libCount=0;

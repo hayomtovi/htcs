@@ -1,4 +1,5 @@
 // Menu de um item: abrir, registrar play, excluir
+import {safetyCopy} from './copies.js';
 import {putBack, scrolls} from './navigation.js';
 import {pinKey} from './auth.js';
 import {BN, banClose, banShow} from './cover-editor.js';
@@ -99,6 +100,7 @@ export async function deleteItem(kind,k){
   // artista: as músicas em parceria também saem, então avisa antes
   const duo=kind==='artist'?hits.filter(([,p])=>artistsOf(p).length>1).length:0;
   if(!await ask(`Excluir “${name}”?`,`Sai do diário ${what}${extra}.${duo?` Isso inclui ${num(duo)} ${duo>1?'plays':'play'} de músicas com outros artistas, que também saem deles.`:''}`,{ok:'Excluir'}))return;
+  if(n>=20)await safetyCopy('antes de excluir '+(kind==='artist'?'um artista':kind==='album'?'um álbum':'uma música'));
   for(const [key,p] of hits){delPlay(key);if(p[5]!=='m')S.deleted[key]=1}
   for(const p of libHits){delete S.lib[p[7]];S.deleted[p[7]]=1}
   if(kind==='artist'){delete S.artists['$'+k];if(state.artist===k)state.artist=''}

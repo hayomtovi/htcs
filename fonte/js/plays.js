@@ -149,6 +149,14 @@ export async function wipeAll(){
   if(state.db){await kvWrite(s=>s.clear());if(await count(state.db,'kv'))throw new Error('banco não esvaziou')}
   touched.clear();pend.clear();pdb?.close();state.db?.close();pdb=null;state.db=null;
 }
+// Integridade: lê o banco inteiro de novo e compara com o que está na tela, play por play. Não altera nada
+export async function checkPlays(){
+  await flushPlays();const r={app:Object.keys(S.plays).length,banco:0,iguais:0,ruins:0};
+  if(legacy||!pdb){const o=await dbGet('plays')||{};for(const k in o){r.banco++;if(k in S.plays&&JSON.stringify(o[k])===JSON.stringify(S.plays[k]))r.iguais++}}
+  else for await(const [,x] of readBlocks()){let n=0;for(const k in x.d){n++;r.banco++;if(k in S.plays&&JSON.stringify(x.d[k])===JSON.stringify(S.plays[k]))r.iguais++}if(n!==x.n)r.ruins++;await breathe()}
+  for(const k in S.plays){const p=S.plays[k];if(!Array.isArray(p)||!Number.isFinite(p[0])||!p[1]||!p[2])r.ruins++}
+  r.ok=r.app===r.banco&&r.app===r.iguais&&!r.ruins;return r;
+}
 export const migInfo=()=>legacy?null:meta?.mig||null;
 // o histórico como estava antes da mudança
 export const oldCopy=()=>dbGet('plays');
