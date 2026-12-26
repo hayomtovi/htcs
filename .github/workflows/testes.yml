@@ -10,5 +10,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install playwright pillow && playwright install --with-deps chromium
-      - run: cd testes && for i in 1 2 3 4 5 6; do python3 contas.py | grep -E "FALHA|nuvem dela"; done
       - run: python3 testes/rodar.py
