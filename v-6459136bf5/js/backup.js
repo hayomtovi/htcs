@@ -1,5 +1,5 @@
 // Backup: criar, conferir e restaurar
-import {copiesHTML, safetyCopy} from './copies.js';
+import {copiesHTML, fileSaved, safetyCopy} from './copies.js';
 import {ask} from './ui.js';
 import {Sum, pieces, sumOf} from './checksum.js';
 import {rebuild} from './library.js';
@@ -34,7 +34,7 @@ async function give(name,data){
   try{
     const {blob,n}=await build(data);
     if(!await check(blob))throw new Error('o arquivo criado não passou na conferência');
-    if(name.startsWith('backup'))try{localStorage.setItem('htcs-bk',Date.now())}catch(e){}
+    if(name.startsWith('backup'))fileSaved();
     const said=`Backup conferido: ${num(n.plays)} ${n.plays===1?'reprodução':'reproduções'}.`;msg(said);
     // o iPhone só abre o menu de salvar logo depois de um toque; se demorou, pede outro
     if(!await saveFile(name,blob)){msg(said);$('#msg').insertAdjacentHTML('beforeend','<button type="button" data-savebk>Salvar arquivo</button>');$('[data-savebk]').onclick=()=>saveFile(name,blob)}

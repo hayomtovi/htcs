@@ -6,13 +6,13 @@ def ok(n,c,x=''):
     if not c:BAD.append(n)
 G="()=>document.querySelector('#msg').textContent";SS="async()=>{const {S}=await import('/js/state.js');return JSON.parse(JSON.stringify(S))}"
 L="async()=>(await (await import('/js/copies.js')).copyList())"
-KV={}
+KV={};N=[0]
 class A(h.App):
     def route(s,r):
         u=r.request.url;H={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Expose-Headers':'*'}
         if 'supabase.co/rest' in u and r.request.method!='OPTIONS':
             if r.request.method=='POST':
-                for x in json.loads(r.request.post_data):KV[x['store'],x['k']]=x
+                for x in json.loads(r.request.post_data):N[0]+=1;x['updated_at']=f'2026-12-26T00:00:00.{N[0]:06d}Z';KV[x['store'],x['k']]=x
                 return r.fulfill(status=201,body='',headers=H)
             q=up.parse_qs(up.urlparse(u).query);st=q.get('store',[''])[0];l=[]
             for (a,k),x in KV.items():
@@ -23,8 +23,10 @@ class A(h.App):
                 if kk.startswith('like.') and not k.startswith(kk[5:-1]):continue
                 if q.get('deleted')==['eq.false'] and x.get('deleted'):continue
                 l.append(x)
-            if 'updated_at' in u and 'gt' in u:l=[]
-            return r.fulfill(json=l,headers={**H,'Content-Range':f'0-0/{len(l)}'})
+            if 'updated_at' in q:l=[x for x in l if x['updated_at']>=re.sub(r'^gte?\.','',q['updated_at'][0])]
+            l.sort(key=lambda x:x['updated_at']);n=len(l);g=re.match(r'(\d+)-(\d+)',r.request.headers.get('range',''))
+            if g:l=l[int(g[1]):int(g[2])+1]
+            return r.fulfill(json=l,headers={**H,'Content-Range':f'0-0/{n}'})
         return super().route(r)
 def wait(a,f,n=120):
     for _ in range(n):
@@ -63,8 +65,25 @@ with sync_playwright() as pw:
     p.evaluate("async()=>{const d=await new Promise(ok=>{const r=indexedDB.open('htcs-plays');r.onsuccess=()=>ok(r.result)});const t=d.transaction('b','readwrite'),s=t.objectStore('b');await new Promise(ok=>{const c=s.openCursor();c.onsuccess=()=>{const v=c.result.value;delete v.d[Object.keys(v.d)[0]];c.result.update(v).onsuccess=ok}});d.close()}")
     g=ver();ok('verificação: acha 1 play perdido no banco',g.startswith('Problema'),g)
     # lembrete e troca de conta
+    p.evaluate("()=>{for(const k of ['htcs-bk','htcs-bk-1','htcs-bk-aviso'])localStorage.removeItem(k)}");KV.pop(('snap','bk'),None)
     p.evaluate("()=>{localStorage.setItem('htcs-bk',Date.now()-40*864e5);localStorage.removeItem('htcs-bk-aviso');document.querySelector('#msg').textContent=''}");p.evaluate("async()=>{await (await import('/js/copies.js')).daily()}");g=p.evaluate(G);ok('lembrete de backup antigo','40 dias' in g,g)
     p.evaluate("()=>{document.querySelector('#msg').textContent=''}");p.evaluate("async()=>{await (await import('/js/copies.js')).daily()}");ok('não insiste',p.evaluate(G)=='')
-    p.evaluate("async()=>{await (await import('/js/copies.js')).wipeCopies()}");ok('trocar de conta apaga as cópias',p.evaluate(L)==[]);print('erros:',a.err[:5]);br.close()
+    ok('datas do backup ficam na conta',KV['snap','bk']['v']['d'][0]>0)
+    p.evaluate("async()=>{await (await import('/js/copies.js')).wipeCopies()}");ok('trocar de conta apaga as cópias',p.evaluate(L)==[]);print('erros:',a.err[:5]);
+    # aba anônima: começa vazia, a conta tem 40 dias sem backup e nenhuma cópia; fecha com mudança recém-feita
+    a.settle(1500);a.ctx.close()
+    KV.pop(('snap','cmeta'),None);KV['snap','bk']['v']={'d':[KV['snap','bk']['v']['d'][0],1,0]};n1=len([1 for k,x in KV.items() if k[0]=='plays' and not x.get('deleted')])
+    b2=A(br,h.srv(h.PASTA),{'width':390,'height':844},empty=True);b2.pin();q=b2.pg
+    wait(b2,lambda:len(q.evaluate(SS)['plays'])==n1);ok('anônima: baixa o diário inteiro',len(q.evaluate(SS)['plays'])==n1)
+    for _ in range(60):
+        b2.settle(1000);m=KV.get(('snap','cmeta'))
+        if m and m['v']['v'] and re.search('(39|40) dias',q.evaluate(G)):break
+    ok('anônima: cópia completa na nuvem sozinha',bool(m and m['v']['v']) and m['v']['v'][0]['n']==n1,m and m['v']);ok('anônima: lembrete vem da conta',bool(re.search('(39|40) dias',q.evaluate(G))),q.evaluate(G))
+    for _ in range(20):b2.settle(1000)
+    q.evaluate("async()=>{const P=await import('/js/plays.js'),Y=await import('/js/sync.js');P.putPlay('m|9|sair',[1.7e12,'X','Y','',1,'m']);Y.save('plays');Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}")
+    for _ in range(40):
+        if ('plays','m|9|sair') in KV:break
+        q.wait_for_timeout(50)
+    ok('anônima: ao sair, a mudança sobe na hora',('plays','m|9|sair') in KV);print('erros:',b2.err[:5]);br.close()
 
 sys.exit(bool(BAD))

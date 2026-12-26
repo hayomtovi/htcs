@@ -61,8 +61,10 @@ async function readDevs(){
   drawSync();
 }
 function devsHTML(){
-  const me=devId(),l=(devs||[]).filter(x=>x.id!==me).sort((a,b)=>b.em-a.em);
-  return [{nome:devName(),me:true},...l].map(x=>`<div class="row"><span class="st">${esc(x.nome)}<span class="mu">${x.me?'este aparelho':'visto '+ago(x.em)}</span></span></div>`).join('')+
+  // a aba anônima chega como aparelho novo a cada abertura: junta os de mesmo nome e mostra a última vez
+  const me=devId(),all=(devs||[]).filter(x=>x.id!==me).sort((a,b)=>b.em-a.em),by=new Map();for(const x of all){const g=by.get(x.nome);g?g.n++:by.set(x.nome,{...x,n:1})}
+  const same=by.get(devName());by.delete(devName());const l=[...by.values()];
+  return [{nome:devName(),me:true},...l].map(x=>`<div class="row"><span class="st">${esc(x.nome)}<span class="mu">${x.me?'este aparelho'+(same?' · outro acesso '+ago(same.em):''):'visto '+ago(x.em)}</span></span></div>`).join('')+
     (devs&&!devBad?'':`<p class="mu">${devBad?'Não consegui ver os outros aparelhos agora.':navigator.onLine?'Procurando os outros aparelhos…':'Sem internet para ver os outros aparelhos.'}</p>`);
 }
 

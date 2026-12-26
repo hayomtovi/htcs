@@ -16,10 +16,10 @@ import {ALL, ALLX, rebuild} from './library.js';
 import {initLists, listChoices, listDel, lsOpen, lsay, renAlbum} from './lists.js';
 import {initMenu, closeMenu, deleteItem, logNow, menuOwner, menuTarget, openMenu} from './menu.js';
 import {initNavigation, PAGES, PLACE, findGo, goPage, inB, onPage, putBack, scrolls, seeMore, swStop, where} from './navigation.js';
-import {editPlay, loadPlays} from './plays.js';
+import {editPlay, loadPlays, pend} from './plays.js';
 import {initScreens, render, renderAlbums, renderArtistList, renderSongs} from './screens.js';
 import {OPEN, S, state} from './state.js';
-import {queueSync, sSet, save, sync, syncing} from './sync.js';
+import {dirty, queueSync, sSet, save, sync, syncing} from './sync.js';
 import {initUi, ask, enter} from './ui.js';
 import {$, msg} from './utils.js';
 import {initGlobeData} from './globe-data.js';
@@ -156,7 +156,7 @@ initGestures();
   // outra aba trocou de conta: esta ainda tem os dados da anterior na memória
   addEventListener('storage',e=>{if(e.key==='mbx-owner'&&e.newValue&&e.oldValue!==e.newValue){state.db=null;location.reload()}});
   opened();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sess)queueSync(0)});
+  document.addEventListener('visibilitychange',()=>{if(!sess)return;if(!document.hidden)queueSync(0);else if(dirty.size||pend.size)sync()}); // ao sair, sobe já: a aba anônima perde o que não subiu
   addEventListener('online',()=>{if(sess)queueSync(0)});
   setInterval(()=>{if(!document.hidden&&sess&&!syncing)sync()},30000);
   if(!state.db)msg('Este navegador não está deixando salvar dados. Tente no Chrome ou Firefox.');

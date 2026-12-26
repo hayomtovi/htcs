@@ -8,7 +8,7 @@ import {rebuild} from './library.js';
 import {delPlay, putPlay} from './plays.js';
 import {render} from './screens.js';
 import {S, state} from './state.js';
-import {getKV, putKV, save, syncing} from './sync.js';
+import {getKV, lastSync, putKV, sBad, save, syncing} from './sync.js';
 import {ask} from './ui.js';
 import {$, canZip, esc, msg, num, pool, sleep, toB64, unB64} from './utils.js';
 
@@ -57,21 +57,32 @@ const cloudList=async()=>sess&&sbOn()&&navigator.onLine?((await getKV('snap','cm
 async function cloudBlob(x){const P=[];await pool(4,Array.from({length:x.parts},(_,i)=>i),async i=>{P[i]=await getKV('snap',x.slot+':'+i)});const t=P.join('');if(t.length!==x.len)throw new Error('a cópia da nuvem está incompleta');return unB64(t)}
 
 /* ---------- rotina ---------- */
-const lastFile=()=>{try{return +localStorage.getItem('htcs-bk')||0}catch(e){return 0}};
 export async function daily(){
-  if(document.hidden||syncing||$('#lock')||state.opening)return;
+  // só com o diário completo: no meio do download a cópia sairia pela metade
+  if(document.hidden||syncing||$('#lock')||state.opening||online()&&(!lastSync||sBad))return false;
   try{const l=await copyList(),d=l.find(x=>x.why==='dia');
     if(!d||Date.now()-d.em>DAY*.9){for(let i=0;i<20&&Date.now()-touched<8000;i++)await sleep(3000); // a cópia pesa um pouco: espera a pessoa parar de mexer
-      const r=await makeCopy('dia');if(r&&sess&&sbOn()&&navigator.onLine)await cloudCopy(r.z,r.c.n)}
+      const r=await makeCopy('dia');if(r&&online()&&!sBad&&sess.user.id===r.c.uid)await cloudCopy(r.z,r.c.n)}
   }catch(e){console.warn('cópia automática',e);saveErrors.push({em:Date.now(),t:'cópia automática: '+(e?.name||'')+' '+(e?.message||'')});try{localStorage.setItem('htcs-falhas',JSON.stringify(saveErrors.slice(-20)))}catch(x){}}
-  remind();
+  await remind().catch(e=>console.warn('lembrete',e));return true;
 }
-// o arquivo baixado é o único que sobrevive a perder a conta e o aparelho: lembra a cada 30 dias, sem insistir (no máximo 1 vez por semana)
-function remind(){
-  const b=lastFile();let said=0,first=0;try{said=+localStorage.getItem('htcs-bk-aviso')||0;first=+localStorage.getItem('htcs-bk-1')||0;if(!first)localStorage.setItem('htcs-bk-1',first=Date.now())}catch(e){}
+// o arquivo baixado é o único que sobrevive a perder a conta e o aparelho: lembra a cada 30 dias, sem insistir (no máximo 1 vez por semana).
+// As datas ficam também na conta: a aba anônima esquece tudo ao fechar
+const BK=['htcs-bk','htcs-bk-1','htcs-bk-aviso'],bkGet=()=>BK.map(k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}});
+const online=()=>sess&&sbOn()&&navigator.onLine;
+async function bkDates(){
+  const l=bkGet();if(!online())return l;
+  const u=sess.user.id,c=(await getKV('snap','bk'))?.d||[0,0,0];if(sess?.user.id!==u)return l;
+  const d=[Math.max(l[0],c[0]),Math.min(l[1]||Infinity,c[1]||Infinity),Math.max(l[2],c[2])];if(!Number.isFinite(d[1]))d[1]=Date.now();
+  BK.forEach((k,i)=>{try{localStorage.setItem(k,d[i])}catch(e){}});if(d.some((x,i)=>x!==c[i]))await putKV('snap',[['bk',{d}]]);return d;
+}
+export function fileSaved(){try{localStorage.setItem(BK[0],Date.now())}catch(e){}bkDates().catch(e=>console.warn('data do backup',e))}
+async function remind(){
+  const [b,first,said]=await bkDates();if(!first){try{localStorage.setItem(BK[1],Date.now())}catch(e){}return}
   if(Date.now()-(b||first)<30*DAY||Date.now()-said<7*DAY||$('#msg').textContent)return;
-  try{localStorage.setItem('htcs-bk-aviso',Date.now())}catch(e){}
+  try{localStorage.setItem(BK[2],Date.now())}catch(e){}
   msg(b?`Seu último backup em arquivo tem ${num(Math.floor((Date.now()-b)/DAY))} dias.`:'Você ainda não baixou um backup em arquivo.');$('#msg').insertAdjacentHTML('beforeend','<button type="button" data-backup>Baixar agora</button>');
+  await bkDates();
 }
 
 /* ---------- voltar a uma versão ---------- */
@@ -95,8 +106,8 @@ const WHY={dia:'automática',risco:'antes de mudar',pedido:'feita por você'};
 export async function drawCopies(){
   const b=$('#copias');if(!b)return;const row=(id,em,t,n)=>`<div class="row"><span class="st">${new Date(em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}<span class="mu">${num(n)} reproduções · ${esc(t)}</span></span><button type="button" data-volta="${esc(id)}" aria-label="Voltar à versão de ${new Date(em).toLocaleString('pt-BR')}">Voltar</button></div>`;
   let l=[],c=[];try{l=await copyList()}catch(e){}
-  const f=lastFile(),show=()=>{const q=$('#copias');if(!q)return;q.innerHTML=`<p class="mu">Último backup em arquivo: ${f?new Date(f).toLocaleDateString('pt-BR'):'nenhum neste aparelho'}.</p>${l.map(x=>row(x.id,x.em,x.note||WHY[x.why],x.n)).join('')}${c.sort((a,z)=>z.em-a.em).map(x=>row(x.slot,x.em,'na nuvem',x.n)).join('')}${l.length||c.length?'':'<p class="mu">A primeira cópia é feita um minuto depois de abrir o app.</p>'}`};
-  show();try{c=await cloudList();if(c.length)show()}catch(e){}
+  let f=bkGet()[0];const show=()=>{const q=$('#copias');if(!q)return;q.innerHTML=`<p class="mu">Último backup em arquivo: ${f?new Date(f).toLocaleDateString('pt-BR'):'nenhum'}.</p>${l.map(x=>row(x.id,x.em,x.note||WHY[x.why],x.n)).join('')}${c.sort((a,z)=>z.em-a.em).map(x=>row(x.slot,x.em,'na nuvem',x.n)).join('')}${l.length||c.length?'':'<p class="mu">A primeira cópia é feita um minuto depois de abrir o app.</p>'}`};
+  show();try{c=await cloudList();f=(await bkDates())[0];show()}catch(e){}
 }
 export const copiesHTML=()=>'<h3 class="sy-h" aria-level="2">Versões anteriores</h3><p class="mu">O app guarda cópias sozinho: uma por dia neste aparelho e uma por semana na nuvem.</p><div id="copias"></div><p style="margin-bottom:0"><button type="button" data-copia>Guardar uma agora</button></p>';
 /* ---------- eventos ---------- */
@@ -108,5 +119,6 @@ export function initCopies(){
     if(e.target.closest('[data-copia]')){msg('Guardando…');try{const r=await makeCopy('pedido');msg(r?`Versão guardada e conferida: ${num(r.c.n)} reproduções.`:'Ainda não há nada para guardar.')}catch(x){msg('Não consegui guardar: '+x.message)}}
   });
   document.addEventListener('toggle',e=>{if(e.target.dataset?.sec==='obak'&&e.target.open)drawCopies()},true);
-  (async()=>{await sleep(60000);for(;;){await daily();await sleep(30*60000)}})();
+  // aparelho sem cópias (ou aba anônima, que pode fechar logo): começa mais cedo. Se ainda está sincronizando, tenta de novo em 10 s
+  (async()=>{const l=await copyList().catch(()=>[]);await sleep(l.length?60000:15000);for(;;)await sleep(await daily()===false?10000:30*60000)})();
 }
