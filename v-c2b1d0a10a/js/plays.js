@@ -1,5 +1,5 @@
 // O histórico de reproduções no IndexedDB, em blocos mensais, e a mudança do formato antigo para este
-import {dbGet} from './database.js';
+import {dbGet, done, kvWrite, saveFailed, withDB} from './database.js';
 import {F} from './library.js';
 import {S, state} from './state.js';
 import {msg} from './utils.js';
@@ -18,7 +18,6 @@ export let lostBlocks=false; // faltava bloco no aparelho: a sincronização bai
 
 const blockOf=p=>Math.floor(p[0]/2629746000);
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const done=t=>new Promise((ok,no)=>{t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error||new Error('gravação cancelada'))});
 const breathe=()=>new Promise(r=>setTimeout(r,0));
 
 /* ---------- mexer num play (é sempre por aqui, para saber o que gravar e o que enviar) ---------- */
@@ -75,13 +74,14 @@ async function flush0(){
   if(!touched.size)return true;
   const bs=[...touched];touched.clear();
   try{
-    if(legacy||!pdb){if(!state.db)return false;const t=state.db.transaction('kv','readwrite'),s=t.objectStore('kv');s.put(S.plays,'plays');s.put([...pend],'pend');await done(t);return true}
+    if(legacy||!pdb){if(!state.db)return false;await kvWrite(s=>{s.put(S.plays,'plays');s.put([...pend],'pend')});return true}
     const B=new Map(bs.map(b=>[b,block(b)]));
     for(const [k,x] of pend){const o=B.get(x.b);if(o)o.u[k]=x.s===undefined?null:x.s}
-    const t=pdb.transaction(['b','m'],'readwrite'),s=t.objectStore('b'),m={...meta,b:{...meta.b}};
-    for(const [b,o] of B){if(o.n||Object.keys(o.u).length){s.put(o,b);m.b[b]=o.n}else{s.delete(b);delete m.b[b]}}
-    t.objectStore('m').put(m,'meta');await done(t);meta=m;return true;
-  }catch(e){console.error('gravar plays',e);bs.forEach(b=>touched.add(b));msg('Não consegui salvar no navegador. Baixe um backup.');return false}
+    const m={...meta,b:{...meta.b}};for(const [b,o] of B)if(o.n||Object.keys(o.u).length)m.b[b]=o.n;else delete m.b[b];
+    await withDB({get:()=>pdb,open:async()=>{const o=pdb,d=await openP();if(d){pdb=d;try{o.close()}catch(e){}}return d}},async d=>{
+      const t=d.transaction(['b','m'],'readwrite'),s=t.objectStore('b');for(const [b,o] of B)b in m.b?s.put(o,b):s.delete(b);t.objectStore('m').put(m,'meta');await done(t)});
+    meta=m;return true;
+  }catch(e){bs.forEach(b=>touched.add(b));saveFailed('gravar plays',e);return false}
 }
 
 /* ---------- abrir ---------- */

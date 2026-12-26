@@ -1,4 +1,5 @@
 // De onde é cada artista
+import {kvWrite} from './database.js';
 import {rest, sess} from './auth.js';
 import {sparql} from './catalog.js';
 import {sbOn} from './config.js';
@@ -26,7 +27,7 @@ const degs=(a,b)=>{const r=Math.PI/180,x=Math.sin(a[0]*r)*Math.sin(b[0]*r)+Math.
 
 export const NOART=/^(artista desconhecido|unknown artist|v[aá]rios artistas|various artists|v[aá]rios)$/;
 
-export const putOldC=()=>{if(state.db)try{state.db.transaction('kv','readwrite').objectStore('kv').put(state.OLDC,'countries')}catch(e){}};
+export const putOldC=()=>{if(state.db)kvWrite(s=>s.put(state.OLDC,'countries')).catch(()=>{})};
 
 export const oldCC=k=>{const c=state.OLDC[k];return typeof c==='string'?CC[c]:undefined};
 
