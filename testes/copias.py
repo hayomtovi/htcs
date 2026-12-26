@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     p.evaluate("async()=>{const {S}=await import('/js/state.js'),P=await import('/js/plays.js'),l=await import('/js/library.js'),y=await import('/js/sync.js');const k=Object.keys(S.plays);k.slice(0,700).forEach(x=>P.delPlay(x));P.putPlay(k[800],[...S.plays[k[800]].slice(0,2),'Mudada',...S.plays[k[800]].slice(3)]);P.putPlay('m|1|z',[1.6e12,'N','N','',1,'m']);S.lists={};l.rebuild();await y.save('plays','lists')}");a.settle(3000)
     ok('diário estragado',len(p.evaluate(SS)['plays'])==n0-699)
     h.tab('Buscar')(a);h.c('[data-hub="Opções"]')(a);p.evaluate("document.querySelector('[data-sec=obak]').open=true");wait(a,lambda:p.query_selector('[data-volta=c0]'))
-    p.screenshot(path='cop1.png',full_page=True)
+    pass
     def volta(sel,yes=True):
         p.evaluate("()=>{document.querySelector('#msg').textContent=''}");p.evaluate("q=>document.querySelector(q).click()",sel);wait(a,lambda:p.query_selector('#ask'));t=p.inner_text('#ask p');p.evaluate("y=>document.querySelector(y?'#ask [type=submit]':'#ask [data-no]').click()",yes)
         if yes:wait(a,lambda:re.search('Pronto|Não consegui',p.evaluate(G)))
@@ -59,7 +59,7 @@ with sync_playwright() as pw:
     p.evaluate("()=>{const d=document.querySelector('[data-sec=odiag]');d.open=true}");a.settle(1500)
     def ver():
         p.evaluate("()=>{document.querySelector('#msg').textContent='';document.querySelector('[data-dcheck]').click()}");wait(a,lambda:re.search('íntegros|Problema|Não consegui',p.evaluate(G)));return p.evaluate(G)
-    g=ver();ok('verificação: íntegro',g.startswith('Dados íntegros') and 'mesmas' in g,g);print(p.inner_text('[data-sec=odiag] .card'));p.screenshot(path='cop2.png',full_page=True)
+    g=ver();ok('verificação: íntegro',g.startswith('Dados íntegros') and 'mesmas' in g,g);print(p.inner_text('[data-sec=odiag] .card'));pass
     p.evaluate("async()=>{const d=await new Promise(ok=>{const r=indexedDB.open('htcs-plays');r.onsuccess=()=>ok(r.result)});const t=d.transaction('b','readwrite'),s=t.objectStore('b');await new Promise(ok=>{const c=s.openCursor();c.onsuccess=()=>{const v=c.result.value;delete v.d[Object.keys(v.d)[0]];c.result.update(v).onsuccess=ok}});d.close()}")
     g=ver();ok('verificação: acha 1 play perdido no banco',g.startswith('Problema'),g)
     # lembrete e troca de conta
