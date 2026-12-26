@@ -1,4 +1,5 @@
 // Barra de baixo, troca de telas, gestos e volta ao mesmo ponto
+import {noteKb} from './diag.js';
 import {gs} from './gestures.js';
 import {mosaico} from './globe.js';
 import {mosaicoSync} from './globe-data.js';
@@ -189,9 +190,16 @@ export function initNavigation(){
   document.addEventListener('click',e=>{if(!e.target.closest('[data-clr]'))return;e.preventDefault();const f=$('#find-all');clearTimeout(state.timer);f.value='';f.blur();$('[data-clr]').hidden=true;findGo('')});
   document.addEventListener('keydown',e=>{if(e.target.id==='find-all'&&e.key==='Enter')e.target.blur()});
   // com o teclado aberto, a barra sobe junto com ele
-  {const vv=window.visualViewport,lift=()=>{const b=$('#bar'),on=document.activeElement?.id==='find-all',k=on&&vv?innerHeight-vv.height-vv.offsetTop:0;
-     b.style.transform=k>80?`translateY(${-Math.round(k-parseFloat(getComputedStyle(b).bottom)+8)}px)`:'';b.classList.toggle('kb',k>80)};
-   vv?.addEventListener('resize',lift);vv?.addEventListener('scroll',lift);
-   for(const t of ['focusin','focusout'])document.addEventListener(t,e=>{if(e.target.id==='find-all'){setTimeout(lift,0);setTimeout(lift,350)}});}
+  // mede onde a barra está de fato e onde termina a parte visível: innerHeight não serve, porque no iPad ele encolhe junto com o teclado
+  {const vv=window.visualViewport,touch=navigator.maxTouchPoints>0;let full=0,t0=0;
+   const lift=()=>{const b=$('#bar');if(!b||!vv)return;const on=document.activeElement?.id==='find-all';
+     b.style.transform='';b.classList.remove('kb');if(!on){full=Math.max(vv.height,vv.width===lift.w?full:0);lift.w=vv.width;return}
+     const r=b.querySelector('.bq').getBoundingClientRect(),end=vv.offsetTop+vv.height,over=r.bottom-end,shrunk=full-vv.height;
+     let dy=0;if(over>-4)dy=-(over+8); // atrás do teclado: sobe até ficar logo acima dele
+     else if(touch&&shrunk<80&&performance.now()-t0>650)dy=vv.offsetTop+12-r.top; // o navegador não disse que abriu o teclado: vai para o alto, que nunca é coberto
+     if(dy){b.style.transform=`translateY(${Math.round(dy)}px)`;b.classList.add('kb')}
+     noteKb([innerHeight,document.documentElement.clientHeight,Math.round(vv.height),Math.round(vv.offsetTop),Math.round(full),Math.round(r.bottom),Math.round(dy)].join(' '))};
+   vv?.addEventListener('resize',lift);vv?.addEventListener('scroll',lift);setTimeout(lift,500);
+   for(const t of ['focusin','focusout'])document.addEventListener(t,e=>{if(e.target.id==='find-all'){t0=performance.now();for(const ms of [0,350,700,1200])setTimeout(lift,ms)}});}
   document.addEventListener('toggle',e=>{if(e.target.dataset?.sec)OPEN[e.target.dataset.sec]=e.target.open},true);
 }

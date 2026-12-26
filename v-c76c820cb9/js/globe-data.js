@@ -42,6 +42,7 @@ export function initGlobeData(){
   mosaico.want=i=>{const o=group(ALLX,albKey)[i];if(!o||S.covers[o.k]||cvMiss.has(o.k))return false;queueCover(o.k,true);return true};
   mosaico.rev=()=>state.geoRev;
   mosaico.vague=g=>CCX.has(g[0]+','+g[1]); // é o centro do país, não uma cidade
+  mosaico.ready=()=>{const L=group(ALLX,albKey);return plC?.l===L&&plC.r===state.geoRev&&plC.m.size>=L.length};
   mosaico.place=i=>{
     const L=group(ALLX,albKey);if(plC?.l!==L||plC.r!==state.geoRev)plC={l:L,r:state.geoRev,m:new Map()};
     if(plC.m.has(i))return plC.m.get(i);

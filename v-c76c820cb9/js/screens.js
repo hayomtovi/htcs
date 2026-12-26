@@ -2,9 +2,8 @@
 import {diagHTML} from './diag.js';
 import {migInfo} from './plays.js';
 import {renderAdd} from './add.js';
-import {bodyHTML, itemStats, renderReport} from './charts.js';
+import {itemStats, renderReport} from './charts.js';
 import {cover, coverFill, ensureCover} from './covers.js';
-import {gs} from './gestures.js';
 import {mosaicoSync, warmPlaces} from './globe-data.js';
 import {
   ALL, ALLX, aNm, akn, albArt, albKey, allNames, artKey, artName, askDiscs, baseTitle, dated,
@@ -12,11 +11,11 @@ import {
 } from './library.js';
 import {SVGP, lcount, listAll, renderList, renderLists} from './lists.js';
 import {closeMenu, holdTip, menuBtn} from './menu.js';
-import {sw, topHTML, updBar} from './navigation.js';
+import {topHTML, updBar} from './navigation.js';
 import {geoFill} from './places.js';
-import {find} from './search.js';
+import {find, forms} from './search.js';
 import {OPEN, S, state} from './state.js';
-import {durMap, pickR, sortItems, statIdx} from './stats.js';
+import {durMap, sortItems, statIdx} from './stats.js';
 import {cold, save, savePrefs, updSyncBox} from './sync.js';
 import {
   albCd, albLine, albumCards, artCd, artLine, artistLink, artistLinks, crd, heroHTML, songLine,
@@ -78,8 +77,14 @@ export function render(){
   }
 }
 
-let warmTm;
-function warm(){setTimeout(warmPlaces,900);setTimeout(geoFill,2500);setTimeout(coverFill,4000);clearTimeout(warmTm);warmTm=setTimeout(()=>{if(ALL.length&&!sw&&!gs){pickR();bodyHTML()}},Date.now()-cold<30000?15000:700)}
+let warmTm,wsFor=null;
+// deixa prontos os nomes para a busca, em fatias de poucos milésimos, para a 1ª letra digitada não travar
+function warmSearch(){
+  if(wsFor===ALLX)return;const all=wsFor=ALLX,L=[...group(ALLX,artKey).map(o=>o.k),...group(ALLX,songKey).map(o=>o.p[2]),...group(ALLX,songKey).map(o=>o.k),...group(ALLX,albKey).flatMap(o=>[o.k,o.p[3]+' '+(S.cfg['nm|'+o.k]||'')])];let i=0;
+  const go=()=>{if(all!==ALLX)return;const end=performance.now()+5;while(i<L.length&&performance.now()<end)forms(L[i++]);if(i<L.length)warmTm=setTimeout(go,document.hidden?500:25)};go();
+}
+
+function warm(){setTimeout(warmPlaces,100);setTimeout(geoFill,2500);setTimeout(coverFill,4000);clearTimeout(warmTm);warmTm=setTimeout(warmSearch,Date.now()-cold<30000?15000:1500)}
 
 // cartões ou lista: vale para Músicas, Álbuns e Artistas e fica guardado neste aparelho
 export const VIEWS=['cards','list'];

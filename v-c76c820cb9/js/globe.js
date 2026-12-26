@@ -198,7 +198,7 @@ export const mosaico=(()=>{
   function ensure(){
     if(!api.place||!landAt||!thOK||early&&!api.tag().length)return;
     const tag=api.tag(),rev=api.rev?.();
-    if(!perm)return arrange(tag,rev);
+    if(!perm){waitA||=last;if(api.ready&&!api.ready()&&last-waitA<5000)return;return arrange(tag,rev)} // espera os lugares, que são calculados aos poucos
     if(permTag!==tag){ // a lista mudou (play novo, capa nova): cada álbum continua onde está
       const ix=new Map();tag.forEach((o,i)=>ix.set(o.k,i));
       if(early){ // o diário chegou: dá nome a cada álbum do pacote
@@ -210,7 +210,7 @@ export const mosaico=(()=>{
       elig=el;spare=null;permKey=''}
     if(permKey===''){permKey='ok';paint()}
     // com o globo parado, de tempos em tempos: entra quem ganhou capa ou país
-    if((deep<.02&&last-arrT>25000||holes&&!vd&&!C&&last-arrT>4000)&&!pts.size){const n=api.nCov?.()||0;if(stale||permRev!==rev||n!==nCov)arrange(tag,rev);else arrT=last}
+    if((deep<.02&&last-arrT>gapA||holes&&!vd&&!C&&last-arrT>gapA/3)&&!pts.size){const n=api.nCov?.()||0;if(stale||permRev!==rev||n!==nCov)arrange(tag,rev);else arrT=last}
   }
   /* quadradinhos da Terra: quatro faixas de cada lado do equador; dentro da faixa são quadrados perfeitos e alinhados */
   let G=null;
@@ -226,7 +226,10 @@ export const mosaico=(()=>{
     return (m>=0?G.H+r:G.H-1-r)*G.n[0]+Math.min(G.n[b]-1,Math.floor((((lo/360+.5)%1+1)%1)*G.n[b]))}
   function posOf(id){const row=Math.floor(id/G.n[0]),c=id%G.n[0],r=row>=G.H?row-G.H:G.H-1-row,b=bandOf(r),m=(b?G.y[b-1]:0)+(r-G.h[b]+.5)*G.d[b];
     return {la:unm(row>=G.H?m:-m),lo:(c+.5)/G.n[b]*360-180,b}}
-  function arrange(tag,rev){
+  // quanto mais demora para arrumar, mais espera até a próxima vez (mínimo 25 s): capas novas chegando não podem travar a tela
+  let gapA=25000,waitA=0;
+  function arrange(tag,rev){const t=performance.now();arrange0(tag,rev);const d=performance.now()-t;gapA=Math.min(18e4,Math.max(25000,d*600))}
+  function arrange0(tag,rev){
     permTag=tag;permRev=rev;stale=false;arrT=last;permKey='ok';nCov=api.nCov?.()||0;
     // só entra quem tem capa (quem ainda não tem ficaria como um buraco); sem capa nenhuma, entram todos.
     // cabem 16 mil miniaturas: ficam com elas os mais ouvidos que têm capa e lugar conhecido

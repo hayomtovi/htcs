@@ -11,7 +11,7 @@ const words=t=>t.replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const FC=new Map();
 
 // jeitos de escrever um nome: "ca7riel" → "ca7riel", "catriel" (7 = t) e "cariel" (sem o número)
-function forms(t){
+export function forms(t){
   let f=FC.get(t);if(f)return f;
   const p=plain(t);f=[words(p)];
   if(/[0-9$!@€¥]/.test(p)){
