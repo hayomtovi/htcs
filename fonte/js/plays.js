@@ -141,6 +141,14 @@ async function migrate(){
 }
 // a nuvem já está mandando de novo o que faltava
 export async function healed(){if(!lostBlocks)return;lostBlocks=false;if(!meta?.lost||legacy||!pdb)return;delete meta.lost;try{const t=pdb.transaction('m','readwrite');t.objectStore('m').put(meta,'meta');await done(t)}catch(e){}}
+// Troca de conta: esvazia os dois bancos, inclusive a cópia de antes da mudança, e confere. Depois disso esta página não grava mais nada
+export async function wipeAll(){
+  await flushing.catch(()=>{});
+  const count=(d,n)=>req(d.transaction(n).objectStore(n).count());
+  if(pdb){const t=pdb.transaction(['b','m'],'readwrite');t.objectStore('b').clear();t.objectStore('m').clear();await done(t);if(await count(pdb,'b')+await count(pdb,'m'))throw new Error('banco de plays não esvaziou')}
+  if(state.db){await kvWrite(s=>s.clear());if(await count(state.db,'kv'))throw new Error('banco não esvaziou')}
+  touched.clear();pend.clear();pdb?.close();state.db?.close();pdb=null;state.db=null;
+}
 export const migInfo=()=>legacy?null:meta?.mig||null;
 // o histórico como estava antes da mudança
 export const oldCopy=()=>dbGet('plays');

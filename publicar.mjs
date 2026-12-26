@@ -1,13 +1,26 @@
-// Monta a pasta que vai para o site:  node publicar.mjs fonte .
+// Monta o que vai para o site:  node publicar.mjs fonte .
 // js/ e style.css vão para uma pasta com o nome da versão (v-xxxxxxxx). index.html e sw.js apontam só para ela,
 // então uma página nunca carrega metade de uma versão e metade de outra, nem sem Service Worker.
+// O manifesto e os ícones são copiados sozinhos. Se faltar algum, ou se um caminho estiver errado, para antes de mexer no site.
 import fs from 'fs';import path from 'path';import {createHash} from 'crypto';
-const [src='fonte',out='site']=process.argv.slice(2),sha=b=>createHash('sha256').update(b).digest('hex');
+const [src='fonte',out='.']=process.argv.slice(2),sha=b=>createHash('sha256').update(b).digest('hex'),die=t=>{console.error('ERRO: '+t+'. Nada foi publicado.');process.exit(1)};
+const at=f=>path.join(src,f),read=f=>{if(!fs.existsSync(at(f)))die('falta '+f+' em '+src);return fs.readFileSync(at(f))};
 const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
-const files=['style.css',...walk(path.join(src,'js')).map(f=>path.relative(src,f).split(path.sep).join('/'))].sort();
-const html0=fs.readFileSync(path.join(src,'index.html'),'utf8'),sw0=fs.readFileSync(path.join(src,'sw.js'),'utf8');
-const ver='v-'+sha(html0+sw0+files.map(f=>f+sha(fs.readFileSync(path.join(src,f)))).join()).slice(0,10),list={};
-for(const f of files){const b=fs.readFileSync(path.join(src,f)),to=path.join(out,ver,f);fs.mkdirSync(path.dirname(to),{recursive:true});fs.writeFileSync(to,b);list[ver+'/'+f]=sha(b)}
-const html=html0.replace(/(href|src)="(js\/|style\.css)/g,`$1="${ver}/$2`);fs.writeFileSync(path.join(out,'index.html'),html);list['index.html']=sha(html);
-fs.writeFileSync(path.join(out,'sw.js'),sw0.replace("'__VERSAO__'",JSON.stringify(ver)).replace("{/*__ARQUIVOS__*/}",JSON.stringify(list,null,1)));
-console.log('versão',ver,Object.keys(list).length,'arquivos em',out);
+if(path.resolve(src)===path.resolve(out))die('a pasta de origem e a do site são a mesma');
+const html0=read('index.html')+'',sw0=read('sw.js')+'';
+const files=['style.css',...walk(at('js')).map(f=>path.relative(src,f).split(path.sep).join('/'))].sort(),body=new Map(files.map(f=>[f,read(f)]));
+// tudo que o index.html e o manifesto citam fora de js/ e style.css
+const links=[...html0.matchAll(/<(?:link|script)[^>]+(?:href|src)="(?!https?:)([^"]+)"/g)].map(m=>m[1]),own=links.filter(l=>/^(js\/|style\.css)/.test(l)),pub=new Set(links.filter(l=>!own.includes(l)));
+for(const l of own)if(!body.has(l))die('index.html cita '+l+', que não existe');
+const man=[...pub].find(l=>/\.webmanifest/.test(l));if(!man)die('index.html não cita o manifesto');
+let mj;try{mj=JSON.parse(read(man.split('?')[0]))}catch(e){die('o manifesto não é um JSON válido')}
+if(!mj.icons?.length)die('o manifesto não tem ícones');for(const i of mj.icons)pub.add(i.src);
+const loose=[...new Set([...pub].map(l=>l.split('?')[0]))].sort();for(const f of loose)body.set(f,read(f));
+const ver='v-'+sha(html0+sw0+[...body].map(([f,b])=>f+sha(b)).join()).slice(0,10),list={};
+const html=html0.replace(/(href|src)="(js\/|style\.css)/g,`$1="${ver}/$2`);
+const sw=sw0.replace("'__VERSAO__'",JSON.stringify(ver)).replace("{/*__ARQUIVOS__*/}",()=>{for(const f of files)list[ver+'/'+f]=sha(body.get(f));list['index.html']=sha(html);return JSON.stringify(list,null,1)}).replace("[/*__EXTRAS__*/]",JSON.stringify([...pub]));
+if(/__(VERSAO|ARQUIVOS|EXTRAS)__/.test(sw))die('o sw.js mudou e não foi preenchido');
+const put=(f,b)=>{const to=path.join(out,f);fs.mkdirSync(path.dirname(to),{recursive:true});fs.writeFileSync(to,b)};
+for(const f of files)put(ver+'/'+f,body.get(f));for(const f of loose)put(f,body.get(f));put('index.html',html);put('sw.js',sw);
+for(const d of fs.readdirSync(out))if(/^v-[0-9a-f]{10}$/.test(d)&&d!==ver)fs.rmSync(path.join(out,d),{recursive:true}); // versões antigas: quem as usa já tem a cópia inteira guardada
+console.log('versão',ver,Object.keys(list).length,'arquivos;',loose.length,'soltos:',loose.join(', '));

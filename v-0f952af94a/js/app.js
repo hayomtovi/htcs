@@ -3,7 +3,7 @@ import {initDiag, opened} from './diag.js';
 import {initVirtual} from './virtual.js';
 import {initAdd, pick, search} from './add.js';
 import {exportBackup, exportOld, importBackup} from './backup.js';
-import {pinKey, sess, setSess, showLock} from './auth.js';
+import {pinKey, resumeLogin, sess, setSess, showLock} from './auth.js';
 import {sbOn} from './config.js';
 import {initCoverEditor, changeCover, openBan} from './cover-editor.js';
 import {dbGet, openDB} from './database.js';
@@ -148,7 +148,9 @@ initGestures();
   setTimeout(()=>autoDurations(),6000);
   // sincroniza ao abrir, ao voltar para o app, quando a internet volta e a cada 30 s com o app aberto
   // abre sempre na tela de código; a sincronização começa depois de desbloquear
-  if(sbOn())showLock();
+  if(sbOn()){showLock();resumeLogin()}
+  // outra aba trocou de conta: esta ainda tem os dados da anterior na memória
+  addEventListener('storage',e=>{if(e.key==='mbx-owner'&&e.newValue&&e.oldValue!==e.newValue){state.db=null;location.reload()}});
   opened();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sess)queueSync(0)});
   addEventListener('online',()=>{if(sess)queueSync(0)});

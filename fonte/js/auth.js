@@ -2,17 +2,16 @@
 import {SB_KEY, SB_URL, sbOn} from './config.js';
 import {BN, banClose, banShow} from './cover-editor.js';
 import {coverFill} from './covers.js';
-import {saveLocal} from './database.js';
+import {dbGet} from './database.js';
 import {mosaico} from './globe.js';
 import {markLib} from './import.js';
 import {ALL, rebuild} from './library.js';
 import {closeMenu} from './menu.js';
 import {gota, swStop} from './navigation.js';
-import {putOldC} from './places.js';
 import {render} from './screens.js';
-import {setPlays} from './plays.js';
+import {wipeAll} from './plays.js';
 import {S, state} from './state.js';
-import {getKV, loadPrefs, queueSync, snapOpen, sync, updSyncBox, wipeSync} from './sync.js';
+import {getKV, loadPrefs, queueSync, snapOpen, sync, updSyncBox} from './sync.js';
 import {askEnd} from './ui.js';
 import {$, sleep} from './utils.js';
 
@@ -100,7 +99,7 @@ async function tryPin(code){
     const v=await hex('htcs-lock|'+SB_URL+'|'+code);
     let saved='';try{saved=localStorage.getItem('mbx-lock')||''}catch(e){}
     // já desbloqueado antes neste aparelho com esse código: abre na hora, mesmo sem internet
-    if(sess&&saved===v){hideLock();mosaico.cloud();updSyncBox();queueSync(0);setTimeout(()=>markLib().catch(e=>console.warn('biblioteca',e)),8000);return}
+    if(sess&&saved===v&&['',sess.user.id].includes(await dataOwner())){hideLock();mosaico.cloud();updSyncBox();queueSync(0);setTimeout(()=>markLib().catch(e=>console.warn('biblioteca',e)),8000);return}
     lockMsg('Conferindo…');
     const c=await creds(code);
     if(pinFirst){
@@ -120,13 +119,31 @@ async function tryPin(code){
   finally{pinBusy=false}
 }
 
+// de quem são os dados guardados neste aparelho
+async function dataOwner(){
+  let o='';try{o=localStorage.getItem('mbx-owner')||''}catch(e){}
+  return o||(await dbGet('sync2'))?.user||(await dbGet('shadow'))?.user||'';
+}
+const NEXT='htcs-entrar';
+// Outra conta: apaga tudo da anterior ANTES de guardar a sessão nova, e recarrega, para nada dela sobrar nem na memória.
+// Se a limpeza falhar ou o app fechar no meio, a conta nova não entra e nada se mistura
+async function switchAccount(j,v){
+  lockMsg('Trocando de conta…');
+  try{await wipeAll()}catch(e){console.error('limpar',e);throw new Error('Não consegui apagar os dados da outra conta. Feche as outras abas do htcs e tente de novo.')}
+  try{for(const k of ['mbx-sess','mbx-lock','mbx-owner','mbx-paises','htcs-diag','htcs-falhas'])localStorage.removeItem(k);
+    localStorage.setItem('mbx-owner',j.user.id);sessionStorage.setItem(NEXT,JSON.stringify({j,v}))}catch(e){}
+  location.reload();await new Promise(()=>{});
+}
+// continua a entrada depois de recarregar
+export async function resumeLogin(){
+  let x;try{x=JSON.parse(sessionStorage.getItem(NEXT));sessionStorage.removeItem(NEXT)}catch(e){}
+  if(!x?.j?.user)return;pinBusy=true;try{await unlocked(x.j,x.v)}catch(e){shake(sbError(e.message))}finally{pinBusy=false}
+}
+
 async function unlocked(j,v){
+  const owner=await dataOwner();if(owner&&owner!==j.user.id)return switchAccount(j,v);
   keepSess(j);
-  try{localStorage.setItem('mbx-lock',v)}catch(e){}
-  let owner='';try{owner=localStorage.getItem('mbx-owner')||''}catch(e){}
-  // outra pessoa (outro código) neste aparelho: limpa o que é da anterior e baixa o diário certo
-  if(owner&&owner!==sess.user.id){for(const k of Object.keys(S))S[k]={};setPlays({},true);await wipeSync();await saveLocal(...Object.keys(S));state.OLDC={};putOldC();rebuild()}
-  try{localStorage.setItem('mbx-owner',sess.user.id)}catch(e){}
+  try{localStorage.setItem('mbx-lock',v);localStorage.setItem('mbx-owner',sess.user.id)}catch(e){}
   state.shadow=null;
   if(!ALL.length){ // aparelho vazio ou aba anônima: abre já com tudo, sem mostrar a tela pela metade
     S.cfg={};state.opening=true;lockMsg('Abrindo seu diário…');document.body.classList.add('opening');

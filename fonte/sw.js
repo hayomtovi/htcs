@@ -1,6 +1,6 @@
-// Service Worker do htcs. VERSAO e ARQUIVOS são preenchidos por publicar.mjs; não edite à mão no site.
+// Service Worker do htcs. VERSAO, ARQUIVOS e EXTRAS são preenchidos por publicar.mjs; não edite à mão no site.
 // Regra única: uma página usa só arquivos da mesma versão. Cada versão tem o próprio cache, que só passa a valer completo e conferido.
-const VERSAO='__VERSAO__',ARQUIVOS={/*__ARQUIVOS__*/},CACHE='htcs-'+VERSAO,EXTRAS=['manifest.webmanifest','icon-180.png?v=3','icon-192.png?v=3'];
+const VERSAO='__VERSAO__',ARQUIVOS={/*__ARQUIVOS__*/},CACHE='htcs-'+VERSAO,EXTRAS=[/*__EXTRAS__*/];
 const url=p=>new URL(p,registration.scope).href;
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 

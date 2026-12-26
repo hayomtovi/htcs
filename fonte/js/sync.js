@@ -30,9 +30,6 @@ async function keep(){
   if(!await saveWith(['plays',...l.filter(k=>k!=='plays')],marks))throw new Error('não consegui salvar neste aparelho');
   l.forEach(k=>unsaved.delete(k));m.forEach(k=>marked.delete(k));healed();
 }
-// outra conta neste aparelho: esquece o que se sabia da nuvem
-export async function wipeSync(){state.shadow=null;unsaved.clear();marked.clear();
-  const m={sync2:null};for(const st of SYNC)if(st!=='plays')m['sh:'+st]=null;await saveWith([],m)}
 // lê o que se sabia da nuvem (na 1ª vez, do formato antigo)
 async function loadShadow(uid){
   const m=await dbGet('sync2'),old=m===undefined?await dbGet('shadow'):null,src=m||old,fresh=!src||src.user!==uid;
